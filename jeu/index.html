@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2A2522">
+<meta name="description" content="Hors Boucle : chaque matin, la même maison, le même jour. Découvre que tu es dans une simulation, pirate-la et sors-en.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hors Boucle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/icone-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="vue" aria-label="Vue du jeu"></canvas>
+<div id="zone-tactile"></div>
+<div id="joystick" aria-hidden="true"><div id="joy-bouton"></div></div>
+
+<!-- Interface en jeu -->
+<div id="hud" class="cache">
+  <div class="hud-haut-gauche">
+    <div class="pastille" id="hud-boucle">Boucle 1 · 07:42</div>
+    <div class="pastille" id="hud-fragments"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M10 1 18 10 10 19 2 10Z" fill="#F25C45" stroke="#2A2522" stroke-width="2"/></svg><span>0</span></div>
+  </div>
+  <div class="hud-energie">
+    <div id="energie-barre"><div id="energie-remplissage"></div></div>
+    <div id="effets"></div>
+  </div>
+  <button class="bouton-carre" id="btn-pause" aria-label="Pause">
+    <svg viewBox="0 0 20 22" width="18" height="20"><rect width="6" height="22" rx="2" fill="#2A2522"/><rect x="13" width="6" height="22" rx="2" fill="#2A2522"/></svg>
+  </button>
+  <div id="reticule"><i></i></div>
+  <div id="indices">
+    <div class="indice gauche">Glisse ici<br>pour marcher</div>
+    <div class="indice droite">Glisse ici<br>pour regarder</div>
+  </div>
+  <div class="hud-actions">
+    <button id="btn-roue" class="bouton-carre" aria-label="Choisir un pouvoir">
+      <svg viewBox="0 0 24 24" width="24" height="24"><rect x="2" y="2" width="8" height="8" rx="2" fill="#2A2522"/><rect x="14" y="2" width="8" height="8" rx="2" fill="#2FB8B3" stroke="#2A2522" stroke-width="2"/><rect x="2" y="14" width="8" height="8" rx="2" fill="#F25C45" stroke="#2A2522" stroke-width="2"/><rect x="14" y="14" width="8" height="8" rx="2" fill="#2A2522"/></svg>
+    </button>
+    <button id="btn-action" aria-label="Utiliser le pouvoir">
+      <svg viewBox="0 0 44 44" id="action-icone"></svg>
+      <span id="action-cout"></span>
+    </button>
+    <button id="btn-saut" aria-label="Sauter">
+      <svg viewBox="0 0 40 30" width="34" height="26"><path d="M6 24 20 8l14 16" stroke="#2A2522" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div id="couche-titre"><small></small><span></span></div>
+</div>
+<div id="dialogue" class="cache" role="status" aria-live="polite"><span id="dialogue-texte"></span></div>
+<div id="annonce" class="cache"><svg viewBox="0 0 44 44" id="annonce-icone"></svg><div><small>Nouveau pouvoir</small><b id="annonce-nom"></b><span id="annonce-desc"></span></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="voile"></div>
+
+<!-- Roue des pouvoirs -->
+<div id="roue" class="ecran voile-fonce cache">
+  <div class="panneau roue-panneau">
+    <h2>Choisir un pouvoir</h2>
+    <div id="roue-grille" class="grille-pouvoirs"></div>
+    <button class="bouton b-creme petit" id="roue-fermer">Retour au jeu</button>
+  </div>
+</div>
+
+<!-- Intro Super Essence Studio -->
+<div id="intro" class="ecran cache">
+  <div class="intro-logo">
+    <img id="intro-mot" alt="SuperEssence" draggable="false">
+    <img id="intro-point" alt="" draggable="false">
+    <div id="intro-anneau"></div>
+    <div id="intro-reflet"></div>
+  </div>
+  <div id="intro-studio">STUDIO</div>
+</div>
+
+<!-- Chargement du projet -->
+<div id="chargement" class="ecran">
+  <div class="chargement-centre">
+    <svg class="embleme" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="#2FB8B3" stroke-width="9" stroke-dasharray="250 64" stroke-linecap="round" transform="rotate(-60 60 60)"/>
+      <path d="M95 22l10 18-20 2z" fill="#2FB8B3" stroke="#2A2522" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 62 60 38l26 24v26H34z" fill="#F6E7A8" stroke="#2A2522" stroke-width="6" stroke-linejoin="round"/>
+      <rect x="53" y="66" width="14" height="22" rx="3" fill="#F25C45" stroke="#2A2522" stroke-width="4"/>
+    </svg>
+    <h1 class="titre">HORS<span>BOUCLE</span></h1>
+    <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="barre-remplissage"></div></div>
+    <p id="lore"></p>
+    <button id="btn-jouer" class="bouton b-corail cache">Toucher pour jouer</button>
+    <p id="erreur-chargement" class="cache"></p>
+  </div>
+</div>
+
+<!-- Menu principal -->
+<div id="menu" class="ecran cache">
+  <div class="menu-gauche">
+    <h1 class="titre">HORS<span>BOUCLE</span></h1>
+    <p class="sous-titre" id="menu-sous">Jour 1 · encore.</p>
+    <button class="bouton b-corail" id="btn-continuer">Continuer</button>
+    <button class="bouton b-creme" id="btn-nouvelle">Nouvelle partie</button>
+    <div class="ligne-boutons">
+      <button class="bouton b-creme petit" id="btn-menu-pouvoirs">Pouvoirs</button>
+      <button class="bouton b-creme petit" id="btn-menu-options">Options</button>
+    </div>
+  </div>
+  <div class="menu-version">v<span id="version"></span> · Super Essence Studio</div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="ecran voile-fonce cache">
+  <div class="panneau">
+    <h2>Pause</h2>
+    <p id="pause-info" class="info"></p>
+    <button class="bouton b-corail" id="btn-reprendre">Reprendre</button>
+    <div class="ligne-boutons">
+      <button class="bouton b-creme petit" id="btn-pause-pouvoirs">Pouvoirs</button>
+      <button class="bouton b-creme petit" id="btn-pause-options">Options</button>
+    </div>
+    <div class="ligne-boutons">
+      <button class="bouton b-creme petit" id="btn-point-sur">Point sûr</button>
+      <button class="bouton b-creme petit" id="btn-recommencer">Nouvelle boucle</button>
+    </div>
+    <button class="bouton b-encre petit" id="btn-quitter">Menu principal</button>
+  </div>
+</div>
+
+<!-- Pouvoirs et améliorations -->
+<div id="ecran-pouvoirs" class="ecran voile-fonce cache">
+  <div class="panneau large">
+    <div class="entete">
+      <h2>Pouvoirs</h2>
+      <div class="pastille" id="pouvoirs-fragments"></div>
+      <button class="bouton-carre" id="pouvoirs-fermer" aria-label="Fermer"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 4l12 12M16 4 4 16" stroke="#2A2522" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="pouvoirs-corps">
+      <div id="pouvoirs-grille" class="grille-pouvoirs douze"></div>
+      <div id="pouvoir-detail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Options -->
+<div id="options" class="ecran voile-fonce cache">
+  <div class="panneau">
+    <div class="entete">
+      <h2>Options</h2>
+      <button class="bouton-carre" id="options-fermer" aria-label="Fermer"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 4l12 12M16 4 4 16" stroke="#2A2522" stroke-width="3.5" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="options-liste">
+      <label>Sensibilité du regard<input type="range" id="opt-sensi" min="0.3" max="2.5" step="0.1"></label>
+      <label>Musique<input type="range" id="opt-musique" min="0" max="1" step="0.05"></label>
+      <label>Effets sonores<input type="range" id="opt-effets" min="0" max="1" step="0.05"></label>
+      <div class="option-ligne"><span>Mouvements de caméra</span><div class="segments" id="opt-camera"><button data-v="fort">Forts</button><button data-v="doux">Doux</button><button data-v="aucun">Aucun</button></div></div>
+      <div class="option-ligne"><span>Qualité graphique</span><div class="segments" id="opt-qualite"><button data-v="auto">Auto</button><button data-v="basse">Basse</button><button data-v="moyenne">Moyenne</button><button data-v="haute">Haute</button></div></div>
+      <div class="option-ligne"><span>Son coupé</span><button class="interrupteur" id="opt-muet" role="switch"></button></div>
+      <div class="option-ligne"><span>Inverser le regard vertical</span><button class="interrupteur" id="opt-inverser" role="switch"></button></div>
+      <div class="option-ligne"><span>Vibrations</span><button class="interrupteur" id="opt-vibration" role="switch"></button></div>
+      <a class="lien" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmation -->
+<div id="confirm" class="ecran voile-fonce cache">
+  <div class="panneau petit-panneau">
+    <p id="confirm-texte"></p>
+    <div class="ligne-boutons">
+      <button class="bouton b-creme petit" id="confirm-non">Annuler</button>
+      <button class="bouton b-corail petit" id="confirm-oui">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Choix final -->
+<div id="choix" class="ecran voile-clair cache">
+  <div class="panneau">
+    <h2>La Porte</h2>
+    <p class="info">Derrière, il fait jour. Un vrai jour, qui ne recommence pas.<br>Mais tout ce que tu connais est ici.</p>
+    <div class="ligne-boutons">
+      <button class="bouton b-creme" id="btn-rester">Rester</button>
+      <button class="bouton b-corail" id="btn-sortir">Sortir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fin -->
+<div id="fin" class="ecran cache">
+  <div class="fin-centre">
+    <small id="fin-sur">Fin</small>
+    <h1 class="titre" id="fin-titre"></h1>
+    <p id="fin-texte"></p>
+    <p id="fin-stats" class="info"></p>
+    <div class="ligne-boutons">
+      <button class="bouton b-creme" id="btn-fin-menu">Menu principal</button>
+      <button class="bouton b-corail" id="btn-fin-rejouer">Nouvelle boucle</button>
+    </div>
+    <p class="credits">Un jeu Super Essence Studio · Three.js (MIT) · cannon-es (MIT) · Baloo 2 et Nunito (OFL)</p>
+  </div>
+</div>
+
+<!-- Orientation -->
+<div id="tourner" aria-live="polite">
+  <svg viewBox="0 0 120 120" width="110" height="110" aria-hidden="true">
+    <rect x="22" y="38" width="76" height="44" rx="8" fill="#F6E7A8" stroke="#2A2522" stroke-width="5"/>
+    <circle cx="88" cy="60" r="4" fill="#2A2522"/>
+    <path d="M30 26a40 40 0 0 1 56-2" stroke="#2FB8B3" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M82 14l8 11-13 2z" fill="#2FB8B3"/>
+  </svg>
+  <p>Tourne ton téléphone<br>pour jouer en paysage</p>
+</div>
+
+<noscript><p class="noscript">Hors Boucle a besoin de JavaScript pour fonctionner.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

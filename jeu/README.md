@@ -1,0 +1,90 @@
+# Hors Boucle
+
+Jeu mobile en 3D, à la première personne, en mode paysage. Un jeu Super Essence Studio.
+
+> Chaque matin, Ilan se réveille dans la même maison, le même mardi, à 7 h 42.
+> Un jour, sa chatte Miette traverse un mur. Le monde est une simulation.
+> Ilan va la pirater, couche après couche, pour en sortir.
+
+## Lancer le jeu
+
+Le jeu est une page web autonome (aucune installation, aucun serveur particulier, fonctionne hors ligne une fois installé).
+
+```bash
+cd jeu
+python3 -m http.server 8000
+# puis ouvrir http://localhost:8000 (ordinateur) ou http://<ip-de-l-ordinateur>:8000 (téléphone sur le même Wi-Fi)
+```
+
+Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement depuis le disque : il faut passer par un petit serveur web comme ci-dessus.
+
+## Commandes
+
+| Action | Téléphone | Ordinateur |
+|---|---|---|
+| Marcher | Glisser sur la moitié gauche (joystick qui apparaît sous le doigt) | ZQSD (AZERTY) ou WASD (QWERTY), flèches |
+| Courir | Pousser le joystick au bord (il devient corail) | Maj |
+| Regarder | Glisser sur la moitié droite | Souris (cliquer pour capturer le pointeur) |
+| Sauter | Bouton rond (flèche) | Espace |
+| Utiliser le pouvoir | Grand bouton turquoise | Clic gauche, E ou F |
+| Choisir un pouvoir | Bouton à quatre carrés | Q, Tab ou clic droit ; touches 1 à 0, -, = |
+| Pause | Bouton pause en haut à droite | Échap ou P |
+
+## Contenu
+
+- **4 couches** : la Maison, le Quartier (crépuscule, maisons copiées-collées), les Coulisses (piscines vides, ventilateurs, pont fragile), le Noyau (plateformes au-dessus du vide).
+- **12 pouvoirs**, tous basés sur la physique ou le « code » du monde : Télékinésie, Vue Filaire, Passe-Muraille, Gel, Masse, Copier-Coller, Gravité, Ralenti, Rembobinage, Saut Lag, Double, Effacer. Chacun s'améliore jusqu'au niveau 3 avec des fragments de code.
+- **24 fragments de code** cachés, dont certains demandent de revenir avec un pouvoir obtenu plus tard.
+- **La boucle** : toutes les 8 minutes, le Correcteur réinitialise la couche (objets, portes, copies). Ilan garde ses pouvoirs et ses fragments.
+- **Les Correcteurs** : des programmes qui patrouillent. S'ils attrapent Ilan, il revient au dernier point sûr. On peut les geler, les ralentir ou les étourdir.
+- **Deux fins** (« Sortir » et « Rester »), plus une variante si tous les fragments sont trouvés.
+- **Caméra vivante** : balancement de la tête à chaque pas, inclinaison en pas chassé, respiration à l'arrêt, ressort à l'atterrissage, champ de vision qui s'élargit en courant et en chute, secousses, effets de bug à l'écran. Réglable (forts, doux, aucun) pour le confort.
+- **Son génératif** : nappes d'ambiance propres à chaque couche, bourdonnement de néon, pas, pouvoirs. Aucun fichier audio.
+
+## Structure
+
+```
+jeu/
+├── index.html            Page unique, tous les écrans
+├── css/style.css         Interface (palette liminale, boutons en relief)
+├── js/
+│   ├── main.js           Boucle de jeu, états, rendu, sauvegarde, qualité automatique
+│   ├── world.js          Monde 3D + physique : pièces, objets, portes, plaques, cibles, ponts, rembobinage
+│   ├── levels.js         Les 4 couches, leurs énigmes et dialogues
+│   ├── powers.js         Les 12 pouvoirs
+│   ├── player.js         Déplacements du joueur
+│   ├── camera.js         Effets de caméra
+│   ├── actors.js         Miette, Correcteurs, Double
+│   ├── fx.js             Passe d'image (aberration, bugs, grain, vignette, ralenti)
+│   ├── textures.js       Textures dessinées par le code
+│   ├── audio.js          Sons générés
+│   ├── input.js          Tactile, clavier, souris
+│   ├── ui.js             HUD, menus, dialogues
+│   ├── save.js           Sauvegarde versionnée avec copie de secours
+│   ├── splash.js         Intro Super Essence Studio
+│   └── config.js         Palette, constantes, LOGO_DISPONIBLE
+├── vendor/               Three.js 0.160.0 et cannon-es 0.20.0 (licences MIT incluses)
+├── fonts/                Baloo 2 et Nunito (licence OFL)
+├── icons/                Icônes de l'application
+├── manifest.webmanifest  Installation comme application (paysage, plein écran)
+├── sw.js                 Fonctionnement hors ligne
+└── confidentialite.html  Politique de confidentialité
+```
+
+## Logo Super Essence Studio
+
+L'intro du studio est prête, mais **les fichiers du logo officiel ne sont pas dans le projet**. Le logo n'est jamais redessiné ni chargé depuis internet. Pour l'activer :
+
+1. Copier `super-essence-mot.png` et `super-essence-point.png` (pack `super-essence-skills.zip`) dans `jeu/assets/`.
+2. Passer `LOGO_DISPONIBLE` à `true` dans `jeu/js/config.js`.
+3. Ajouter les deux fichiers à la liste `FICHIERS` de `jeu/sw.js` et changer le nom du cache (`hors-boucle-v1.0.1`).
+
+## Paramètres de test
+
+Ils ne servent qu'au développement : `?sansintro` saute l'intro, `?auto` passe l'écran « Toucher pour jouer », `?couche=2` commence une nouvelle partie dans une autre couche, `?tout=1` débloque les 12 pouvoirs.
+
+## Publier sur Google Play
+
+Le jeu est une application web installable (PWA). Pour Google Play, l'emballer dans une Trusted Web Activity (outil Bubblewrap) ou avec Capacitor, après l'avoir hébergé en HTTPS. Avant de publier, vérifier les exigences actuelles de Google Play dans sa documentation (niveau d'API cible, formulaire sur la sécurité des données, classification du contenu). Éléments déjà prêts : icônes 192 et 512 px (dont une version « maskable »), politique de confidentialité, aucune permission, aucune donnée collectée.
+
+Description courte proposée : « Pirate la simulation. 12 pouvoirs, 4 couches, une seule sortie. »
