@@ -38,6 +38,24 @@ h1,h2,.btn{font-family:"Baloo 2",sans-serif}
 .heros:after{content:"";position:absolute;left:8px;top:12px;width:22px;height:8px;border-radius:4px;background:var(--encre)}
 .chat{position:absolute;left:250px;top:330px;width:34px;height:26px;border-radius:14px 14px 8px 8px;background:var(--encre)}
 .chat:before{content:"";position:absolute;left:-4px;top:-2px;width:34px;height:26px;border-radius:inherit;background:var(--menthe);opacity:.55;transform:translateX(-6px)}
+/* scène 3D */
+.scene{position:absolute;left:0;right:0;top:110px;height:440px;perspective:1100px;overflow:hidden}
+.monde{position:absolute;left:75px;top:120px;width:260px;height:260px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-42deg)}
+.monde *{transform-style:preserve-3d}
+.sol3{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#E9CFA0 0 30px,#DDBF8D 30px 32px);border:4px solid var(--encre)}
+.cube{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--d)}
+.cube>i{position:absolute;display:block;border:3px solid var(--encre);background:var(--c)}
+.cube .h{inset:0;transform:translateZ(var(--h))}
+.cube .s{left:0;top:100%;width:100%;height:var(--h);transform-origin:top;transform:rotateX(90deg);filter:brightness(.78)}
+.cube .n{left:0;top:0;width:100%;height:var(--h);transform-origin:top;transform:rotateX(90deg);filter:brightness(.78)}
+.cube .e{left:100%;top:0;width:var(--h);height:100%;transform-origin:left;transform:rotateY(-90deg);filter:brightness(.62)}
+.cube .o{left:0;top:0;width:var(--h);height:100%;transform-origin:left;transform:rotateY(-90deg);filter:brightness(.62)}
+.mur{position:absolute;border:4px solid var(--encre);background:#F4E3C1}
+.murN{left:0;top:0;width:260px;height:150px;transform-origin:top;transform:rotateX(90deg)}
+.murO{left:0;top:0;width:150px;height:260px;transform-origin:left;transform:rotateY(-90deg);background:#E8D2A8}
+.trou{position:absolute;left:30px;top:120px;width:110px;height:90px;border:3px dashed var(--menthe);background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(92,242,181,.5) 14px 16px),repeating-linear-gradient(90deg,var(--code) 0 14px,rgba(92,242,181,.5) 14px 16px)}
+.ombre{position:absolute;border-radius:50%;background:rgba(36,26,23,.25)}
+.tag{position:absolute;right:26px;top:120px;background:var(--menthe);border:3px solid var(--encre);border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px}
 .bulle{position:absolute;left:30px;right:30px;top:556px;background:var(--creme);border:4px solid var(--encre);border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px}
 .bulle b{color:var(--terre)}
 .joy{position:absolute;left:28px;bottom:calc(40px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:4px solid var(--creme);opacity:.8}
@@ -77,18 +95,22 @@ h1,h2,.btn{font-family:"Baloo 2",sans-serif}
   <div class="bas"><div class="btn b1">Se réveiller</div><div class="btn b2">Options</div></div>
 </div></div>
 
-<div><div class="lbl">2 · JEU : LA MAISON</div>
+<div><div class="lbl">2 · JEU 3D : LA MAISON</div>
 <div class="ecran" id="j"><div class="safe">
   <div class="hud"><div class="pill">Boucle 3 · 07:42</div><div class="pill">◆ 12</div>
     <div class="pause"><svg width="18" height="20"><rect width="6" height="20" rx="2" fill="#241A17"/><rect x="12" width="6" height="20" rx="2" fill="#241A17"/></svg></div></div>
-  <div class="piece">
-    <div class="sol"></div>
-    <div class="meuble" style="left:20px;top:20px;width:130px;height:60px"></div>
-    <div class="meuble" style="left:20px;top:300px;width:70px;height:110px;background:#1F4E4A"></div>
-    <div class="meuble" style="left:160px;top:380px;width:120px;height:40px;background:#F4E3C1"></div>
-    <div class="fil"></div>
-    <div class="heros"></div><div class="chat"></div>
-  </div>
+  <div class="scene"><div class="monde">
+    <div class="sol3"></div>
+    <div class="mur murN"></div>
+    <div class="mur murO"><div class="trou"></div></div>
+    <div class="cube" style="--x:20px;--y:16px;--w:120px;--d:50px;--h:40px;--c:#D9643A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:170px;--y:16px;--w:70px;--d:40px;--h:110px;--c:#1F4E4A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:150px;--y:170px;--w:80px;--d:60px;--h:34px;--c:#F4E3C1"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="ombre" style="left:92px;top:118px;width:40px;height:40px"></div>
+    <div class="cube" style="--x:98px;--y:124px;--w:28px;--d:28px;--h:52px;--c:#F4E3C1"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:100px;--y:126px;--w:24px;--d:24px;--h:74px;--c:#D9643A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:22px;--y:150px;--w:30px;--d:16px;--h:16px;--c:#5CF2B5;opacity:.85"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+  </div><div class="tag">BUG DÉTECTÉ</div></div>
   <div class="bulle"><b>Miette</b> vient de traverser le mur… Approche-toi du mur qui grésille.</div>
   <div class="joy"></div>
   <div class="pouv">
