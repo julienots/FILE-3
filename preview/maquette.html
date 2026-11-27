@@ -6,135 +6,142 @@
 <title>Hors Boucle – maquette</title>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--creme:#F4E3C1;--terre:#D9643A;--code:#1F4E4A;--menthe:#5CF2B5;--encre:#241A17}
+/* Palette liminale : mur pâle, moquette jaunie, carrelage de piscine, saumon passé, encre */
+:root{--mur:#EFE9D2;--moq:#D6C98A;--eau:#8FC7C1;--sau:#C7836B;--encre:#3B3833}
 *{box-sizing:border-box;margin:0}
-body{background:#3a2f2a;font-family:Nunito,sans-serif;color:var(--encre);display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:28px 16px}
-.lbl{color:var(--creme);font-weight:800;text-align:center;margin-bottom:8px;letter-spacing:.08em;font-size:13px}
-.ecran{width:390px;height:844px;max-width:100%;border-radius:38px;overflow:hidden;position:relative;border:6px solid var(--encre);box-shadow:0 10px 0 #1a1210}
+body{background:#2b2925;font-family:Nunito,sans-serif;color:var(--encre);display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:28px 16px}
+.lbl{color:var(--mur);font-weight:800;text-align:center;margin-bottom:8px;letter-spacing:.08em;font-size:13px}
+.ecran{width:390px;height:844px;max-width:100%;border-radius:38px;overflow:hidden;position:relative;border:6px solid var(--encre);box-shadow:0 10px 0 #191714}
 .safe{position:absolute;inset:0;padding:calc(54px + env(safe-area-inset-top)) 20px calc(34px + env(safe-area-inset-bottom))}
-h1,h2,.btn{font-family:"Baloo 2",sans-serif}
+h1,h2,h3,.btn{font-family:"Baloo 2",sans-serif}
 .btn{display:block;min-height:56px;border:4px solid var(--encre);border-radius:18px;font-size:22px;font-weight:800;text-align:center;line-height:48px;box-shadow:0 6px 0 var(--encre);margin-top:14px}
-.b1{background:var(--terre);color:var(--creme)} .b2{background:var(--creme);color:var(--encre)}
-/* ----- 1 titre ----- */
-#t{background:var(--creme)}
-#t .ciel{position:absolute;inset:0 0 45% 0;background:#F9D9A0}
-#t .soleil{position:absolute;top:110px;right:50px;width:90px;height:90px;border-radius:50%;background:#FFC86B;border:4px solid var(--encre)}
-.maison{position:absolute;left:50%;top:230px;transform:translateX(-50%);width:230px}
-.glitch{position:absolute;background:var(--menthe);mix-blend-mode:multiply}
-#t h1{position:absolute;top:470px;left:0;right:0;text-align:center;font-size:64px;line-height:.9;color:var(--terre);text-shadow:4px 4px 0 var(--encre)}
-#t h1 span{color:var(--code);display:block;text-shadow:4px 4px 0 var(--encre),-3px 0 0 var(--menthe)}
-#t .sous{position:absolute;top:610px;left:0;right:0;text-align:center;font-weight:800;color:var(--code)}
+.b1{background:var(--sau);color:var(--mur)} .b2{background:var(--mur)}
+/* ---- 1 titre : couloir liminal ---- */
+#t{background:var(--moq)}
+#t svg{position:absolute;inset:0}
+#t h1{position:absolute;top:470px;left:0;right:0;text-align:center;font-size:66px;line-height:.88;color:var(--mur);text-shadow:4px 4px 0 var(--encre)}
+#t h1 span{display:block;color:var(--eau);text-shadow:4px 4px 0 var(--encre),-3px 0 0 var(--sau)}
+#t .sous{position:absolute;top:612px;left:0;right:0;text-align:center;font-weight:800}
 #t .bas{position:absolute;left:20px;right:20px;bottom:calc(34px + env(safe-area-inset-bottom))}
-/* ----- 2 jeu ----- */
-#j{background:var(--code)}
-.hud{display:flex;justify-content:space-between;align-items:center}
-.pill{background:var(--creme);border:3px solid var(--encre);border-radius:14px;padding:4px 12px;font-weight:800;font-size:15px;box-shadow:0 4px 0 var(--encre)}
-.pause{width:48px;height:48px;border-radius:14px;background:var(--creme);border:3px solid var(--encre);box-shadow:0 4px 0 var(--encre);display:grid;place-items:center}
-.piece{position:absolute;left:20px;right:20px;top:120px;height:420px;background:#E9CFA0;border:5px solid var(--encre);border-radius:12px;overflow:hidden}
-.sol{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#E9CFA0 0 38px,#DDBF8D 38px 40px)}
-.meuble{position:absolute;background:var(--terre);border:4px solid var(--encre);border-radius:8px;box-shadow:0 5px 0 rgba(36,26,23,.35)}
-.fil{position:absolute;right:-5px;top:120px;width:110px;height:200px;border:3px dashed var(--menthe);background:repeating-linear-gradient(0deg,transparent 0 18px,rgba(92,242,181,.35) 18px 20px),repeating-linear-gradient(90deg,var(--code) 0 18px,rgba(92,242,181,.35) 18px 20px)}
-.heros{position:absolute;left:150px;top:250px;width:46px;height:46px;border-radius:50%;background:var(--creme);border:4px solid var(--encre)}
-.heros:after{content:"";position:absolute;left:8px;top:12px;width:22px;height:8px;border-radius:4px;background:var(--encre)}
-.chat{position:absolute;left:250px;top:330px;width:34px;height:26px;border-radius:14px 14px 8px 8px;background:var(--encre)}
-.chat:before{content:"";position:absolute;left:-4px;top:-2px;width:34px;height:26px;border-radius:inherit;background:var(--menthe);opacity:.55;transform:translateX(-6px)}
-/* scène 3D */
+/* ---- 2 jeu 3D ---- */
+#j{background:radial-gradient(120% 70% at 50% 40%,var(--mur),var(--moq))}
+.hud{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.pill{background:var(--mur);border:3px solid var(--encre);border-radius:14px;padding:4px 12px;font-weight:800;font-size:15px;box-shadow:0 4px 0 var(--encre)}
+.pause{width:48px;height:48px;border-radius:14px;background:var(--mur);border:3px solid var(--encre);box-shadow:0 4px 0 var(--encre);display:grid;place-items:center}
 .scene{position:absolute;left:0;right:0;top:110px;height:440px;perspective:1100px;overflow:hidden}
 .monde{position:absolute;left:75px;top:120px;width:260px;height:260px;transform-style:preserve-3d;transform:rotateX(56deg) rotateZ(-42deg)}
 .monde *{transform-style:preserve-3d}
-.sol3{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#E9CFA0 0 30px,#DDBF8D 30px 32px);border:4px solid var(--encre)}
-.cube{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--d)}
+.sol{position:absolute;inset:0;background:var(--moq);border:4px solid var(--encre)}
+.lum{position:absolute;border-radius:50%;background:radial-gradient(#FBF8E4 0,transparent 70%)}
+.cube{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--d);transform:translateZ(var(--z,0px)) rotateZ(var(--r,0deg))}
 .cube>i{position:absolute;display:block;border:3px solid var(--encre);background:var(--c)}
 .cube .h{inset:0;transform:translateZ(var(--h))}
-.cube .s{left:0;top:100%;width:100%;height:var(--h);transform-origin:top;transform:rotateX(90deg);filter:brightness(.78)}
-.cube .n{left:0;top:0;width:100%;height:var(--h);transform-origin:top;transform:rotateX(90deg);filter:brightness(.78)}
-.cube .e{left:100%;top:0;width:var(--h);height:100%;transform-origin:left;transform:rotateY(-90deg);filter:brightness(.62)}
-.cube .o{left:0;top:0;width:var(--h);height:100%;transform-origin:left;transform:rotateY(-90deg);filter:brightness(.62)}
-.mur{position:absolute;border:4px solid var(--encre);background:#F4E3C1}
+.cube .s,.cube .n{left:0;width:100%;height:var(--h);transform-origin:top;transform:rotateX(90deg);filter:brightness(.8)}
+.cube .s{top:100%} .cube .n{top:0}
+.cube .e,.cube .o{top:0;width:var(--h);height:100%;transform-origin:left;transform:rotateY(-90deg);filter:brightness(.66)}
+.cube .e{left:100%} .cube .o{left:0}
+.mur{position:absolute;border:4px solid var(--encre);background:var(--mur)}
 .murN{left:0;top:0;width:260px;height:150px;transform-origin:top;transform:rotateX(90deg)}
-.murO{left:0;top:0;width:150px;height:260px;transform-origin:left;transform:rotateY(-90deg);background:#E8D2A8}
-.trou{position:absolute;left:30px;top:120px;width:110px;height:90px;border:3px dashed var(--menthe);background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(92,242,181,.5) 14px 16px),repeating-linear-gradient(90deg,var(--code) 0 14px,rgba(92,242,181,.5) 14px 16px)}
-.ombre{position:absolute;border-radius:50%;background:rgba(36,26,23,.25)}
-.tag{position:absolute;right:26px;top:120px;background:var(--menthe);border:3px solid var(--encre);border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px}
-.bulle{position:absolute;left:30px;right:30px;top:556px;background:var(--creme);border:4px solid var(--encre);border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px}
-.bulle b{color:var(--terre)}
-.joy{position:absolute;left:28px;bottom:calc(40px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:4px solid var(--creme);opacity:.8}
-.joy:after{content:"";position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:var(--creme)}
+.murO{left:0;top:0;width:150px;height:260px;transform-origin:left;transform:rotateY(-90deg);background:#E4DDC0}
+.trou{position:absolute;left:30px;top:120px;width:110px;height:90px;border:3px dashed var(--encre);background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(59,56,51,.35) 14px 16px),repeating-linear-gradient(90deg,var(--eau) 0 14px,rgba(59,56,51,.35) 14px 16px)}
+.ombre{position:absolute;border-radius:50%;background:rgba(59,56,51,.28)}
+.halo{position:absolute;inset:-6px;border:3px dashed var(--sau);border-radius:6px;transform:translateZ(var(--h))}
+.tag{position:absolute;right:22px;top:118px;background:var(--sau);color:var(--mur);border:3px solid var(--encre);border-radius:12px;padding:2px 10px;font-weight:800;font-size:13px}
+.bulle{position:absolute;left:30px;right:30px;top:556px;background:var(--mur);border:4px solid var(--encre);border-radius:16px;padding:10px 14px;font-weight:800;font-size:15px}
+.bulle b{color:var(--sau)}
+.joy{position:absolute;left:28px;bottom:calc(40px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;border:4px solid var(--encre);opacity:.55}
+.joy:after{content:"";position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:var(--encre)}
 .pouv{position:absolute;right:24px;bottom:calc(40px + env(safe-area-inset-bottom));display:grid;grid-template-columns:64px 64px;gap:12px}
-.pv{width:64px;height:64px;border-radius:20px;border:4px solid var(--encre);background:var(--menthe);box-shadow:0 5px 0 var(--encre);display:grid;place-items:center}
-.pv.off{background:#5b7471}
-/* ----- 3 pouvoirs ----- */
-#p{background:var(--encre);color:var(--creme)}
-#p h2{font-size:38px;color:var(--menthe)}
-#p .frag{margin:6px 0 18px;font-weight:800}
-.carte{display:flex;gap:14px;align-items:center;background:var(--code);border:4px solid var(--menthe);border-radius:18px;padding:12px;margin-bottom:14px}
-.carte.lock{border-color:#5b7471;opacity:.6}
-.ico{flex:0 0 58px;height:58px;border-radius:16px;background:var(--creme);border:3px solid var(--encre);display:grid;place-items:center}
-.carte h3{font-family:"Baloo 2";font-size:20px;line-height:1}
-.carte p{font-size:14px;opacity:.85}
-.niv{margin-left:auto;white-space:nowrap;font-family:"Baloo 2";font-size:18px;color:var(--menthe)}
+.pv{width:64px;height:64px;border-radius:20px;border:4px solid var(--encre);background:var(--eau);box-shadow:0 5px 0 var(--encre);display:grid;place-items:center}
+.pv.on{background:var(--sau)}
+/* ---- 3 pouvoirs ---- */
+#p{background:var(--encre);color:var(--mur)}
+#p h2{font-size:36px;color:var(--eau);line-height:1}
+#p .frag{margin:4px 0 14px;font-weight:800}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tuile{background:#4a463f;border:3px solid var(--eau);border-radius:16px;padding:8px 4px 6px;text-align:center;min-height:96px}
+.tuile.lock{border-color:#5e5a52;opacity:.55}
+.tuile.sel{border-color:var(--sau);background:#5a4a40}
+.tuile svg{display:block;margin:0 auto 4px;background:var(--mur);border:3px solid #232120;border-radius:12px}
+.tuile b{font-family:"Baloo 2";font-size:14px;line-height:1.05;display:block}
+.tuile small{font-size:10px;opacity:.75;letter-spacing:.04em}
+.detail{margin-top:14px;background:#4a463f;border:3px solid var(--sau);border-radius:16px;padding:10px 12px;font-size:14px}
+.detail h3{font-size:20px;color:var(--sau)}
 </style>
 </head>
 <body>
 
 <div><div class="lbl">1 · ÉCRAN TITRE</div>
 <div class="ecran" id="t">
-  <div class="ciel"></div><div class="soleil"></div>
-  <svg class="maison" viewBox="0 0 230 220">
-    <path d="M15 100 L115 20 L215 100 Z" fill="#D9643A" stroke="#241A17" stroke-width="6" stroke-linejoin="round"/>
-    <rect x="35" y="95" width="160" height="115" fill="#F4E3C1" stroke="#241A17" stroke-width="6"/>
-    <rect x="95" y="140" width="40" height="70" rx="6" fill="#1F4E4A" stroke="#241A17" stroke-width="5"/>
-    <rect x="50" y="115" width="34" height="30" rx="4" fill="#FFC86B" stroke="#241A17" stroke-width="5"/>
-    <rect x="146" y="115" width="34" height="30" rx="4" fill="#5CF2B5" stroke="#241A17" stroke-width="5"/>
-    <path d="M128 170 l4 -9 l4 9 l-3 0 l3 9 l-4 0 z" fill="#5CF2B5"/>
+  <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+    <polygon points="0,0 390,0 250,250 140,250" fill="#EFE9D2"/>
+    <polygon points="0,0 140,250 140,380 0,520" fill="#E4DDC0" stroke="#3B3833" stroke-width="4"/>
+    <polygon points="390,0 250,250 250,380 390,520" fill="#E4DDC0" stroke="#3B3833" stroke-width="4"/>
+    <polygon points="0,520 140,380 250,380 390,520" fill="#D6C98A" stroke="#3B3833" stroke-width="4"/>
+    <g fill="#FBF8E4" stroke="#3B3833" stroke-width="3"><rect x="160" y="40" width="70" height="18" rx="3"/><rect x="172" y="120" width="46" height="12" rx="3"/><rect x="181" y="185" width="28" height="8" rx="2"/></g>
+    <rect x="165" y="285" width="60" height="95" fill="#3B3833"/>
+    <rect x="165" y="285" width="36" height="95" fill="#8FC7C1" stroke="#3B3833" stroke-width="4"/>
+    <rect x="70" y="250" width="34" height="80" fill="#C7836B" stroke="#3B3833" stroke-width="4" transform="skewY(-30) translate(0,60)"/>
+    <ellipse cx="195" cy="420" rx="70" ry="10" fill="#FBF8E4" opacity=".6"/>
+    <rect x="215" y="300" width="40" height="6" fill="#8FC7C1"/><rect x="226" y="314" width="26" height="4" fill="#C7836B"/>
   </svg>
-  <div class="glitch" style="left:205px;top:300px;width:90px;height:8px"></div>
-  <div class="glitch" style="left:225px;top:318px;width:60px;height:5px"></div>
   <h1>HORS<span>BOUCLE</span></h1>
   <div class="sous">Jour 1 · encore.</div>
   <div class="bas"><div class="btn b1">Se réveiller</div><div class="btn b2">Options</div></div>
 </div></div>
 
-<div><div class="lbl">2 · JEU 3D : LA MAISON</div>
+<div><div class="lbl">2 · JEU 3D + PHYSIQUE</div>
 <div class="ecran" id="j"><div class="safe">
   <div class="hud"><div class="pill">Boucle 3 · 07:42</div><div class="pill">◆ 12</div>
-    <div class="pause"><svg width="18" height="20"><rect width="6" height="20" rx="2" fill="#241A17"/><rect x="12" width="6" height="20" rx="2" fill="#241A17"/></svg></div></div>
+    <div class="pause"><svg width="18" height="20"><rect width="6" height="20" rx="2" fill="#3B3833"/><rect x="12" width="6" height="20" rx="2" fill="#3B3833"/></svg></div></div>
   <div class="scene"><div class="monde">
-    <div class="sol3"></div>
+    <div class="sol"></div>
+    <div class="lum" style="left:40px;top:60px;width:140px;height:140px"></div>
+    <div class="lum" style="left:140px;top:150px;width:120px;height:120px"></div>
     <div class="mur murN"></div>
     <div class="mur murO"><div class="trou"></div></div>
-    <div class="cube" style="--x:20px;--y:16px;--w:120px;--d:50px;--h:40px;--c:#D9643A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
-    <div class="cube" style="--x:170px;--y:16px;--w:70px;--d:40px;--h:110px;--c:#1F4E4A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
-    <div class="cube" style="--x:150px;--y:170px;--w:80px;--d:60px;--h:34px;--c:#F4E3C1"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <!-- pile de cartons soumis à la physique -->
+    <div class="cube" style="--x:170px;--y:20px;--w:50px;--d:50px;--h:40px;--c:#C7836B"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:175px;--y:25px;--w:40px;--d:40px;--h:32px;--z:40px;--r:14deg;--c:#D6C98A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:20px;--y:20px;--w:110px;--d:44px;--h:36px;--c:#8FC7C1"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <!-- carton saisi par télékinésie, en l'air -->
+    <div class="ombre" style="left:150px;top:160px;width:44px;height:44px"></div>
+    <div class="cube" style="--x:152px;--y:162px;--w:38px;--d:38px;--h:30px;--z:70px;--r:-22deg;--c:#C7836B"><span class="halo"></span><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <!-- Ilan -->
     <div class="ombre" style="left:92px;top:118px;width:40px;height:40px"></div>
-    <div class="cube" style="--x:98px;--y:124px;--w:28px;--d:28px;--h:52px;--c:#F4E3C1"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
-    <div class="cube" style="--x:100px;--y:126px;--w:24px;--d:24px;--h:74px;--c:#D9643A"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
-    <div class="cube" style="--x:22px;--y:150px;--w:30px;--d:16px;--h:16px;--c:#5CF2B5;opacity:.85"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
-  </div><div class="tag">BUG DÉTECTÉ</div></div>
-  <div class="bulle"><b>Miette</b> vient de traverser le mur… Approche-toi du mur qui grésille.</div>
+    <div class="cube" style="--x:98px;--y:124px;--w:28px;--d:28px;--h:52px;--c:#EFE9D2"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <div class="cube" style="--x:100px;--y:126px;--w:24px;--d:24px;--h:74px;--c:#C7836B"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+    <!-- Miette -->
+    <div class="cube" style="--x:22px;--y:150px;--w:30px;--d:16px;--h:16px;--c:#3B3833;opacity:.8"><i class="n"></i><i class="o"></i><i class="e"></i><i class="s"></i><i class="h"></i></div>
+  </div><div class="tag">TÉLÉKINÉSIE</div></div>
+  <div class="bulle"><b>Astuce</b> · Lance le carton sur l'interrupteur, ou empile-les pour atteindre la trappe.</div>
   <div class="joy"></div>
   <div class="pouv">
-    <div class="pv"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#241A17" stroke-width="4"/><path d="M15 8v7l5 3" stroke="#241A17" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
-    <div class="pv off"><svg width="30" height="30"><path d="M5 5h20v20H5z" fill="none" stroke="#241A17" stroke-width="4" stroke-dasharray="5 4"/></svg></div>
-    <div class="pv" style="grid-column:span 2;width:140px;background:var(--terre)"><svg width="36" height="30"><path d="M4 15h22m-8-8 8 8-8 8" stroke="#241A17" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="pv on"><svg width="32" height="32" viewBox="0 0 32 32"><path d="M8 26c0-8 4-10 8-10s8 2 8 10" fill="none" stroke="#3B3833" stroke-width="4" stroke-linecap="round"/><rect x="11" y="3" width="10" height="9" rx="2" fill="#3B3833"/></svg></div>
+    <div class="pv"><svg width="30" height="30"><path d="M5 5h20v20H5z" fill="none" stroke="#3B3833" stroke-width="4" stroke-dasharray="5 4"/></svg></div>
+    <div class="pv" style="grid-column:span 2;width:140px;background:var(--mur)"><svg width="40" height="30"><path d="M6 24 20 6l14 18" stroke="#3B3833" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   </div>
 </div></div></div>
 
-<div><div class="lbl">3 · POUVOIRS (FRAGMENTS)</div>
+<div><div class="lbl">3 · 12 POUVOIRS</div>
 <div class="ecran" id="p"><div class="safe">
   <h2>Pouvoirs</h2>
   <div class="frag">◆ 12 fragments de code</div>
-  <div class="carte"><div class="ico"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="none" stroke="#241A17" stroke-width="4"/><path d="M15 8v7l5 3" stroke="#241A17" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
-    <div><h3>Ralenti</h3><p>Le monde rame, toi non.</p></div><div class="niv">Niv 2</div></div>
-  <div class="carte"><div class="ico"><svg width="30" height="30"><path d="M5 5h20v20H5z" fill="none" stroke="#241A17" stroke-width="4" stroke-dasharray="5 4"/></svg></div>
-    <div><h3>Vue Filaire</h3><p>Voir le décor tel qu'il est codé.</p></div><div class="niv">Niv 1</div></div>
-  <div class="carte"><div class="ico"><svg width="30" height="30"><path d="M4 15h20m-7-7 7 7-7 7" stroke="#241A17" stroke-width="5" fill="none" stroke-linecap="round"/></svg></div>
-    <div><h3>Passe-Muraille</h3><p>Traverser les murs mal chargés.</p></div><div class="niv">Niv 1</div></div>
-  <div class="carte lock"><div class="ico"><svg width="26" height="30"><rect x="3" y="13" width="20" height="15" rx="3" fill="#241A17"/><path d="M7 13V9a6 6 0 0 1 12 0v4" stroke="#241A17" stroke-width="4" fill="none"/></svg></div>
-    <div><h3>Copier-Coller</h3><p>Dupliquer un objet. Quartier.</p></div><div class="niv">◆ 20</div></div>
-  <div class="carte lock"><div class="ico"><svg width="26" height="30"><rect x="3" y="13" width="20" height="15" rx="3" fill="#241A17"/><path d="M7 13V9a6 6 0 0 1 12 0v4" stroke="#241A17" stroke-width="4" fill="none"/></svg></div>
-    <div><h3>Rembobinage</h3><p>Ramener un objet 5 s en arrière.</p></div><div class="niv">◆ 35</div></div>
-  <div class="btn b1" style="margin-top:20px">Améliorer Ralenti · ◆ 8</div>
+  <div class="grille">
+    <div class="tuile sel"><svg width="44" height="44" viewBox="0 0 44 44"><path d="M12 36c0-10 5-13 10-13s10 3 10 13" fill="none" stroke="#3B3833" stroke-width="4" stroke-linecap="round"/><rect x="16" y="6" width="12" height="11" rx="2" fill="#C7836B" stroke="#3B3833" stroke-width="3"/></svg><b>Télékinésie</b><small>MAISON</small></div>
+    <div class="tuile"><svg width="44" height="44"><path d="M10 10h24v24H10z" fill="none" stroke="#3B3833" stroke-width="4" stroke-dasharray="5 4"/></svg><b>Vue Filaire</b><small>MAISON</small></div>
+    <div class="tuile"><svg width="44" height="44"><rect x="20" y="6" width="6" height="32" fill="#8FC7C1" stroke="#3B3833" stroke-width="3"/><path d="M6 22h28m-8-8 8 8-8 8" stroke="#3B3833" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b>Passe-Muraille</b><small>MAISON</small></div>
+    <div class="tuile"><svg width="44" height="44"><rect x="13" y="13" width="18" height="18" fill="#8FC7C1" stroke="#3B3833" stroke-width="3"/><path d="M22 4v6M22 34v6M4 22h6M34 22h6" stroke="#3B3833" stroke-width="4" stroke-linecap="round"/></svg><b>Gel</b><small>QUARTIER</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><path d="M10 34h24L28 14H16z" fill="#3B3833"/><circle cx="22" cy="10" r="4" fill="none" stroke="#3B3833" stroke-width="3"/></svg><b>Masse</b><small>QUARTIER</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><rect x="8" y="8" width="18" height="18" fill="none" stroke="#3B3833" stroke-width="4"/><rect x="18" y="18" width="18" height="18" fill="#C7836B" stroke="#3B3833" stroke-width="3"/></svg><b>Copier-Coller</b><small>QUARTIER</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><path d="M22 36V10m-9 9 9-9 9 9" stroke="#3B3833" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M8 38h28" stroke="#3B3833" stroke-width="4"/></svg><b>Gravité</b><small>COULISSES</small></div>
+    <div class="tuile lock"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="14" fill="none" stroke="#3B3833" stroke-width="4"/><path d="M22 13v9l6 4" stroke="#3B3833" stroke-width="4" fill="none" stroke-linecap="round"/></svg><b>Ralenti</b><small>COULISSES</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><path d="M30 14a11 11 0 1 0 3 10" stroke="#3B3833" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 8l7 6-8 3z" fill="#3B3833"/></svg><b>Rembobinage</b><small>COULISSES</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><circle cx="14" cy="22" r="6" fill="#3B3833"/><circle cx="30" cy="22" r="6" fill="none" stroke="#3B3833" stroke-width="3" stroke-dasharray="3 3"/></svg><b>Saut Lag</b><small>NOYAU</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><circle cx="16" cy="14" r="5" fill="#3B3833"/><path d="M8 34c0-8 4-11 8-11s8 3 8 11" fill="#3B3833"/><circle cx="29" cy="14" r="5" fill="none" stroke="#3B3833" stroke-width="3"/><path d="M21 34c0-8 4-11 8-11s8 3 8 11" fill="none" stroke="#3B3833" stroke-width="3"/></svg><b>Double</b><small>NOYAU</small></div>
+    <div class="tuile lock"><svg width="44" height="44"><rect x="10" y="10" width="24" height="24" fill="none" stroke="#3B3833" stroke-width="4" stroke-dasharray="4 4"/><path d="M14 14l16 16M30 14 14 30" stroke="#C7836B" stroke-width="4" stroke-linecap="round"/></svg><b>Effacer</b><small>NOYAU</small></div>
+  </div>
+  <div class="detail"><h3>Télékinésie · Niv 1</h3>Saisis un objet à distance, lance-le d'un glissé. Il garde son poids et rebondit vraiment.</div>
 </div></div></div>
 
 </body>
