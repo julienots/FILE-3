@@ -83,6 +83,17 @@ L'intro du studio est prête, mais **les fichiers du logo officiel ne sont pas d
 
 Ils ne servent qu'au développement : `?sansintro` saute l'intro, `?auto` passe l'écran « Toucher pour jouer », `?couche=2` commence une nouvelle partie dans une autre couche, `?tout=1` débloque les 12 pouvoirs.
 
+## Application Android (APK)
+
+Le dossier `android/` contient une application Android minimale qui affiche le jeu en plein écran, en paysage, hors ligne (fichiers servis depuis l'APK). Le bouton retour ferme les menus et met le jeu en pause ; il ne quitte l'application que depuis le menu principal.
+
+```bash
+# outils (Ubuntu/Debian) : apt-get install aapt apksigner dalvik-exchange zipalign android-sdk-platform-23 default-jdk
+./android/construire.sh        # produit android/build/HorsBoucle-<version>.apk
+```
+
+La clé de signature est créée automatiquement dans `android/cle/` (non versionnée). Gardez-la : une mise à jour de l'APK doit être signée avec la même clé, sinon il faut désinstaller l'ancienne version (et la sauvegarde est perdue). Pour Google Play, utilisez votre propre clé d'importation et la signature d'application Play.
+
 ## Publier sur Google Play
 
 Le jeu est une application web installable (PWA). Pour Google Play, l'emballer dans une Trusted Web Activity (outil Bubblewrap) ou avec Capacitor, après l'avoir hébergé en HTTPS. Avant de publier, vérifier les exigences actuelles de Google Play dans sa documentation (niveau d'API cible, formulaire sur la sécurité des données, classification du contenu). Éléments déjà prêts : icônes 192 et 512 px (dont une version « maskable »), politique de confidentialité, aucune permission, aucune donnée collectée.

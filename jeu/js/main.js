@@ -606,6 +606,22 @@ const jeu = new Jeu();
 window.__jeu = jeu;
 jeu.demarrer();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+// Bouton « retour » d'Android : ferme ce qui est ouvert, met en pause, ou laisse quitter (menu).
+window.__retour = () => {
+  const ui = jeu.ui;
+  if (!ui || jeu.etat === 'chargement') return false;
+  const ouvert = (id) => !document.getElementById(id).classList.contains('cache');
+  if (ouvert('confirm')) { ui.cacher('confirm'); return true; }
+  if (ouvert('options')) { ui.fermerOptions(); return true; }
+  if (ouvert('ecran-pouvoirs')) { ui.fermerPouvoirs(); return true; }
+  if (jeu.etat === 'roue') { ui.fermerRoue(); return true; }
+  if (jeu.etat === 'jeu') { jeu.pause(); return true; }
+  if (jeu.etat === 'pause') { jeu.reprendre(); return true; }
+  if (jeu.etat === 'fin' || jeu.etat === 'choix') { jeu.allerMenu(); return true; }
+  return false;
+};
+
+// Mode hors ligne du navigateur (inutile dans l'application Android, qui embarque déjà tout).
+if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname !== 'horsboucle.local') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
