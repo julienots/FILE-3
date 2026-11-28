@@ -25,23 +25,31 @@ export class Musique {
     this.horloge = setInterval(() => this.tic(), 120);
   }
 
-  // Réverbération : réponse impulsionnelle stéréo générée (≈ 4 s, couloir immense).
+  // Réverbération légère : 4 lignes de retard rebouclées et filtrées (très peu de calcul,
+  // contrairement à une convolution qui faisait craquer le son sur téléphone).
   creerReverb() {
     const c = this.ctx;
-    const duree = 4.2;
-    const n = Math.floor(c.sampleRate * duree);
-    const ir = c.createBuffer(2, n, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6);
-    }
-    this.reverb = c.createConvolver();
-    this.reverb.buffer = ir;
-    this.retourReverb = c.createGain();
-    this.retourReverb.gain.value = 0.9;
-    this.reverb.connect(this.retourReverb).connect(this.sortie);
     this.envoi = c.createGain();
-    this.envoi.connect(this.reverb);
+    this.envoi.gain.value = 0.6;
+    const entree = c.createBiquadFilter();
+    entree.type = 'lowpass';
+    entree.frequency.value = 2400;
+    this.envoi.connect(entree);
+    const sortie = c.createGain();
+    sortie.gain.value = 0.32;
+    sortie.connect(this.sortie);
+    for (const [t, fb] of [[0.0437, 0.78], [0.0611, 0.76], [0.0797, 0.74], [0.1031, 0.72]]) {
+      const d = c.createDelay(0.25);
+      d.delayTime.value = t;
+      const amorti = c.createBiquadFilter();
+      amorti.type = 'lowpass';
+      amorti.frequency.value = 2800;
+      const g = c.createGain();
+      g.gain.value = fb;
+      entree.connect(d);
+      d.connect(amorti).connect(g).connect(d);
+      d.connect(sortie);
+    }
   }
 
   definirTension(t) { this.cibleTension = Math.max(0, Math.min(1, t)); }
@@ -114,12 +122,12 @@ export class Musique {
     filtre.frequency.value = 260;
     filtre.Q.value = 2;
     this.noeuds.push(filtre);
-    this.lfo(0.031, 140, filtre.frequency);
-    const nappe = this.gain(0.075);
+    const nappe = this.gain(0.08);
+    this.lfo(0.05, 0.025, nappe.gain); // la nappe respire lentement (modulation de volume : peu coûteuse)
     filtre.connect(nappe).connect(bus);
-    for (const [r, d] of [[1, -7], [1, 6], [1.0595, 3], [1.4142, -4], [2, 9]]) {
+    // Désaccords fixes : les battements entre voix donnent l'effet « bande usée » sans calcul en plus.
+    for (const [r, d] of [[1, -9], [1, 8], [1.0595, 3], [1.4142, -5]]) {
       const o = this.osc('sawtooth', f * r, d);
-      this.lfo(0.07 + Math.random() * 0.05, 6, o.detune); // « bande magnétique » qui ondule
       o.connect(filtre);
     }
     // 2. Sous-basse qui respire.
@@ -137,8 +145,7 @@ export class Musique {
       hf.frequency.value = 300;
       hf.Q.value = 3;
       this.noeuds.push(hf);
-      const hg = this.gain(0.025);
-      this.lfo(0.23, 0.015, hg.gain);
+      const hg = this.gain(0.012);
       hum.connect(hf).connect(hg).connect(bus);
     }
     if (couche === 1) {
@@ -149,7 +156,6 @@ export class Musique {
       vf.frequency.value = 500;
       vf.Q.value = 0.8;
       this.noeuds.push(vf);
-      this.lfo(0.05, 320, vf.frequency);
       const vg = this.gain(0.05);
       this.lfo(0.11, 0.03, vg.gain);
       v.connect(vf).connect(vg).connect(bus);
@@ -172,8 +178,7 @@ export class Musique {
       rf.frequency.value = 2200;
       rf.Q.value = 12;
       this.noeuds.push(rf);
-      this.lfo(0.04, 1500, rf.frequency);
-      const rg = this.gain(0.03);
+      const rg = this.gain(0.02);
       r.connect(rf).connect(rg).connect(bus);
       const pul = this.osc('square', f);
       const pf = c.createBiquadFilter();
@@ -192,9 +197,8 @@ export class Musique {
     tf.Q.value = 4;
     this.noeuds.push(tf);
     this.gTension = this.gain(0);
-    for (const [r, d] of [[16, 0], [16.95, 8], [22.6, -6]]) {
+    for (const [r, d] of [[16, 0], [16.95, 14]]) {
       const o = this.osc('sawtooth', f * r, d);
-      this.lfo(5.5, 12, o.detune); // vibrato nerveux
       o.connect(tf);
     }
     tf.connect(this.gTension).connect(bus);

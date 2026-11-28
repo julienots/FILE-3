@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne : tout le jeu est mis en cache à l'installation.
-const CACHE = 'hors-boucle-v1.1.0';
+const CACHE = 'hors-boucle-v1.1.1';
 const FICHIERS = [
   './', './index.html', './css/style.css', './manifest.webmanifest', './confidentialite.html',
   './fonts/baloo2-800.woff2', './fonts/nunito.woff2',

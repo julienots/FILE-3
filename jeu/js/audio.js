@@ -14,10 +14,21 @@ export class Son {
     if (this.ctx) { this.reprendre(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    try { this.ctx = new AC(); } catch (e) { this.ctx = null; return; }
+    // « playback » : tampons audio plus larges, bien plus stables sur Android (pas de craquements).
+    try { this.ctx = new AC({ latencyHint: 'playback' }); } catch (e) {
+      try { this.ctx = new AC(); } catch (e2) { this.ctx = null; return; }
+    }
     const c = this.ctx;
+    // Limiteur général : la musique et les effets additionnés ne saturent jamais.
+    this.limiteur = c.createDynamicsCompressor();
+    this.limiteur.threshold.value = -6;
+    this.limiteur.knee.value = 6;
+    this.limiteur.ratio.value = 12;
+    this.limiteur.attack.value = 0.003;
+    this.limiteur.release.value = 0.25;
+    this.limiteur.connect(c.destination);
     this.maitre = c.createGain();
-    this.maitre.connect(c.destination);
+    this.maitre.connect(this.limiteur);
     this.busMusique = c.createGain();
     this.busMusique.connect(this.maitre);
     this.busEffets = c.createGain();
@@ -119,8 +130,9 @@ export class Son {
         this._ton(140, 0.14, { type: 'square', vol: 0.06, delai: 0.1 });
         break;
       case 'glitch':
-        for (let i = 0; i < 5; i++) this._ton(200 + Math.random() * 1800, 0.04, { type: 'square', vol: 0.05, delai: i * 0.035 });
-        this._bruit(0.25, { freq: 4000, q: 8, vol: 0.08 });
+        // « Bug » numérique, volontairement doux (des bips, pas de grésillement).
+        for (let i = 0; i < 3; i++) this._ton(300 + Math.random() * 900, 0.06, { type: 'triangle', vol: 0.05, delai: i * 0.05 });
+        this._ton(900, 0.3, { type: 'sine', vol: 0.04, vers: 180 });
         break;
       case 'porte':
         this._ton(90, 0.5, { type: 'sawtooth', vol: 0.06, vers: 60 });
@@ -145,15 +157,15 @@ export class Son {
         break;
       case 'corrige':
         this._ton(400, 0.6, { type: 'sawtooth', vol: 0.08, vers: 60 });
-        this._bruit(0.6, { freq: 3000, vol: 0.1, vers: 200 });
+        this._bruit(0.6, { freq: 1200, vol: 0.06, vers: 200, type: 'lowpass' });
         break;
       case 'reset':
         this._ton(600, 1.4, { type: 'sawtooth', vol: 0.07, vers: 40 });
-        this._bruit(1.4, { freq: 5000, vol: 0.1, vers: 100 });
+        this._bruit(1.4, { freq: 1500, vol: 0.06, vers: 100, type: 'lowpass' });
         break;
       case 'teleport':
         this._ton(1200, 0.18, { type: 'square', vol: 0.05, vers: 200 });
-        this._bruit(0.15, { freq: 5000, q: 4, vol: 0.08 });
+        this._bruit(0.15, { freq: 1800, q: 2, vol: 0.05 });
         break;
       case 'fin':
         [0, 4, 7, 11, 14, 19].forEach((s, i) => this._ton(220 * 2 ** (s / 12), 2.5, { type: 'sine', vol: 0.1, delai: i * 0.25, attaque: 0.3 }));
