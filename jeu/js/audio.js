@@ -1,18 +1,13 @@
 // Sons 100 % générés (aucun fichier audio) : bourdonnement de néon, nappes d'ambiance,
 // pas, pouvoirs, bugs. Le contexte audio n'est créé qu'après un geste de l'utilisateur.
-const ACCORDS = [
-  [220.0, 277.18, 329.63, 440.0], // Maison : lumineux
-  [196.0, 246.94, 293.66, 369.99], // Quartier : crépuscule
-  [174.61, 220.0, 261.63, 329.63], // Coulisses : piscine
-  [146.83, 174.61, 220.0, 277.18], // Noyau : sombre
-];
+import { Musique } from './musique.js';
 
 export class Son {
   constructor(options) {
     this.o = options;
     this.ctx = null;
-    this.ambianceNoeuds = [];
     this.coucheAmbiance = -1;
+    this.musique = null;
   }
 
   init() {
@@ -31,83 +26,29 @@ export class Son {
     this.bruit = c.createBuffer(1, n, n);
     const d = this.bruit.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    this.musique = new Musique(c, this.busMusique, this.bruit);
     this.appliquerVolumes();
-    if (this.coucheAmbiance >= 0) { const k = this.coucheAmbiance; this.coucheAmbiance = -1; this.ambiance(k); }
+    if (this.coucheAmbiance >= 0) this.musique.jouer(this.coucheAmbiance);
   }
 
   appliquerVolumes() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     this.maitre.gain.setTargetAtTime(this.o.muet ? 0 : 1, t, 0.05);
-    this.busMusique.gain.setTargetAtTime(this.o.volMusique * 0.55, t, 0.05);
+    this.busMusique.gain.setTargetAtTime(this.o.volMusique * 0.9, t, 0.05);
     this.busEffets.gain.setTargetAtTime(this.o.volEffets, t, 0.05);
   }
 
   suspendre() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }
   reprendre() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }
 
-  // Nappe + bourdonnement électrique propres à chaque couche.
+  // Musique d'ambiance oppressante (voir musique.js).
   ambiance(couche) {
-    if (couche === this.coucheAmbiance) return;
     this.coucheAmbiance = couche;
-    if (!this.ctx) return;
-    const c = this.ctx;
-    const t = c.currentTime;
-    for (const nd of this.ambianceNoeuds) {
-      try {
-        nd.g.gain.setTargetAtTime(0, t, 0.6);
-        nd.osc.forEach((o) => o.stop(t + 3));
-      } catch (e) { /* déjà arrêté */ }
-    }
-    this.ambianceNoeuds = [];
-    if (couche < 0) return;
-
-    // Nappe d'accords lents, légèrement désaccordés.
-    const g = c.createGain();
-    g.gain.value = 0;
-    g.gain.setTargetAtTime(0.16, t, 1.5);
-    const filtre = c.createBiquadFilter();
-    filtre.type = 'lowpass';
-    filtre.frequency.value = 700;
-    filtre.Q.value = 0.7;
-    const lfo = c.createOscillator();
-    lfo.frequency.value = 0.07;
-    const lfoG = c.createGain();
-    lfoG.gain.value = 350;
-    lfo.connect(lfoG).connect(filtre.frequency);
-    filtre.connect(g).connect(this.busMusique);
-    const oscs = [lfo];
-    for (const f of ACCORDS[couche]) {
-      for (const det of [-6, 5]) {
-        const o = c.createOscillator();
-        o.type = 'triangle';
-        o.frequency.value = f / 2;
-        o.detune.value = det;
-        const og = c.createGain();
-        og.gain.value = 0.11;
-        o.connect(og).connect(filtre);
-        oscs.push(o);
-      }
-    }
-    // Bourdonnement de néon (secteur) qui vacille.
-    const hum = c.createOscillator();
-    hum.type = 'sawtooth';
-    hum.frequency.value = couche === 3 ? 55 : 100;
-    const humF = c.createBiquadFilter();
-    humF.type = 'lowpass';
-    humF.frequency.value = 320;
-    const humG = c.createGain();
-    humG.gain.value = 0.035;
-    const tremolo = c.createOscillator();
-    tremolo.frequency.value = 0.31;
-    const tremG = c.createGain();
-    tremG.gain.value = 0.015;
-    tremolo.connect(tremG).connect(humG.gain);
-    hum.connect(humF).connect(humG).connect(g);
-    oscs.push(hum, tremolo);
-    oscs.forEach((o) => o.start());
-    this.ambianceNoeuds.push({ g, osc: oscs });
+    if (this.musique) this.musique.jouer(couche);
   }
+
+  definirTension(t) { if (this.musique) this.musique.definirTension(t); }
 
   _ton(freq, duree, { type = 'sine', vol = 0.3, vers = null, delai = 0, attaque = 0.005 } = {}) {
     const c = this.ctx;

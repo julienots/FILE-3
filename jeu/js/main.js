@@ -264,6 +264,7 @@ class Jeu {
     if (document.pointerLockElement) document.exitPointerLock();
     if (this.coucheActive !== 0 || this.etat !== 'menu') this.chargerCouche(0, { menu: true });
     this.son.ambiance(0);
+    this.son.definirTension(0);
     this.etat = 'menu';
     this.aUneSauvegarde = !!chargerPartie();
     $('btn-continuer').disabled = !this.aUneSauvegarde;
@@ -404,6 +405,7 @@ class Jeu {
 
   // Attrapé par un Correcteur : retour au dernier point sûr.
   corriger() {
+    this.picTension = 0.9;
     this.son.jouer('corrige');
     this.glitch = 1.2;
     this.camera.secouer(0.8);
@@ -583,6 +585,12 @@ class Jeu {
       this.son.jouer('glitch');
       this.retourPointSur();
     }
+
+    // Tension musicale : couche, Correcteur en chasse, boucle qui se referme, capture récente.
+    const chasse = this.monde.acteurs.some((a) => a.etat === 'chasse' && !a.etourdi && !a.gele);
+    const reste = DUREE_BOUCLE - this.tempsBoucle;
+    this.picTension = Math.max(0, (this.picTension || 0) - dt * 0.25);
+    this.son.definirTension([0, 0.1, 0.15, 0.28][this.coucheActive] + (chasse ? 0.65 : 0) + (reste < 90 ? (1 - reste / 90) * 0.6 : 0) + this.picTension);
 
     // Chrono de la boucle.
     this.tempsBoucle += dt;

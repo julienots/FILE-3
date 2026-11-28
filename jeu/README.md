@@ -39,7 +39,8 @@ Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement de
 - **Les Correcteurs** : des programmes qui patrouillent. S'ils attrapent Ilan, il revient au dernier point sûr. On peut les geler, les ralentir ou les étourdir.
 - **Deux fins** (« Sortir » et « Rester »), plus une variante si tous les fragments sont trouvés.
 - **Caméra vivante** : balancement de la tête à chaque pas, inclinaison en pas chassé, respiration à l'arrêt, ressort à l'atterrissage, champ de vision qui s'élargit en courant et en chute, secousses, effets de bug à l'écran. Réglable (forts, doux, aucun) pour le confort.
-- **Son génératif** : nappes d'ambiance propres à chaque couche, bourdonnement de néon, pas, pouvoirs. Aucun fichier audio.
+- **Musique oppressante générée en temps réel** (`js/musique.js`) : nappe grave dissonante qui ondule comme une bande usée, réverbération de couloir immense, et des événements propres à chaque couche (berceuse de boîte à musique désaccordée et craquements dans la Maison, cloche lointaine et vent dans le Quartier, gouttes et claquements métalliques dans les Coulisses, gazouillis numériques dans le Noyau). La tension monte quand un Correcteur te poursuit ou que la boucle va se refermer : battement de cœur qui accélère et cordes stridentes. Aucun fichier audio.
+- **Décor détaillé** (`js/deco.js`) : maisons de banlieue à toit en pente avec porche, fenêtres éclairées (parfois une silhouette immobile), volets, cheminée, clôtures, boîtes aux lettres, arbres, voitures, bornes ; intérieurs meublés (lit, bureau, bibliothèques, canapé, télé qui grésille, tapis, plantes, plinthes, cadres de porte, le même portrait sans visage dans tout le couloir, horloges bloquées sur 07:42) ; piscine avec échelle, lignes, casiers et panneaux.
 
 ## Structure
 

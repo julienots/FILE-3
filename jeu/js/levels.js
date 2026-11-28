@@ -4,6 +4,7 @@
 import * as CANNON from '../vendor/cannon-es.js';
 import { Miette, Correcteur } from './actors.js';
 import { PALETTE as P } from './config.js';
+import * as D from './deco.js';
 
 const EST = -Math.PI / 2;
 const OUEST = Math.PI / 2;
@@ -25,14 +26,22 @@ function checkpoint(m, id, x, z, w, d, pos, y0 = -1) {
 function maison(m, j) {
   // Chambre
   m.piece(0, 0, 5, 5, { ouvertures: [{ cote: 'e', a: 2.5, l: 1.1 }] });
-  m.meuble(1.1, 4.0, 1.8, 2.0, 0, 0.45, 'murUni');
-  m.meuble(1.1, 4.75, 1.6, 0.4, 0.45, 0.15, 'eau');
-  m.meuble(1.1, 4.98, 1.9, 0.08, 0, 1.1, 'bois');
+  D.lit(m, 1.1, 3.9, 'z', 'tissu', 1);
   m.meuble(2.5, 0.4, 1.6, 0.7, 0, 0.75, 'bois');
   m.meuble(2.5, 0.25, 0.7, 0.08, 0.75, 0.45, 'encre');
   m.bloc(2.5, 0.3, 0.6, 0.02, 0.8, 0.35, 'neonEau', { collision: false });
+  D.chaise(m, 2.5, 1.25, Math.PI);
+  D.lampe(m, 3.05, 0.35, 0.75, 0.45);
   m.meuble(4.45, 4.3, 0.9, 1.1, 0, 1.95, 'corail');
+  m.bloc(4.0, 4.0, 0.03, 0.05, 0.9, 0.3, 'metal', { collision: false });
+  m.bloc(4.0, 4.6, 0.03, 0.05, 0.9, 0.3, 'metal', { collision: false });
   m.meuble(0.35, 1.8, 0.5, 0.5, 0, 0.55, 'bois');
+  D.lampe(m, 0.35, 1.8, 0.55, 0.45);
+  D.etagere(m, 4.78, 1.0, 1.2, 1.8, 'x', -1);
+  D.tapis(m, 2.7, 2.4, 2.2, 1.6);
+  D.cadreMural(m, 0.03, 1.7, 3.6, 0.8, 0.9, 'tableau', 'x');
+  D.cadreMural(m, 2.5, 2.25, 0.03, 0.45, 0.45, 'horloge', 'z');
+  D.plante(m, 0.45, 0.45, 1);
   m.objet('carton', 1.4, 0.3, 2.0);
   m.objet('carton', 3.4, 0.3, 1.6);
   m.objet('ballon', 0.8, 0.3, 2.6);
@@ -50,18 +59,29 @@ function maison(m, j) {
   m.objet('carton', 14.6, 0.3, 2.8);
   m.objet('carton', 15.4, 0.3, 2.2);
   m.cible('c_salon', 16.2, 1.55, 1.84, 'z');
+  // Le même portrait, encore et encore.
+  for (const x of [6.8, 9.0, 11.6, 14.2]) D.cadreMural(m, x, 1.75, 3.18, 0.7, 0.85, 'tableau', 'z');
+  for (const x of [7.6, 12.8]) D.cadreMural(m, x, 1.75, 1.82, 0.7, 0.85, 'tableau', 'z');
   m.porte('p_salon', 17.1, 2.5, 0.2, 2.1, 1.1, ['c_salon'], { mat: 'corail', dep: new CANNON.Vec3(0, 0, 1.15) });
 
   // Salon (double hauteur) avec mezzanine
   m.piece(17, -3, 27, 8, { h: 4.5, ouvertures: [{ cote: 'o', a: 5.5, l: 1.1 }, { cote: 'e', a: 8, l: 1.4 }], pasNeon: 3.6 });
   m.meuble(22, -2.1, 10, 1.8, 2.0, 0.2, 'bois');
   m.meuble(18.2, -1.15, 0.08, 0.08, 2.2, 0.9, 'encre');
-  m.meuble(22.5, 0.4, 3.0, 1.0, 0, 0.8, 'eau');
-  m.meuble(22.5, -0.05, 3.0, 0.25, 0.8, 0.6, 'eau');
-  m.meuble(22.5, 2.6, 1.4, 0.8, 0, 0.45, 'bois');
-  m.meuble(26.4, 3.2, 0.9, 2.6, 0, 3.0, 'bois');
-  m.meuble(22, 7.85, 1.2, 0.12, 0, 2.2, 'corail');
-  m.meuble(21.6, 7.75, 0.12, 0.12, 1.0, 0.12, 'encre');
+  D.canape(m, 22.5, 0.4, 3.0, 1);
+  D.tapis(m, 22.5, 2.6, 4.2, 3.0);
+  D.table(m, 22.5, 2.6, 1.4, 0.8, 0.45);
+  D.etagere(m, 26.6, 3.2, 2.6, 3.0, 'x', -1);
+  D.tele(m, 17.45, 5.6, 1, 'x');
+  m.bloc(22, 7.93, 1.1, 0.06, 0, 2.15, 'porteBois', { collision: false });
+  for (const dx of [-0.62, 0.62]) m.bloc(22 + dx, 7.9, 0.14, 0.1, 0, 2.3, 'plinthe', { collision: false, bord: true });
+  m.bloc(22, 7.9, 1.38, 0.1, 2.22, 0.14, 'plinthe', { collision: false, bord: true });
+  D.plante(m, 17.6, 7.4, 1.3);
+  D.plante(m, 26.4, 7.3, 1.1);
+  D.lampe(m, 26.4, 6.2, 0, 1.6);
+  D.cadreMural(m, 19.6, 2.0, 7.97, 1.4, 1.1, 'tableau', 'z');
+  D.cadreMural(m, 24.6, 2.0, 7.97, 1.4, 1.1, 'tableau', 'z');
+  D.cadreMural(m, 22, 3.7, -2.97, 0.6, 0.6, 'horloge', 'z');
   m.objet('caisse', 20.2, 0.45, 1.6);
   m.objet('carton', 24.5, 0.3, 2.0);
   m.objet('carton', 25.0, 0.3, 5.5);
@@ -77,9 +97,11 @@ function maison(m, j) {
   m.bloc(28.5, 5.5, 3, 7, -0.3, 0.3, 'carrelageBlanc');
   m.bloc(34, 5.5, 2, 7, -0.3, 0.3, 'carrelageBlanc');
   m.bloc(31.5, 5.5, 3, 7, -7, 0.2, 'grille', { collision: false });
-  m.meuble(28.4, 2.4, 2.6, 0.7, 0, 0.9, 'murUni');
-  m.meuble(29.2, 8.6, 0.8, 0.7, 0, 1.9, 'eau');
+  D.cuisine(m, 27.1, 2.38, 2.8, 1);
+  D.frigo(m, 29.2, 8.6, -1);
   m.meuble(34.4, 8.4, 1.0, 1.0, 0, 0.9, 'murUni');
+  m.bloc(34.4, 8.4, 1.04, 1.04, 0.9, 0.04, 'encre', { collision: false });
+  D.cadreMural(m, 28.5, 2.0, 8.97, 0.45, 0.45, 'horloge', 'z');
   m.cache(31.5, 6.0, 3.1, 1.0, -0.3, 0.3);
   m.fragment('m_vide', 31.5, 0.7, 6.0);
   m.fragment('m_cuisine', 34.4, 1.3, 8.4);
@@ -133,34 +155,20 @@ function quartier(m, j) {
   m.bloc(-13.3, 0, 0.2, 41, 0, 30, 'mur', { visuel: false });
   m.bloc(99.3, 0, 0.2, 41, 0, 30, 'mur', { visuel: false });
 
-  // Maisons identiques des deux côtés.
-  const maisonType = (x, z, face) => {
-    m.meuble(x, z, 7, 5, 0, 4.4, 'mur');
-    m.meuble(x, z, 7.8, 5.8, 4.4, 0.35, 'corail');
-    m.meuble(x, z, 4, 3, 4.75, 0.6, 'corail');
-    const zf = z + face * 2.52;
-    m.bloc(x, zf, 1.1, 0.05, 0, 2.1, 'encre', { collision: false });
-    m.bloc(x - 2.2, zf, 1.3, 0.05, 1.3, 1.0, 'neon', { collision: false });
-    m.bloc(x + 2.2, zf, 1.3, 0.05, 1.3, 1.0, 'neon', { collision: false });
-  };
-  for (const x of [0, 14, 56, 70]) maisonType(x, -12, 1);
-  for (const x of [0, 14, 28, 56, 70]) maisonType(x, 12, -1);
-
-  // Lampadaires.
-  for (let x = -6; x < 92; x += 12) {
-    for (const s of [-1, 1]) {
-      const z = s * 6.2;
-      m.meuble(x, z, 0.16, 0.16, 0, 4.2, 'encre');
-      m.meuble(x, z - s * 0.5, 0.18, 1.1, 4.2, 0.12, 'encre');
-      m.bloc(x, z - s * 0.85, 0.5, 0.5, 4.05, 0.15, 'neon', { collision: false });
-      m.halo(x, 0.14, z - s * 0.85, 5);
-    }
-  }
+  // Maisons « copiées-collées » des deux côtés (variantes de couleur et de fenêtres).
+  [0, 44, 58, 72].forEach((x, i) => D.maison(m, x, -12, 1, i));
+  [0, 14, 28, 56, 70].forEach((x, i) => D.maison(m, x, 12, -1, i + 1));
+  for (let x = -6; x < 92; x += 12) for (const s of [-1, 1]) D.lampadaire(m, x, s * 6.2, s);
+  D.voiture(m, 20, 3.1, Math.PI / 2, 'corail');
+  D.voiture(m, 36, -3.1, Math.PI / 2, 'eau');
+  D.borne(m, 8, 5.7);
+  D.borne(m, 50, -5.7);
+  for (const [x, z] of [[-9, 14], [-9, -15], [36, 16], [50, -17], [64, 17], [84, -12], [84, 12]]) D.arbre(m, x, z, 1.15);
 
   // A. Abribus : le Gel est sur le toit.
   m.meuble(14, -6.9, 4, 0.12, 0.12, 2.4, 'eau');
-  m.meuble(12.05, -6.2, 0.1, 1.4, 0.12, 2.4, 'encre');
-  m.meuble(15.95, -6.2, 0.1, 1.4, 0.12, 2.4, 'encre');
+  m.meuble(12.05, -6.2, 0.1, 1.4, 0.12, 2.4, 'fenetreNoire');
+  m.meuble(15.95, -6.2, 0.1, 1.4, 0.12, 2.4, 'fenetreNoire');
   m.meuble(14, -6.2, 4.4, 1.8, 2.52, 0.12, 'corail');
   m.meuble(14, -6.6, 2.4, 0.4, 0.12, 0.45, 'bois');
   m.noyau('gel', 14, 3.2, -6.2);
@@ -185,8 +193,8 @@ function quartier(m, j) {
 
   // C. Garage : plaque de 150 kg.
   m.piece(39, 13, 45, 18, { h: 2.8, sol: 'beton', ouvertures: [{ cote: 'n', a: 3, l: 4.2, h: 2.6 }], pasNeon: 3 });
-  m.meuble(42, 15.5, 6.4, 5.4, 2.8, 1.6, 'mur');
-  m.meuble(42, 15.5, 7.2, 6.2, 4.4, 0.35, 'corail');
+  m.bloc(42, 15.5, 6.4, 5.4, 2.8, 0.6, 'bardageEau');
+  m.toit(42, 15.5, 6.4, 5.4, 3.4, 1.6, { pignon: 'bardageEau' });
   m.porte('p_garage', 42, 12.9, 4.2, 2.6, 0.2, ['plaque_garage'], { mat: 'murUni' });
   m.plaque('plaque_garage', 42, 8.6, 1.6, 1.6, 150, 0.05);
   m.bloc(43.6, 8.6, 0.06, 0.06, 0.05, 1.2, 'encre');
@@ -257,6 +265,15 @@ function coulisses(m, j) {
   m.bloc(14.9, 0, 0.2, 8, -3.5, 3.5, 'carrelage');
   m.bloc(10, 0, 0.2, 8, -3.5, 2.0, 'carrelage');
   m.escalier(5.9, -3.2, 1.4, 1.6, -1.5, 0, 'x', -1, T);
+  D.echelle(m, 5.3, 2.4, 0, -1.5, 'x');
+  for (const z of [-2, 0, 2]) {
+    m.bloc(7.6, z, 4.6, 0.25, -1.5, 0.012, 'encre', { collision: false });
+    m.bloc(12.5, z, 4.6, 0.25, -3.2, 0.012, 'encre', { collision: false });
+  }
+  D.cadreMural(m, 8, 3.4, -5.97, 2.4, 1.2, 'panneau', 'z');
+  D.cadreMural(m, 15.97, 1.6, -4.0, 1.6, 0.8, 'panneau', 'x');
+  D.casiers(m, 0.3, -3.6, 5, 'z');
+  D.plante(m, 0.6, 5.4, 1.2);
   // Plongeoir et chaise de maître-nageur.
   m.meuble(1.0, -5, 1.2, 1.2, 0, 3.0, 'eau');
   m.meuble(2.2, -5, 1.8, 0.5, 2.9, 0.12, 'corail');
@@ -312,6 +329,12 @@ function noyau(m, j) {
   m.mortJoueur = -10;
   const plat = (x0, z0, x1, z1, y = 0) => {
     m.bloc((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, y - 0.5, 0.5, 'grille', { bord: true });
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    m.bloc(cx, z0 + 0.04, x1 - x0, 0.08, y, 0.03, 'neonEau', { collision: false });
+    m.bloc(cx, z1 - 0.04, x1 - x0, 0.08, y, 0.03, 'neonEau', { collision: false });
+    m.bloc(x0 + 0.04, cz, 0.08, z1 - z0, y, 0.03, 'neonEau', { collision: false });
+    m.bloc(x1 - 0.04, cz, 0.08, z1 - z0, y, 0.03, 'neonEau', { collision: false });
+    m.bloc(cx, cz, (x1 - x0) * 0.7, (z1 - z0) * 0.7, y - 1.6, 1.1, 'encre', { collision: false });
   };
   plat(-4, -4, 4, 4);
   plat(-4, -21, 4, -11);

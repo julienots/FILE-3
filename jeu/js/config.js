@@ -8,7 +8,7 @@ export const PALETTE = {
   enc: 0x2A2522,
 };
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 // Passer à true dès que assets/super-essence-mot.png et assets/super-essence-point.png
 // (pack officiel Super Essence Studio) sont copiés dans le dossier assets/.

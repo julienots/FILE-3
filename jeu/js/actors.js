@@ -113,6 +113,22 @@ export class Correcteur {
     this.cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 7, 16, 1, true), new THREE.MeshBasicMaterial({ color: P.cor, transparent: true, opacity: 0.08, depthWrite: false, side: THREE.DoubleSide }));
     this.cone.rotation.x = Math.PI / 2;
     this.cone.position.z = -3.9;
+    // Anneaux en orbite et halo autour de l'œil.
+    this.anneaux = [0, 1].map((i) => {
+      const a = new THREE.Mesh(new THREE.TorusGeometry(0.72 + i * 0.12, 0.035, 6, 32), i ? m.neonEau : m.neonCorail);
+      a.rotation.x = Math.PI / 2 + (i ? 0.5 : -0.4);
+      return a;
+    });
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(0.26, 16), new THREE.MeshBasicMaterial({ color: P.cor, transparent: true, opacity: 0.35, depthWrite: false }));
+    halo.position.set(0, 0.08, -0.44);
+    halo.rotation.y = Math.PI;
+    this.halo = halo;
+    for (const [px, py] of [[-0.41, 0.41], [0.41, 0.41], [-0.41, -0.41], [0.41, -0.41]]) {
+      const coin = boite(0.08, 0.08, 0.84, m.encre, px, py, 0);
+      g.add(coin);
+    }
+    const ventre = boite(0.5, 0.12, 0.5, m.encre, 0, -0.45, 0);
+    g.add(ventre, ...this.anneaux, halo);
     g.add(c, visiere, this.oeil, antenne, bout, this.cone);
     monde.racine.add(g);
     this.grp = g;
@@ -173,6 +189,9 @@ export class Correcteur {
     }
     this.grp.rotation.z = 0;
     this.cone.visible = !j.pouvoirs.filaire;
+    this.anneaux[0].rotation.z += dt * ts * (this.etat === 'chasse' ? 6 : 1.5);
+    this.anneaux[1].rotation.z -= dt * ts * (this.etat === 'chasse' ? 5 : 1.1);
+    this.halo.scale.setScalar(1 + Math.sin(this.t * (this.etat === 'chasse' ? 14 : 3)) * 0.2);
 
     const vu = this.voit(joueur);
     if (vu) {

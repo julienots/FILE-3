@@ -29,10 +29,10 @@ function geoBoite(w, h, d, taille) {
 export const TYPES_OBJETS = {
   carton: { dims: [0.6, 0.6, 0.6], masse: 10, mat: 'carton' },
   caisse: { dims: [0.9, 0.9, 0.9], masse: 30, mat: 'caisseBois' },
-  ballon: { rayon: 0.28, masse: 1.5, mat: 'corail', rebond: true },
-  palette: { dims: [1.3, 0.16, 1.0], masse: 14, mat: 'caisseBois' },
+  ballon: { rayon: 0.28, masse: 1.5, mat: 'ballon', rebond: true },
+  palette: { dims: [1.3, 0.16, 1.0], masse: 14, mat: 'palette' },
   chaise: { dims: [0.5, 0.95, 0.5], masse: 6, mat: 'eau', chaise: true },
-  bidon: { dims: [0.55, 0.85, 0.55], masse: 18, mat: 'eau' },
+  bidon: { dims: [0.55, 0.85, 0.55], masse: 18, mat: 'eau', cylindre: true },
 };
 
 export class Monde {
@@ -93,7 +93,29 @@ export class Monde {
       carrelage: L({ map: T.carrelage }),
       carrelageBlanc: L({ map: T.carrelageBlanc }),
       bois: L({ map: T.bois }),
-      caisseBois: L({ map: T.bois }),
+      caisseBois: L({ map: T.caisse }),
+      palette: L({ map: T.bois }),
+      ballon: L({ map: T.ballon }),
+      tuiles: L({ map: T.tuiles }),
+      bardage: L({ map: T.bardage }),
+      bardageEau: L({ map: T.bardageEau }),
+      brique: L({ map: T.brique }),
+      feuillage: L({ map: T.feuillage }),
+      ecorce: L({ map: T.ecorce }),
+      porteBois: L({ map: T.porte }),
+      livres: L({ map: T.livres }),
+      tapis: L({ map: T.tapis }),
+      tableau: L({ map: T.tableau }),
+      horloge: L({ map: T.horloge }),
+      panneau: L({ map: T.panneau }),
+      metal: L({ color: 0xcfd8d6, emissive: 0x1a2220 }),
+      plinthe: L({ color: 0xfff6dc }),
+      tissu: L({ color: 0x3fa6a1 }),
+      fenetre: new THREE.MeshBasicMaterial({ map: T.fenetre }),
+      fenetreOmbre: new THREE.MeshBasicMaterial({ map: T.fenetreOmbre }),
+      fenetreNoire: new THREE.MeshBasicMaterial({ map: T.fenetreNoire }),
+      ecran: new THREE.MeshBasicMaterial({ map: T.ecran }),
+      ampoule: new THREE.MeshBasicMaterial({ color: 0xffe9a8 }),
       carton: L({ map: T.carton }),
       beton: L({ map: T.beton }),
       asphalte: L({ map: T.asphalte }),
@@ -145,6 +167,68 @@ export class Monde {
     return b;
   }
 
+  // Forme quelconque (déjà construite) ajoutée au lot fusionné de son matériau.
+  forme(geo, mat, x = 0, y = 0, z = 0, ry = 0, o = {}) {
+    if (ry) geo.rotateY(ry);
+    geo.translate(x, y, z);
+    (this.statiques[mat] ||= []).push(geo);
+    if (o.bord) this.bords.push(new THREE.EdgesGeometry(geo, 35));
+    return geo;
+  }
+
+  cylindre(x, z, r, y0, h, mat, o = {}) {
+    const g = new THREE.CylinderGeometry(o.rHaut ?? r, r, h, o.cotes ?? 10);
+    this.forme(g, mat, x, y0 + h / 2, z, 0, o);
+    if (o.collision) this.bloc(x, z, r * 1.6, r * 1.6, y0, h, 'mur', { visuel: false });
+  }
+
+  geoCylindreCouche(r, largeur) {
+    const g = new THREE.CylinderGeometry(r, r, largeur, 14);
+    g.rotateZ(Math.PI / 2);
+    return g;
+  }
+
+  boule(x, y, z, r, mat, detail = 0) {
+    const g = new THREE.IcosahedronGeometry(r, detail);
+    this.forme(g, mat, x, y, z);
+  }
+
+  // Toit à deux pentes (faîtage selon x ou z), pignons en bardage.
+  toit(x, z, w, d, y0, h, o = {}) {
+    const axe = o.axe || 'x';
+    const deb = o.debord ?? 0.45;
+    const mat = o.mat || 'tuiles';
+    const pignon = o.pignon || 'bardage';
+    const L = axe === 'x' ? w : d;
+    const P = axe === 'x' ? d : w;
+    const ang = Math.atan2(h, P / 2);
+    const pente = Math.hypot(P / 2, h) + deb;
+    for (const s of [-1, 1]) {
+      const g = geoBoite(L + deb * 2, 0.14, pente, TAILLE_TEXTURE[mat]);
+      g.rotateX(s * ang);
+      const off = (P / 4 + deb * Math.cos(ang) / 2) * s;
+      const yy = y0 + h / 2 - deb * Math.sin(ang) / 2 + 0.07;
+      if (axe === 'x') { g.translate(x, yy, z + off); } else { g.rotateY(Math.PI / 2); g.translate(x + off, yy, z); }
+      (this.statiques[mat] ||= []).push(g);
+    }
+    // Faîtière.
+    const f = geoBoite(axe === 'x' ? L + deb * 2 : 0.22, 0.16, axe === 'x' ? 0.22 : L + deb * 2);
+    f.translate(x, y0 + h + 0.06, z);
+    (this.statiques.encre ||= []).push(f);
+    // Pignons (triangles).
+    const forme = new THREE.Shape();
+    forme.moveTo(-P / 2, 0); forme.lineTo(P / 2, 0); forme.lineTo(0, h); forme.closePath();
+    for (const s of [-1, 1]) {
+      const g = new THREE.ExtrudeGeometry(forme, { depth: 0.12, bevelEnabled: false });
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.6, uv.getY(i) / 1.6);
+      g.translate(0, 0, -0.06);
+      if (axe === 'x') { g.rotateY(Math.PI / 2); g.translate(x + s * (L / 2 - 0.06), y0, z); } else g.translate(x, y0, z + s * (L / 2 - 0.06));
+      (this.statiques[pignon] ||= []).push(g);
+    }
+    if (o.collision !== false) this.bloc(x, z, axe === 'x' ? L : P, axe === 'x' ? P : L, y0, h * 0.45, 'mur', { visuel: false });
+  }
+
   // Meuble : bloc avec contour encre.
   meuble(x, z, w, d, y0, h, mat = 'corail', o = {}) { return this.bloc(x, z, w, d, y0, h, mat, { ...o, bord: true }); }
 
@@ -190,14 +274,35 @@ export class Monde {
         if (m.axe === 'x') this.bloc(uc, m.fixe, L, ep, yy0, hh, mur);
         else this.bloc(m.fixe, uc, ep, L, yy0, hh, mur);
       };
+      // Plinthes et cadres de porte (uniquement dans les pièces « maison »).
+      const deco = mur === 'mur' && o.deco !== false;
+      const dedans = { n: 1, s: -1, o: 1, e: -1 }[cote] * (ep / 2 + 0.02);
+      const plinthe = (u0, u1) => {
+        if (!deco || u1 - u0 < 0.05) return;
+        const uc = (u0 + u1) / 2, L = u1 - u0;
+        if (m.axe === 'x') this.bloc(uc, m.fixe + dedans, L, 0.04, y, 0.11, 'plinthe', { collision: false });
+        else this.bloc(m.fixe + dedans, uc, 0.04, L, y, 0.11, 'plinthe', { collision: false });
+      };
       let cur = m.a;
       for (const q of ops) {
         seg(cur, q.deb, y, h);
+        plinthe(cur, q.deb);
         seg(q.deb, q.fin, y, q.y0);
         seg(q.deb, q.fin, y + q.h + q.y0, h - q.h - q.y0);
+        if (deco && q.y0 === 0) {
+          const e = ep + 0.1;
+          for (const u of [q.deb - 0.04, q.fin + 0.04]) {
+            if (m.axe === 'x') this.bloc(u, m.fixe, 0.08, e, y, q.h + 0.08, 'plinthe', { collision: false, bord: true });
+            else this.bloc(m.fixe, u, e, 0.08, y, q.h + 0.08, 'plinthe', { collision: false, bord: true });
+          }
+          const uc = (q.deb + q.fin) / 2, L = q.fin - q.deb + 0.16;
+          if (m.axe === 'x') this.bloc(uc, m.fixe, L, e, y + q.h, 0.08, 'plinthe', { collision: false, bord: true });
+          else this.bloc(m.fixe, uc, e, L, y + q.h, 0.08, 'plinthe', { collision: false, bord: true });
+        }
         cur = q.fin;
       }
       seg(cur, m.b, y, h);
+      plinthe(cur, m.b);
     }
     if (pl && o.neons !== false) {
       const pas = o.pasNeon ?? 3.4;
@@ -278,8 +383,18 @@ export class Monde {
     let mesh, forme;
     const mat = this.mats[o.mat || def.mat];
     if (def.rayon) {
-      mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(def.rayon, 1), mat);
+      mesh = new THREE.Mesh(new THREE.SphereGeometry(def.rayon, 16, 12), mat);
       forme = [[new CANNON.Sphere(def.rayon), new CANNON.Vec3()]];
+    } else if (def.cylindre) {
+      const [w, h] = def.dims;
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, h, 16), mat);
+      for (const yy of [-h * 0.3, h * 0.3]) {
+        const anneau = new THREE.Mesh(new THREE.TorusGeometry(w / 2 + 0.01, 0.025, 6, 20), this.mats.encre);
+        anneau.rotation.x = Math.PI / 2;
+        anneau.position.y = yy;
+        mesh.add(anneau);
+      }
+      forme = [[new CANNON.Cylinder(w / 2, w / 2, h, 12), new CANNON.Vec3()]];
     } else if (def.chaise) {
       mesh = new THREE.Group();
       const assise = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), mat);
@@ -563,9 +678,16 @@ export class Monde {
 
   // ---------- Finalisation ----------
   finaliser() {
-    for (const [cle, geos] of Object.entries(this.statiques)) {
-      if (!geos.length) continue;
+    for (const [cle, brutes] of Object.entries(this.statiques)) {
+      if (!brutes.length) continue;
+      const geos = brutes.map((x) => {
+        const n = x.index ? x.toNonIndexed() : x;
+        for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(a)) n.deleteAttribute(a);
+        n.clearGroups();
+        return n;
+      });
       const g = mergeGeometries(geos, false);
+      brutes.forEach((x) => x.dispose());
       geos.forEach((x) => x.dispose());
       const m = new THREE.Mesh(g, this.mats[cle]);
       m.matrixAutoUpdate = false;
@@ -574,7 +696,7 @@ export class Monde {
     }
     this.statiques = {};
     if (this.bords.length) {
-      const g = mergeGeometries(this.bords, false);
+      const g = mergeGeometries(this.bords.map((x) => (x.index ? x.toNonIndexed() : x)), false);
       this.bords.forEach((x) => x.dispose());
       const l = new THREE.LineSegments(g, this.mats.bord);
       l.matrixAutoUpdate = false;
@@ -592,6 +714,7 @@ export class Monde {
     T.glitch.offset.y = (T.glitch.offset.y + dt * 0.7) % 1;
     if (Math.random() < dt * 4) T.glitch.offset.x = Math.random();
     this.mats.glitch.opacity = 0.75 + Math.sin(this.t * 23) * 0.15;
+    T.ecran.offset.set(Math.random(), Math.random());
     for (const v of this.vacillants) {
       const s = Math.sin(this.t * v.vitesse + v.phase) + Math.sin(this.t * 31 + v.phase) * 0.5;
       const on = s > -0.9 || Math.random() < 0.1;
