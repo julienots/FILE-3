@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pépin – maquette</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--vert:#5DBB63;--ciel:#8ED6F2;--abri:#F2913D;--creme:#FFF3D6;--encre:#3A2E45}
+*{box-sizing:border-box;margin:0}
+body{background:#2a2132;font-family:Nunito,sans-serif;color:var(--encre);display:flex;flex-direction:column;align-items:center;gap:26px;padding:26px 16px}
+.lbl{color:var(--creme);font-weight:800;letter-spacing:.08em;font-size:13px;margin-bottom:8px;text-align:center}
+.ecran{width:844px;max-width:100%;aspect-ratio:844/390;border-radius:34px;overflow:hidden;position:relative;border:6px solid var(--encre);box-shadow:0 10px 0 #18121d}
+.ecran>svg{position:absolute;inset:0;width:100%;height:100%}
+h1,.btn,.pill,.nom{font-family:"Baloo 2",sans-serif}
+.btn{min-height:52px;padding:0 26px;border:4px solid var(--encre);border-radius:18px;font-size:22px;font-weight:800;line-height:44px;box-shadow:0 6px 0 var(--encre);background:var(--abri);color:var(--creme);display:inline-block}
+.btn.b2{background:var(--creme);color:var(--encre)}
+.hud{position:absolute;top:14px;left:calc(18px + env(safe-area-inset-left));right:calc(18px + env(safe-area-inset-right));display:flex;gap:10px;align-items:center}
+.pill{background:var(--creme);border:3px solid var(--encre);border-radius:14px;padding:0 12px;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--encre);display:flex;align-items:center;gap:6px;height:36px}
+.sp{flex:1}
+.rond{width:48px;height:48px;border-radius:16px;background:var(--creme);border:3px solid var(--encre);box-shadow:0 4px 0 var(--encre)}
+.tb{position:absolute;bottom:18px;width:72px;height:72px;border-radius:50%;border:4px solid var(--encre);box-shadow:0 5px 0 var(--encre);display:grid;place-items:center;font:800 15px "Baloo 2";color:var(--creme)}
+.dpad{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:18px;display:flex;gap:10px}
+.dpad i{width:64px;height:64px;border-radius:18px;background:rgba(255,243,214,.8);border:4px solid var(--encre);box-shadow:0 5px 0 var(--encre)}
+.slot{position:absolute;top:60px;right:calc(18px + env(safe-area-inset-right));width:56px;height:56px;border-radius:16px;background:var(--creme);border:3px solid var(--encre);box-shadow:0 4px 0 var(--encre);display:grid;place-items:center}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <!-- Pépin : graine ronde, chapeau-feuille -->
+  <g id="pepin">
+   <ellipse cx="0" cy="34" rx="20" ry="5" fill="#3A2E45" opacity=".25"/>
+   <path d="M-17 4 Q-20 32 0 33 Q20 32 17 4 Q14 -20 0 -22 Q-14 -20 -17 4Z" fill="#E9A15B" stroke="#3A2E45" stroke-width="4"/>
+   <path d="M-9 14 Q0 22 10 14" fill="none" stroke="#3A2E45" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="-6" cy="2" rx="3.4" ry="5" fill="#3A2E45"/><ellipse cx="7" cy="2" rx="3.4" ry="5" fill="#3A2E45"/>
+   <circle cx="-5" cy="0" r="1.3" fill="#FFF3D6"/><circle cx="8" cy="0" r="1.3" fill="#FFF3D6"/>
+   <path d="M-2 -21 Q-26 -36 -30 -18 Q-14 -12 -2 -21Z" fill="#5DBB63" stroke="#3A2E45" stroke-width="4" stroke-linejoin="round"/>
+   <path d="M0 -21 Q18 -40 30 -26 Q16 -14 0 -21Z" fill="#7FD184" stroke="#3A2E45" stroke-width="4" stroke-linejoin="round"/>
+  </g>
+  <g id="goutte"><path d="M0 -14 Q11 2 9 7 A9 9 0 0 1 -9 7 Q-11 2 0 -14Z" fill="#8ED6F2" stroke="#3A2E45" stroke-width="3"/><circle cx="-3" cy="3" r="2.5" fill="#FFF3D6"/></g>
+  <g id="graine"><ellipse rx="8" ry="10" fill="#F2C14E" stroke="#3A2E45" stroke-width="3"/><path d="M-2 -5 Q-4 0 -2 5" stroke="#FFF3D6" stroke-width="2.5" fill="none"/></g>
+  <g id="bloc"><rect x="-22" y="-22" width="44" height="44" rx="9" fill="#F2913D" stroke="#3A2E45" stroke-width="4"/><rect x="-22" y="14" width="44" height="8" rx="4" fill="#C86F27"/><path d="M0 -13 Q9 0 7 5 A7 7 0 0 1 -7 5 Q-9 0 0 -13Z" fill="#FFF3D6" stroke="#3A2E45" stroke-width="3"/></g>
+  <g id="grignon"><ellipse cy="20" rx="22" ry="5" fill="#3A2E45" opacity=".25"/><path d="M-22 14 Q-24 -14 0 -16 Q24 -14 22 14Z" fill="#9B6A9E" stroke="#3A2E45" stroke-width="4"/><path d="M-6 -15 L-12 -28 M6 -15 L12 -28" stroke="#3A2E45" stroke-width="4" stroke-linecap="round"/><circle cx="-8" cy="0" r="4" fill="#FFF3D6"/><circle cx="8" cy="0" r="4" fill="#FFF3D6"/><circle cx="-7" cy="1" r="2" fill="#3A2E45"/><circle cx="9" cy="1" r="2" fill="#3A2E45"/></g>
+  <linearGradient id="cielG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CC6EC"/><stop offset="1" stop-color="#D9F2FA"/></linearGradient>
+  <linearGradient id="soirG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2B46B"/><stop offset=".7" stop-color="#FCE3BE"/></linearGradient>
+ </defs>
+</svg>
+
+<!-- 1. ÉCRAN TITRE -->
+<div><div class="lbl">1 · ÉCRAN TITRE</div>
+<div class="ecran">
+ <svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice">
+  <rect width="844" height="390" fill="url(#soirG)"/>
+  <circle cx="650" cy="110" r="56" fill="#FFF3D6" opacity=".8"/>
+  <path d="M0 260 Q140 170 300 230 T600 210 T844 230 V390 H0Z" fill="#B7DDA0" opacity=".7"/>
+  <path d="M0 300 Q180 230 380 290 T844 270 V390 H0Z" fill="#7FCB78"/>
+  <path d="M0 340 Q220 300 460 335 T844 320 V390 H0Z" fill="#5DBB63" stroke="#3A2E45" stroke-width="4"/>
+  <g transform="translate(140 330) scale(1.6)"><use href="#pepin"/></g>
+  <g transform="translate(700 300)"><use href="#bloc"/></g>
+  <g transform="translate(756 300)"><use href="#bloc"/></g>
+  <g transform="translate(728 248)"><use href="#goutte"/></g>
+ </svg>
+ <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+  <h1 style="font-size:84px;line-height:.85;color:var(--creme);text-shadow:5px 5px 0 var(--encre),-2px -2px 0 var(--encre)">Pépin</h1>
+  <div style="font:800 26px 'Baloo 2';color:var(--vert);text-shadow:3px 3px 0 var(--encre)">et les Sept Gouttes</div>
+  <div style="margin-top:22px;display:flex;gap:14px"><span class="btn">Jouer</span><span class="btn b2">Options</span></div>
+ </div>
+</div></div>
+
+<!-- 2. NIVEAU 2.5D -->
+<div><div class="lbl">2 · NIVEAU 1-1 EN 2.5D (décor 3D en couches, jeu sur un plan)</div>
+<div class="ecran">
+ <svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice">
+  <rect width="844" height="390" fill="url(#cielG)"/>
+  <g fill="#FFF3D6" opacity=".9"><ellipse cx="160" cy="70" rx="50" ry="16"/><ellipse cx="190" cy="58" rx="30" ry="18"/><ellipse cx="560" cy="90" rx="60" ry="15"/></g>
+  <!-- arrière-plan lointain : collines brumeuses -->
+  <path d="M0 250 Q100 150 220 230 Q330 120 470 220 Q600 140 720 220 Q790 180 844 200 V390 H0Z" fill="#A9DDBE" opacity=".75"/>
+  <!-- plan moyen : arbres-champignons en 3D -->
+  <g opacity=".95">
+   <rect x="96" y="190" width="18" height="90" fill="#D9B58A" stroke="#3A2E45" stroke-width="3"/><ellipse cx="105" cy="190" rx="46" ry="22" fill="#F2913D" stroke="#3A2E45" stroke-width="3"/>
+   <rect x="650" y="170" width="22" height="110" fill="#D9B58A" stroke="#3A2E45" stroke-width="3"/><ellipse cx="661" cy="170" rx="58" ry="26" fill="#5DBB63" stroke="#3A2E45" stroke-width="3"/>
+  </g>
+  <!-- sol jouable avec face avant et dessus (effet 2.5D) -->
+  <path d="M0 300 L380 300 L396 288 L16 288Z" fill="#7FD184"/>
+  <rect x="0" y="300" width="380" height="90" fill="#B07A4C" stroke="#3A2E45" stroke-width="4"/>
+  <path d="M0 300 H380" stroke="#5DBB63" stroke-width="12"/>
+  <path d="M470 300 L844 300 L860 288 L486 288Z" fill="#7FD184"/>
+  <rect x="470" y="300" width="380" height="90" fill="#B07A4C" stroke="#3A2E45" stroke-width="4"/>
+  <path d="M470 300 H844" stroke="#5DBB63" stroke-width="12"/>
+  <!-- racine-tuyau -->
+  <rect x="560" y="236" width="56" height="64" fill="#8A5A3B" stroke="#3A2E45" stroke-width="4"/><rect x="552" y="226" width="72" height="22" rx="6" fill="#A8714A" stroke="#3A2E45" stroke-width="4"/>
+  <!-- blocs et graines -->
+  <g transform="translate(250 170)"><use href="#bloc"/></g><g transform="translate(296 170)"><use href="#bloc"/></g><g transform="translate(342 170)"><use href="#bloc"/></g>
+  <g transform="translate(296 128)"><use href="#goutte"/></g>
+  <g transform="translate(420 200)"><use href="#graine"/></g><g transform="translate(445 186)"><use href="#graine"/></g><g transform="translate(470 200)"><use href="#graine"/></g>
+  <g transform="translate(160 264)"><use href="#pepin"/></g>
+  <!-- trace de boule de feu -->
+  <circle cx="205" cy="262" r="9" fill="#F2913D" stroke="#3A2E45" stroke-width="3"/><circle cx="222" cy="252" r="5" fill="#F2C14E"/>
+  <g transform="translate(520 268)"><use href="#grignon"/></g>
+  <!-- mât-fleur -->
+  <rect x="790" y="110" width="8" height="180" fill="#3A2E45"/><circle cx="794" cy="104" r="16" fill="#F2913D" stroke="#3A2E45" stroke-width="4"/><circle cx="794" cy="104" r="6" fill="#FFF3D6"/>
+ </svg>
+ <div class="hud">
+  <span class="pill"><svg width="20" height="22" viewBox="-12 -14 24 28"><use href="#pepin" transform="scale(.42)"/></svg>× 5</span>
+  <span class="pill"><svg width="18" height="22" viewBox="-10 -12 20 24"><use href="#graine"/></svg>42</span>
+  <span class="pill"><svg width="18" height="22" viewBox="-11 -16 22 28"><use href="#goutte"/></svg>1 / 3</span>
+  <span class="sp"></span><span class="pill">TEMPS 284</span><span class="rond"></span>
+ </div>
+ <div class="slot"><svg width="34" height="34" viewBox="-14 -14 28 28"><circle r="10" fill="#F2913D" stroke="#3A2E45" stroke-width="3"/><path d="M0 -10 Q5 -16 9 -14" stroke="#5DBB63" stroke-width="3" fill="none"/></svg></div>
+ <div class="dpad"><i></i><i></i></div>
+ <div class="tb" style="right:calc(112px + env(safe-area-inset-right));background:var(--abri)">FEU</div>
+ <div class="tb" style="right:calc(22px + env(safe-area-inset-right));background:var(--vert);width:84px;height:84px">SAUT</div>
+</div></div>
+
+<!-- 3. CARTE DU MONDE 3D -->
+<div><div class="lbl">3 · CARTE DU MONDE 1 EN DIORAMA 3D (caméra inclinée qui suit Pépin)</div>
+<div class="ecran" style="background:#8ED6F2">
+ <svg viewBox="0 0 844 390" preserveAspectRatio="xMidYMid slice">
+  <rect width="844" height="390" fill="url(#cielG)"/>
+  <!-- île en perspective : dessus + tranche -->
+  <path d="M90 250 L420 140 L780 220 L450 345Z" fill="#7FD184" stroke="#3A2E45" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M90 250 L450 345 L450 380 L90 285Z" fill="#B07A4C" stroke="#3A2E45" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M450 345 L780 220 L780 255 L450 380Z" fill="#8A5A3B" stroke="#3A2E45" stroke-width="5" stroke-linejoin="round"/>
+  <!-- lac -->
+  <ellipse cx="560" cy="210" rx="60" ry="22" fill="#8ED6F2" stroke="#3A2E45" stroke-width="3"/>
+  <!-- chemin pointillé -->
+  <path d="M190 262 Q260 230 320 240 T450 220 T600 260 T700 230" fill="none" stroke="#FFF3D6" stroke-width="10" stroke-dasharray="2 16" stroke-linecap="round"/>
+  <!-- nœuds de niveaux -->
+  <g stroke="#3A2E45" stroke-width="4">
+   <ellipse cx="190" cy="262" rx="20" ry="10" fill="#5DBB63"/><ellipse cx="320" cy="240" rx="20" ry="10" fill="#5DBB63"/>
+   <ellipse cx="450" cy="220" rx="20" ry="10" fill="#F2913D"/><ellipse cx="600" cy="262" rx="20" ry="10" fill="#FFF3D6"/>
+  </g>
+  <g font-family="Baloo 2" font-weight="800" font-size="15" fill="#3A2E45" text-anchor="middle"><text x="190" y="267">1</text><text x="320" y="245">2</text><text x="450" y="225">3</text><text x="600" y="267">4</text></g>
+  <!-- maison de bonus (champignon) -->
+  <rect x="368" y="176" width="20" height="26" fill="#FFF3D6" stroke="#3A2E45" stroke-width="3"/><ellipse cx="378" cy="176" rx="24" ry="13" fill="#F2913D" stroke="#3A2E45" stroke-width="3"/>
+  <!-- forteresse du Roi Rouille -->
+  <g transform="translate(700 150)" stroke="#3A2E45" stroke-width="4">
+   <rect x="-30" y="0" width="60" height="70" fill="#9A8C9F"/><rect x="-40" y="-20" width="20" height="40" fill="#7D6F82"/><rect x="20" y="-20" width="20" height="40" fill="#7D6F82"/>
+   <path d="M-8 70 V46 Q0 36 8 46 V70" fill="#3A2E45"/><path d="M0 0 V-40 L22 -32 L0 -24" fill="#F2913D"/>
+  </g>
+  <!-- arbres -->
+  <g stroke="#3A2E45" stroke-width="3"><circle cx="250" cy="200" r="18" fill="#5DBB63"/><circle cx="520" cy="300" r="16" fill="#5DBB63"/><circle cx="640" cy="320" r="14" fill="#5DBB63"/></g>
+  <g transform="translate(450 194) scale(.9)"><use href="#pepin"/></g>
+ </svg>
+ <div class="hud">
+  <span class="pill">Monde 1 · Prairie Pépinière</span><span class="sp"></span>
+  <span class="pill"><svg width="18" height="22" viewBox="-11 -16 22 28"><use href="#goutte"/></svg>4 / 15</span><span class="rond"></span>
+ </div>
+ <div style="position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:16px;background:var(--creme);border:4px solid var(--encre);border-radius:18px;padding:8px 16px;box-shadow:0 5px 0 var(--encre)">
+  <div class="nom" style="font-weight:800;font-size:20px">1-3 · Ronces Chantantes</div>
+  <div style="font-weight:800;font-size:14px">Gouttes ● ○ ○ · Record 2:41</div>
+ </div>
+ <div style="position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:20px"><span class="btn">Entrer</span></div>
+ <div style="position:absolute;left:50%;top:60px;transform:translateX(-50%);display:flex;gap:8px">
+  <span class="pill" style="background:var(--vert);color:var(--creme)">1</span><span class="pill">2</span><span class="pill">3</span><span class="pill">4</span><span class="pill">5</span><span class="pill">6</span><span class="pill">7</span>
+ </div>
+</div></div>
+</body>
+</html>
