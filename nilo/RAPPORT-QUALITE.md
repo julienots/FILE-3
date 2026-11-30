@@ -1,0 +1,24 @@
+# Rapport qualité — Nilo et les Sept Gouttes 1.0.0
+
+Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 images/s). Aucun téléphone n'était disponible : **les performances réelles restent à mesurer sur un appareil d'entrée de gamme**.
+
+| Grille | État | Détail |
+|---|---|---|
+| 1. Stabilité | En partie | Aucune erreur console sur : chargement, titre, carte, 8 niveaux de tous les mondes visités de bout en bout, salle bonus, mort, fin de niveau, boss. Rotation, appel entrant et retour système non testés sur appareil (pause automatique et coupure du son codées). |
+| 2. Graphismes | Validé (navigateur) | Captures en 640×360, 844×390 et 915×412 : pas de texte coupé ni d'élément hors écran. Zones sûres prises en compte. Corrigé : bulle d'aide par-dessus le carton du niveau. |
+| 3. Mécaniques | En partie | Testés par script : écrasement, bloc à pouvoir puis Nilo grandit, racine bonus aller-retour, perte d'une seule vie et réapparition, mât de fin puis déblocage du niveau suivant, boss vaincu et forteresse terminée. Corrigés pendant les tests : arrivée déclenchée par erreur dans la salle bonus, double perte de vie, retour immédiat dans la racine. **Pas encore de partie complète de 10 minutes jouée à la main**, ni de vérification que chaque saut des 35 niveaux est faisable. |
+| 4. Contrôles | Validé | Boutons de 70 à 92 px (taille réglable), flèches glissables au pouce, course automatique en gardant une flèche. Clavier et manette. |
+| 5. Performance | À mesurer | Qualité automatique (baisse si moins de 40 images/s), géométries instanciées, ombres coupées en qualité basse. Non mesuré sur téléphone. |
+| 6. Données | Validé (code) | Sauvegarde versionnée, copie de secours, lecture protégée. |
+| 7. Son | Validé (code) | Volumes musique et effets, muet, limiteur, reprise après mise en arrière-plan. |
+| 8. Finitions | Validé | Écran de chargement avec vraie progression, lore, résultats, game over, fin, confirmations. |
+| 9. Identité | En partie | Style cohérent, aucune emoji dans l'interface. **Intro studio inactive tant que les fichiers du logo officiel ne sont pas fournis.** |
+| 10. Publication | En partie | Icônes, manifeste, politique de confidentialité, APK signé avec une clé de test. Captures du store, fiche et classification à faire ; vérifier les exigences Google Play en vigueur. |
+
+## À tester sur téléphone
+1. Lancer, jouer 1-1 jusqu'au mât, revenir sur la carte, entrer en 1-2.
+2. Glisser le pouce de la flèche gauche à la flèche droite sans lever le doigt.
+3. Garder Saut appuyé pour sauter plus haut ; sauter contre un mur puis ressauter (saut mural).
+4. Mettre l'appli en arrière-plan en plein niveau, puis revenir : le jeu doit être en pause, le son revenu.
+5. Tourner le téléphone en portrait : message « Tourne ton téléphone ».
+6. Jouer 5 minutes et noter si le téléphone chauffe ou si l'image saccade.

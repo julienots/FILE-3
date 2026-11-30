@@ -3,3 +3,5 @@ node_modules/
 *.log
 android/build/
 android/cle/
+nilo/android/build/
+nilo/android/cle/

@@ -1,0 +1,16 @@
+{
+  "name": "Nilo et les Sept Gouttes",
+  "short_name": "Nilo",
+  "description": "Jeu de plateforme 2.5D en 3D : sept mondes, sept pouvoirs, un petit aviateur.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#3A2E45",
+  "theme_color": "#3A2E45",
+  "icons": [
+    { "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icone-masquable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

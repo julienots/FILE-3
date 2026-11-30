@@ -1,0 +1,78 @@
+# Nilo et les Sept Gouttes
+
+Jeu de plateforme **2.5D en 3D** pour téléphone (paysage) et ordinateur. Un jeu Super Essence Studio.
+
+> Les mondes de Nilo sont nés d'une goutte d'Essence tombée de la Veilleuse.
+> Le Roi Rouille, une vieille machine qui a peur de grandir, a volé les Sept Gouttes qui font pousser toute chose.
+> Nilo, petit aviateur du verger, part les rendre une à une.
+
+## Lancer le jeu
+
+Page web autonome (hors ligne une fois installée) :
+
+```bash
+cd nilo
+python3 -m http.server 8000
+# ordinateur : http://localhost:8000   téléphone (même Wi-Fi) : http://<ip-de-l-ordinateur>:8000
+```
+
+Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement depuis le disque.
+
+**Android** : `bash android/construire.sh` produit `android/build/Nilo-1.0.0.apk` (outils : `apt-get install aapt apksigner dalvik-exchange zipalign android-sdk-platform-23 default-jdk`).
+
+## Commandes
+
+| Action | Téléphone | Clavier | Manette |
+|---|---|---|---|
+| Marcher | Flèches à gauche (on peut glisser le pouce) | Flèches, Q/D ou A/D | Croix, stick |
+| Courir | Garder une flèche appuyée | Maj ou J (tenir) | X (tenir) |
+| Sauter (tenir = plus haut) | Gros bouton vert | Espace, K | A |
+| Pouvoir | Bouton orange | Maj, J, E | X, gâchette |
+| Plongeon | Bas en l'air | Bas en l'air | Bas en l'air |
+| S'accroupir, glisser, entrer dans une racine | Bas | Bas | Bas |
+| Réserve | Case en haut | R, Tab | Y |
+| Pause | Bouton pause | Échap, P | Start |
+
+## Contenu
+
+- **7 mondes, 35 niveaux** : Prairie Pépinière, Dunes Caramel, Lagon Bulle (2 niveaux sous l'eau, on nage), Forêt Champignon (champis-ressorts), Pics Givrés (sol glissant), Ciel des Ruches (bourrasques de vent, plates-formes nuages), Usine du Roi Rouille (canons, lave). Chaque monde : 4 niveaux et une forteresse avec boss.
+- **Carte du monde en 3D** : une île-diorama par monde, chemin de pierres, Nilo qui marche de niveau en niveau, Maison-Champi (cadeau pour la réserve), forteresse, sélection des mondes.
+- **Mécaniques du genre** : course avec élan, saut variable, temps de grâce et tampon de saut, saut mural, plongeon, glissade accroupie, blocs-gouttes et briques à cogner par-dessous, blocs cachés, racines vers des salles bonus, drapeau de mi-parcours, mât-fleur de fin (plus haut = plus de graines, sommet = vie), chrono, 100 graines = 1 vie, 3 gouttes cachées par niveau (105 au total), records de temps.
+- **7 pouvoirs** : Baie Vigueur (grand), Piment Braise (boules de feu, brûle les ronces), Givrelle (gèle les ennemis en plates-formes, ponts de glace sur l'eau), Plume-Pissenlit (plane, double saut), Coque-Marron (roulade blindée qui brise les murs fissurés), Gland-Ressort (super saut chargé, onde de choc), Pollen Étoile (invincible). Réserve à la manière des jeux deluxe.
+- **Ennemis** : grignons, coccinelles (carapace à frapper), hérissons (pas d'écrasement), bourdons et poissons, rouillots qui lancent des boulons, plantes-crocs dans les racines, canons à boulets, barres de braises, écraseurs. **7 boss** : un Rouillard par monde, puis le Roi Rouille (sauts avec ondes de choc, lancers, charges selon le monde).
+- **Musique et sons générés en direct** : un morceau composé par monde, plus carte, eau, forteresse, boss et étoile. Aucun fichier audio.
+- Sauvegarde versionnée avec copie de secours, options (volumes, graphismes, taille des boutons, vibrations), qualité graphique automatique, hors ligne.
+
+Les niveaux sont assemblés à partir de séquences dessinées à la main (`js/levels.js`), avec une graine fixe : un même niveau est toujours identique.
+
+## Structure
+
+```
+nilo/
+├── index.html        Tous les écrans
+├── css/style.css     Interface
+├── js/
+│   ├── main.js       États, boucle, progression, réserve, résultats, qualité auto
+│   ├── levels.js     Mondes, séquences de niveaux, générateur
+│   ├── niveau.js     Niveau 3D : grille, collisions, blocs, décor en profondeur, caméra, particules
+│   ├── joueur.js     Nilo : physique et pouvoirs
+│   ├── entites.js    Ennemis, objets, plates-formes, pièges, boss
+│   ├── carte.js      Carte du monde 3D
+│   ├── models.js     Tous les modèles 3D (géométrie, aucun fichier)
+│   ├── gfx.js        Rendu, textures procédurales, lumière, reflets
+│   ├── audio.js      Musique et sons générés
+│   ├── input.js      Clavier, manette, tactile
+│   ├── save.js       Sauvegarde
+│   ├── splash.js     Intro Super Essence Studio
+│   └── config.js     Palette, physique, pouvoirs, LOGO_DISPONIBLE
+├── vendor/           Three.js 0.160.0 (licence MIT)
+├── fonts/            Baloo 2 et Nunito (licence OFL)
+├── icons/            Icônes
+├── android/          Application Android (WebView hors ligne)
+├── preview/          Fiche concept et maquettes validées
+├── sw.js, manifest.webmanifest, confidentialite.html
+```
+
+## Logo Super Essence Studio
+
+L'intro du studio est prête mais **les fichiers du logo officiel ne sont pas dans le projet** (jamais redessinés ni chargés depuis internet). Pour l'activer : copier `super-essence-mot.png` et `super-essence-point.png` dans `nilo/assets/`, puis passer `LOGO_DISPONIBLE` à `true` dans `js/config.js`.

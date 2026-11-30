@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#3A2E45">
+<meta name="description" content="Nilo et les Sept Gouttes : un jeu de plateforme 2.5D en 3D. Sept mondes, sept pouvoirs, ramène les Gouttes d'Essence volées par le Roi Rouille.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nilo et les Sept Gouttes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/icone-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-goutte" viewBox="-12 -16 24 28"><path d="M0 -14 Q11 2 9 7 A9 9 0 0 1 -9 7 Q-11 2 0 -14Z" fill="#8ED6F2" stroke="#3A2E45" stroke-width="3"/><circle cx="-3" cy="3" r="2.5" fill="#FFF3D6"/></symbol>
+    <symbol id="i-goutte-vide" viewBox="-12 -16 24 28"><path d="M0 -14 Q11 2 9 7 A9 9 0 0 1 -9 7 Q-11 2 0 -14Z" fill="#cfc4d4" stroke="#3A2E45" stroke-width="3" stroke-dasharray="4 3"/></symbol>
+    <symbol id="i-graine" viewBox="-11 -13 22 26"><ellipse rx="8" ry="10" fill="#F2C14E" stroke="#3A2E45" stroke-width="3"/><path d="M-2 -5 Q-4 0 -2 5" stroke="#FFF3D6" stroke-width="2.5" fill="none"/></symbol>
+    <symbol id="i-nilo" viewBox="-14 -14 28 28"><circle r="11" fill="#F1C29A" stroke="#3A2E45" stroke-width="3"/><path d="M-12 -1 Q-12 -13 0 -13 Q12 -13 12 -1Z" fill="#7a4a2e" stroke="#3A2E45" stroke-width="3"/><circle cx="-4" cy="-7" r="3" fill="#9fd8ef" stroke="#d8b46a" stroke-width="1.5"/><circle cx="4" cy="-7" r="3" fill="#9fd8ef" stroke="#d8b46a" stroke-width="1.5"/><circle cx="-4" cy="2" r="1.6" fill="#3A2E45"/><circle cx="4" cy="2" r="1.6" fill="#3A2E45"/><path d="M-3 6 Q0 8 3 6" stroke="#3A2E45" stroke-width="2" fill="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 20 22"><rect width="6" height="22" rx="2" fill="#3A2E45"/><rect x="13" width="6" height="22" rx="2" fill="#3A2E45"/></symbol>
+    <symbol id="i-fleche" viewBox="0 0 30 30"><path d="M20 4 8 15l12 11" stroke="#3A2E45" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-saut" viewBox="0 0 40 30"><path d="M6 24 20 8l14 16" stroke="#FFF3D6" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chrono" viewBox="-12 -12 24 24"><circle r="9" fill="#FFF3D6" stroke="#3A2E45" stroke-width="3"/><path d="M0 -5 V0 L4 3" stroke="#3A2E45" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="vue" aria-label="Vue du jeu"></canvas>
+
+<!-- Intro Super Essence Studio -->
+<div id="intro" class="ecran cache">
+  <div class="intro-logo">
+    <img id="intro-mot" alt="SuperEssence" draggable="false">
+    <img id="intro-point" alt="" draggable="false">
+    <div id="intro-anneau"></div>
+    <div id="intro-reflet"></div>
+  </div>
+  <div id="intro-studio">STUDIO</div>
+</div>
+
+<!-- Chargement propre au jeu -->
+<div id="chargement" class="ecran">
+  <div class="chargement-centre">
+    <svg class="embleme" viewBox="-40 -40 80 80" aria-hidden="true">
+      <circle r="34" fill="#5DBB63" stroke="#3A2E45" stroke-width="5"/>
+      <path d="M0 -24 Q17 0 14 9 A14 14 0 0 1 -14 9 Q-17 0 0 -24Z" fill="#8ED6F2" stroke="#3A2E45" stroke-width="4"/>
+      <circle cx="-5" cy="4" r="4" fill="#FFF3D6"/>
+    </svg>
+    <div class="logo-jeu">Nilo<small>et les Sept Gouttes</small></div>
+    <div class="barre"><div id="barre-remplissage"></div></div>
+    <p id="lore" aria-live="polite"></p>
+    <button id="btn-jouer" class="bouton b-abri cache">Toucher pour jouer</button>
+  </div>
+</div>
+
+<!-- Écran titre (sur la carte qui tourne) -->
+<div id="titre" class="ecran cache">
+  <div class="titre-bloc">
+    <div class="logo-jeu grand">Nilo<small>et les Sept Gouttes</small></div>
+    <div class="titre-boutons">
+      <button class="bouton b-abri" id="btn-continuer">Continuer</button>
+      <button class="bouton b-creme" id="btn-nouvelle">Nouvelle partie</button>
+      <div class="ligne-boutons">
+        <button class="bouton b-creme petit" id="btn-options-titre">Options</button>
+        <button class="bouton b-creme petit" id="btn-aide">Commandes</button>
+      </div>
+    </div>
+  </div>
+  <div class="version" id="version"></div>
+</div>
+
+<!-- Carte du monde -->
+<div id="hud-carte" class="cache">
+  <div class="barre-haut">
+    <span class="pill" id="carte-monde">Monde 1</span>
+    <span class="sp"></span>
+    <span class="pill"><svg width="20" height="22"><use href="#i-nilo"/></svg><b id="carte-vies">5</b></span>
+    <span class="pill"><svg width="16" height="20"><use href="#i-graine"/></svg><b id="carte-graines">0</b></span>
+    <span class="pill"><svg width="16" height="20"><use href="#i-goutte"/></svg><b id="carte-gouttes">0</b></span>
+    <span class="slot" id="carte-reserve" aria-label="Réserve"></span>
+    <button class="carre" id="btn-menu-carte" aria-label="Menu"><svg width="18" height="20"><use href="#i-pause"/></svg></button>
+  </div>
+  <div class="mondes" id="mondes"></div>
+  <div class="cartel" id="cartel"><div class="nom" id="cartel-nom"></div><div id="cartel-info"></div></div>
+  <div class="carte-actions">
+    <button class="carre fleche" id="carte-g" aria-label="Précédent"><svg width="24" height="24"><use href="#i-fleche"/></svg></button>
+    <button class="bouton b-abri entrer" id="btn-entrer">Entrer</button>
+    <button class="carre fleche droite" id="carte-d" aria-label="Suivant"><svg width="24" height="24"><use href="#i-fleche"/></svg></button>
+  </div>
+</div>
+
+<!-- Interface en niveau -->
+<div id="hud" class="cache">
+  <div class="barre-haut">
+    <span class="pill"><svg width="20" height="22"><use href="#i-nilo"/></svg><b id="hud-vies">5</b></span>
+    <span class="pill"><svg width="16" height="20"><use href="#i-graine"/></svg><b id="hud-graines">0</b></span>
+    <span class="pill gouttes" id="hud-gouttes"></span>
+    <span class="sp"></span>
+    <span class="pill" id="hud-temps-p"><svg width="18" height="18"><use href="#i-chrono"/></svg><b id="hud-temps">300</b></span>
+    <button class="slot" id="hud-reserve" aria-label="Utiliser la réserve"></button>
+    <button class="carre" id="btn-pause" aria-label="Pause"><svg width="18" height="20"><use href="#i-pause"/></svg></button>
+  </div>
+  <div id="boss-barre" class="cache"><span id="boss-nom">Rouillard</span><div><i id="boss-pv"></i></div></div>
+  <div id="tactile">
+    <div class="croix">
+      <button data-cmd="gauche" class="tb fl" aria-label="Gauche"><svg width="30" height="30"><use href="#i-fleche"/></svg></button>
+      <button data-cmd="bas" class="tb fl bas" aria-label="Bas"><svg width="30" height="30"><use href="#i-fleche"/></svg></button>
+      <button data-cmd="droite" class="tb fl dr" aria-label="Droite"><svg width="30" height="30"><use href="#i-fleche"/></svg></button>
+    </div>
+    <div class="actions">
+      <button data-cmd="action" class="tb rond pouvoir" id="btn-action" aria-label="Pouvoir et course">POUVOIR</button>
+      <button data-cmd="saut" class="tb rond saut" aria-label="Sauter"><svg width="34" height="26"><use href="#i-saut"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<div id="carton" class="cache"><small id="carton-monde"></small><b id="carton-nom"></b><span id="carton-vies"></span></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="voile"></div>
+
+<!-- Panneaux -->
+<div id="p-pause" class="ecran fonce cache"><div class="panneau">
+  <h2>Pause</h2>
+  <div id="pause-info" class="info"></div>
+  <button class="bouton b-abri" id="btn-reprendre">Reprendre</button>
+  <button class="bouton b-creme" id="btn-recommencer">Recommencer le niveau</button>
+  <button class="bouton b-creme" id="btn-quitter">Retour à la carte</button>
+  <button class="bouton b-creme petit" id="btn-options-pause">Options</button>
+</div></div>
+
+<div id="p-options" class="ecran fonce cache"><div class="panneau">
+  <h2>Options</h2>
+  <label class="reglage">Musique <input type="range" id="o-musique" min="0" max="1" step="0.05"></label>
+  <label class="reglage">Effets <input type="range" id="o-effets" min="0" max="1" step="0.05"></label>
+  <label class="reglage">Graphismes
+    <select id="o-qualite"><option value="auto">Automatique</option><option value="haute">Haute</option><option value="moyenne">Moyenne</option><option value="basse">Basse (économie)</option></select></label>
+  <label class="reglage">Taille des boutons
+    <select id="o-taille"><option value="0.85">Petits</option><option value="1">Normaux</option><option value="1.2">Grands</option></select></label>
+  <label class="reglage case"><input type="checkbox" id="o-muet"> Couper tout le son</label>
+  <label class="reglage case"><input type="checkbox" id="o-vibrations"> Vibrations</label>
+  <button class="bouton b-abri" id="btn-fermer-options">Retour</button>
+  <button class="bouton b-encre petit" id="btn-effacer">Effacer la sauvegarde</button>
+</div></div>
+
+<div id="p-aide" class="ecran fonce cache"><div class="panneau large">
+  <h2>Commandes</h2>
+  <table class="aide">
+    <tr><th></th><th>Téléphone</th><th>Clavier</th><th>Manette</th></tr>
+    <tr><td>Marcher</td><td>Flèches à gauche (glisse le pouce)</td><td>Flèches, Q D ou A D</td><td>Croix ou stick</td></tr>
+    <tr><td>Courir</td><td>Garder une flèche appuyée</td><td>Maj ou J (tenir)</td><td>X (tenir)</td></tr>
+    <tr><td>Sauter</td><td>Gros bouton vert (tenir = plus haut)</td><td>Espace ou K</td><td>A</td></tr>
+    <tr><td>Pouvoir</td><td>Bouton orange</td><td>Maj, J ou E</td><td>X ou gâchette</td></tr>
+    <tr><td>Plongeon</td><td>Bas en l'air</td><td>Bas en l'air</td><td>Bas en l'air</td></tr>
+    <tr><td>Entrer dans une racine</td><td>Bas dessus</td><td>Bas dessus</td><td>Bas dessus</td></tr>
+    <tr><td>Réserve</td><td>Case en haut</td><td>R ou Tab</td><td>Y</td></tr>
+    <tr><td>Pause</td><td>Bouton pause</td><td>Échap ou P</td><td>Start</td></tr>
+  </table>
+  <p class="astuce">Saut mural : en l'air contre un mur, pousse vers lui puis saute. Écrase les ennemis en leur sautant dessus, sauf les hérissons et les plantes-crocs.</p>
+  <button class="bouton b-abri" id="btn-fermer-aide">Compris</button>
+</div></div>
+
+<div id="p-resultat" class="ecran fonce cache"><div class="panneau">
+  <h2 id="res-titre">Niveau terminé</h2>
+  <div class="res-gouttes" id="res-gouttes"></div>
+  <div class="res-ligne"><span>Graines</span><b id="res-graines"></b></div>
+  <div class="res-ligne"><span>Temps</span><b id="res-temps"></b></div>
+  <div class="res-ligne"><span>Record</span><b id="res-record"></b></div>
+  <div id="res-nouveau" class="res-nouveau cache">Nouveau record</div>
+  <button class="bouton b-abri" id="btn-res-continuer">Continuer</button>
+</div></div>
+
+<div id="p-gameover" class="ecran fonce cache"><div class="panneau">
+  <h2>Plus de vies</h2>
+  <p class="info">Nilo se repose un peu au bord du chemin. Tes niveaux terminés et tes gouttes sont gardés, tu repars avec 5 vies.</p>
+  <button class="bouton b-abri" id="btn-go-carte">Retour à la carte</button>
+</div></div>
+
+<div id="p-maison" class="ecran fonce cache"><div class="panneau large">
+  <h2>Maison-Champi</h2>
+  <p class="info">Choisis un cadeau. Il ira dans ta réserve, à utiliser pendant un niveau.</p>
+  <div class="cadeaux" id="cadeaux"></div>
+  <button class="bouton b-creme petit" id="btn-maison-fermer">Plus tard</button>
+</div></div>
+
+<div id="p-confirmer" class="ecran fonce cache"><div class="panneau">
+  <h2 id="conf-titre">Sûr ?</h2>
+  <p class="info" id="conf-texte"></p>
+  <div class="ligne-boutons"><button class="bouton b-creme" id="conf-non">Non</button><button class="bouton b-abri" id="conf-oui">Oui</button></div>
+</div></div>
+
+<div id="p-fin" class="ecran cache"><div class="fin-texte">
+  <div class="logo-jeu">Nilo<small>et les Sept Gouttes</small></div>
+  <p>Le Roi Rouille s'est arrêté net. Sous sa couronne, il n'y avait qu'une petite horloge qui avait peur d'avancer.</p>
+  <p>Nilo a rendu les Sept Gouttes au verger. Les feuilles ont repoussé sur les engrenages, et le vent a recommencé à souffler.</p>
+  <p>Quelque part, la Veilleuse a souri : une goutte de plus était devenue un monde heureux.</p>
+  <p class="credits">Un jeu Super Essence Studio</p>
+  <p class="info" id="fin-stats"></p>
+  <button class="bouton b-abri" id="btn-fin">Retour à la carte</button>
+</div></div>
+
+<div id="tourner" class="ecran cache"><div class="panneau">
+  <svg viewBox="0 0 80 60" width="90" height="68" aria-hidden="true"><rect x="10" y="4" width="34" height="52" rx="6" fill="#FFF3D6" stroke="#3A2E45" stroke-width="4"/><path d="M52 20 q14 4 14 22" stroke="#F2913D" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 38 l6 6 6-8" stroke="#F2913D" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2>Tourne ton téléphone</h2>
+  <p class="info">Nilo se joue en mode paysage.</p>
+</div></div>
+
+<noscript><p style="color:#fff;padding:20px">Ce jeu a besoin de JavaScript.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

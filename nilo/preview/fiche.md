@@ -1,5 +1,7 @@
 # Pépin et les Sept Gouttes — fiche concept
 
+> Décision après la maquette : rendu 3D réaliste validé, héros remplacé par **Nilo**, petit aviateur (choix B dans `personnages.html`). Le jeu s'appelle **Nilo et les Sept Gouttes**.
+
 **Pitch** : un jeu de plateforme 2.5D « deluxe » où Pépin, une petite graine à chapeau-feuille, traverse 7 mondes en 3D pour ramener les Gouttes d'Essence volées par le Roi Rouille.
 
 ## Boucle de jeu
