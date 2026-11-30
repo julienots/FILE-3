@@ -15,7 +15,7 @@ export function createInput({ zone, joyL, joyA, joySuper, onFire }) {
     if (!st.enabled) return;
     if (e.pointerType === 'mouse') {
       st.desktop = true;
-      if (e.button === 0 && within(joySuper, e.clientX, e.clientY)) onFire('super', null, 'tap');
+      if (e.button === 0 && joySuper && within(joySuper, e.clientX, e.clientY)) onFire('super', null, 'tap');
       else if (e.button === 0 && within(joyA, e.clientX, e.clientY)) onFire('attack', null, 'tap');
       else if (e.button === 0) onFire('attack', null, 'mouse');
       else if (e.button === 2) onFire('super', null, 'mouse');
@@ -23,7 +23,7 @@ export function createInput({ zone, joyL, joyA, joySuper, onFire }) {
     }
     e.preventDefault();
     let role;
-    if (within(joySuper, e.clientX, e.clientY, 18)) role = 'super';
+    if (joySuper && within(joySuper, e.clientX, e.clientY, 18)) role = 'super';
     else if (e.clientX > window.innerWidth * 0.5) role = 'attack';
     else role = 'move';
     for (const p of ptrs.values()) if (p.role === role) return; // un doigt par commande
@@ -82,7 +82,7 @@ export function createInput({ zone, joyL, joyA, joySuper, onFire }) {
     const k = KEYMAP[e.code];
     if (k) { keys.add(k); e.preventDefault(); }
     if (!st.enabled || e.repeat) return;
-    if (e.code === 'Space' || e.code === 'KeyE') { e.preventDefault(); onFire('super', null, st.mouse.has ? 'mouse' : 'tap'); }
+    if (joySuper && (e.code === 'Space' || e.code === 'KeyE')) { e.preventDefault(); onFire('super', null, st.mouse.has ? 'mouse' : 'tap'); }
     if (e.code === 'KeyF' || e.code === 'Enter') onFire('attack', null, st.mouse.has ? 'mouse' : 'tap');
   });
   window.addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });

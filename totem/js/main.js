@@ -1,0 +1,766 @@
+// Totem Clash — démarrage, menus, rendu du duel (la logique vit dans clash.js).
+import * as THREE from '../vendor/three.module.js';
+import { plastic, outline, SPHERE } from './toon.js';
+import { CHIEFS, CHIEF_IDS, CARDS } from './data.js';
+import { createLevel } from './layout.js';
+import { createClash } from './clash.js';
+import { buildRoom } from './room.js';
+import { buildChief, buildUnit, buildBuilding, TEAM } from './toys.js';
+import { createFx } from './fx.js';
+import { createInput } from './input.js';
+import { initAudio, sfx, setAudio, audioSettings, setIntensity } from './audio.js';
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const AUTO = params.has('auto'); // test : ton camp est joué par un bot
+const DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapulte', 'bille', 'petard'];
+const CLAN_NAMES = ['Peluches', 'Briques'];
+
+// ---------- Sauvegarde ----------
+const save = { trophies: 0, chief: 'pompon', music: true, sfx: true };
+try { Object.assign(save, JSON.parse(localStorage.getItem('totem-clash') || '{}')); } catch (_) {}
+if (!CHIEFS[save.chief]) save.chief = 'pompon';
+const persist = () => { try { localStorage.setItem('totem-clash', JSON.stringify(save)); } catch (_) {} };
+setAudio('music', save.music); setAudio('sfx', save.sfx);
+
+// ---------- Rendu ----------
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const mobile = matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+// ---------- Illustrations des cartes (rendues depuis les vrais modèles) ----------
+function spellModel(id) {
+  const g = new THREE.Group();
+  if (id === 'bille') {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.55, 28, 20), plastic(0x4fb8ff, { spec: 0.9, rim: 0.6 })); b.position.y = 0.55; outline(b, 0.04); g.add(b);
+    const sw = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 10, 28), plastic(0xffffff, { spec: 0.9 })); sw.position.y = 0.55; sw.rotation.set(0.6, 0.3, 0); g.add(sw);
+  } else {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.95, 20), plastic(0xff4f5e, { spec: 0.7 })); c.position.y = 0.5; c.rotation.z = 0.25; outline(c, 0.04); g.add(c);
+    for (const y of [0.25, 0.75]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.1, 20), plastic(0xffd84a)); b.position.set(-0.06 + (y - 0.5) * -0.25, y, 0); b.rotation.z = 0.25; g.add(b); }
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.35, 8), plastic(0xe7d3a1)); f.position.set(-0.17, 1.1, 0); f.rotation.z = 0.5; g.add(f);
+    const sp = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ color: 0xffd84a })); sp.scale.setScalar(0.11); sp.position.set(-0.27, 1.27, 0); g.add(sp);
+  }
+  return g;
+}
+const ART = {};
+function renderArt() {
+  const size = 180;
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setSize(size, size); r.outputColorSpace = THREE.SRGBColorSpace; r.setClearColor(0x000000, 0);
+  const s = new THREE.Scene();
+  s.add(new THREE.HemisphereLight(0xd8e4ff, 0x6a4a6e, 1.6));
+  const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(-2, 4, 5); s.add(d);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  const shoot = (key, obj, h, y = null) => {
+    s.add(obj);
+    const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+    const dist = Math.max(sz.y, sz.x) * 2.1 + 0.4;
+    cam.position.set(c.x + dist * 0.25, (y ?? c.y) + dist * 0.28, c.z + dist); cam.lookAt(c.x, y ?? c.y, c.z);
+    r.render(s, cam); ART[key] = r.domElement.toDataURL('image/png'); s.remove(obj);
+  };
+  try {
+    for (const id of DECK) {
+      const o = CARDS[id].kind === 'spell' ? spellModel(id) : buildUnit(id, 0).root;
+      if (id === 'avion') o.children[0].position.y = 0.4;
+      if (id === 'pions') { const g = new THREE.Group(); [[-0.3, 0], [0.3, 0], [0, -0.45]].forEach(([x, z]) => { const u = buildUnit('pions', 0).root; u.position.set(x, 0, z); g.add(u); }); shoot(id, g); continue; }
+      o.rotation.y = 0.5; shoot(id, o);
+    }
+    for (const id of CHIEF_IDS) { const o = buildChief(id, 0).root; o.rotation.y = 0.4; shoot('chief-' + id, o); }
+  } catch (e) { console.warn('illustrations', e); }
+  r.dispose(); r.forceContextLoss();
+}
+
+function cardEl(id, mini = false) {
+  const C = CARDS[id];
+  const el = document.createElement('div');
+  el.className = 'tcard' + (C.kind === 'spell' ? ' spell' : '') + (mini ? ' mini' : '');
+  el.innerHTML = `<img alt=""><div class="cost ol"></div><div class="nm ol"></div>`;
+  if (ART[id]) el.querySelector('img').src = ART[id];
+  el.querySelector('.cost').textContent = C.cost;
+  el.querySelector('.nm').textContent = C.name;
+  el.dataset.card = id;
+  return el;
+}
+
+// ---------- Scène du menu : la chambre, le Chef sur un cube ----------
+const lobby = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(38, 1, 0.1, 120), chief: null, chiefId: null, t: 0, jump: 0 };
+lobby.room = buildRoom(lobby.scene, createLevel());
+{
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.25, 0.45, 32), plastic(0xffd84a, { spec: 0.7 }));
+  ped.position.set(0, 0.22, 3); ped.castShadow = ped.receiveShadow = true; outline(ped, 0.05); lobby.scene.add(ped);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.2, 40), new THREE.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.18, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.02, 3); lobby.scene.add(glow);
+  for (const [id, x, z, ry] of [['nounours', -2.6, 1.6, 0.6], ['robot', 2.5, 1.4, -0.5], ['pions', -1.6, 4.6, 0.3], ['toupie', 1.9, 4.4, 0]]) {
+    const u = buildUnit(id, x < 0 ? 0 : 1); u.root.position.set(x, 0, z); u.root.rotation.y = ry; u.ring.visible = false; lobby.scene.add(u.root);
+    lobby[id] = u;
+  }
+}
+function setLobbyChief(id) {
+  if (lobby.chiefId === id) return;
+  if (lobby.chief) lobby.scene.remove(lobby.chief.root);
+  lobby.chief = buildChief(id, 0);
+  lobby.chief.ring.visible = false;
+  lobby.chief.root.position.set(0, 0.45, 3);
+  lobby.chief.root.scale.setScalar(1.25);
+  lobby.scene.add(lobby.chief.root);
+  lobby.chiefId = id; lobby.jump = 1;
+  $('lobby-name').textContent = CHIEFS[id].name;
+  $('lobby-role').textContent = `${CHIEFS[id].clan} · ${CHIEFS[id].role}`;
+  $('lobby-avatar').style.background = ART['chief-' + id] ? `url(${ART['chief-' + id]}) center/130% no-repeat, linear-gradient(${CHIEFS[id].color}, ${CHIEFS[id].accent})` : `linear-gradient(${CHIEFS[id].color}, ${CHIEFS[id].accent})`;
+}
+
+// ---------- Écrans ----------
+let state = 'lobby';
+const screens = ['lobby', 'select', 'hud', 'pause', 'settings', 'end'];
+function show(...ids) { for (const s of screens) $(s).hidden = !ids.includes(s); }
+const fadeEl = $('fade');
+let fading = false;
+function fade(fn) {
+  if (fading) return;
+  fading = true; fadeEl.classList.add('on');
+  setTimeout(() => { try { fn(); } finally { fadeEl.classList.remove('on'); setTimeout(() => { fading = false; }, 300); } }, 300);
+}
+const updateTrophies = () => { $('trophies').textContent = save.trophies; };
+
+function buildChiefCards() {
+  const wrap = $('chief-cards'); wrap.innerHTML = '';
+  for (const id of CHIEF_IDS) {
+    const C = CHIEFS[id];
+    const el = document.createElement('button');
+    el.className = 'chief-card' + (id === save.chief ? ' sel' : '');
+    el.style.setProperty('--c1', C.color); el.style.setProperty('--c2', C.accent);
+    el.innerHTML = `<div class="ol cn"></div><div class="ol cl"></div><div class="cd"></div>` +
+      [['Vie', C.stats.vie], ['Dégâts', C.stats.degats], ['Portée', C.stats.portee]].map(([k, v]) => `<div class="stat"><span class="ol">${k}</span><span class="bar"><i style="width:${v * 20}%"></i></span></div>`).join('');
+    el.querySelector('.cn').textContent = C.name;
+    el.querySelector('.cl').textContent = `${C.clan} · ${C.role}`;
+    el.querySelector('.cd').textContent = C.desc;
+    el.addEventListener('click', () => { sfx.select(); save.chief = id; persist(); setLobbyChief(id); wrap.querySelectorAll('.chief-card').forEach((c) => c.classList.toggle('sel', c === el)); });
+    wrap.appendChild(el);
+  }
+  const row = $('deck-row'); row.innerHTML = '';
+  for (const id of DECK) row.appendChild(cardEl(id, true));
+}
+function toggleLabel(btn, label, on) { btn.classList.toggle('off', !on); btn.querySelector('span').textContent = `${label} : ${on ? 'oui' : 'non'}`; }
+function refreshToggles() { const s = audioSettings(); for (const i of ['tg-music', 'tg-music2']) toggleLabel($(i), 'Musique', s.music); for (const i of ['tg-sfx', 'tg-sfx2']) toggleLabel($(i), 'Sons', s.sfx); }
+function bindToggle(id, key) { $(id).addEventListener('click', () => { initAudio(); const on = !audioSettings()[key]; setAudio(key, on); save[key] = on; persist(); refreshToggles(); sfx.click(); }); }
+['tg-music', 'tg-music2'].forEach((i) => bindToggle(i, 'music'));
+['tg-sfx', 'tg-sfx2'].forEach((i) => bindToggle(i, 'sfx'));
+
+$('btn-play').addEventListener('click', () => { sfx.click(); fade(startMatch); });
+$('btn-chiefs').addEventListener('click', () => { sfx.click(); state = 'select'; buildChiefCards(); show('select'); });
+$('btn-back').addEventListener('click', () => { sfx.click(); state = 'lobby'; show('lobby'); });
+$('btn-settings').addEventListener('click', () => { sfx.click(); refreshToggles(); show('lobby', 'settings'); });
+$('btn-close-settings').addEventListener('click', () => { sfx.click(); show('lobby'); });
+$('btn-pause').addEventListener('click', () => { sfx.click(); pause(true); });
+$('btn-resume').addEventListener('click', () => { sfx.click(); pause(false); });
+$('btn-quit').addEventListener('click', () => { sfx.click(); fade(toLobby); });
+$('btn-again').addEventListener('click', () => { sfx.click(); fade(startMatch); });
+$('btn-lobby').addEventListener('click', () => { sfx.click(); fade(toLobby); });
+window.addEventListener('pointerdown', () => initAudio(), { capture: true });
+window.addEventListener('keydown', () => initAudio(), { capture: true });
+canvas.addEventListener('pointerdown', () => { if (state === 'lobby' || state === 'select') { lobby.jump = 1; sfx.select(); } });
+
+// ---------- Duel ----------
+let M = null, paused = false;
+const input = createInput({ zone: $('zone'), joyL: $('joyL'), joyA: $('joyA'), joySuper: null, onFire });
+
+function disposeScene(scene) {
+  scene.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of ms) { if (m.map) m.map.dispose(); m.dispose(); }
+  });
+}
+
+function startMatch() {
+  if (M) cleanup();
+  const enemyChief = CHIEF_IDS.filter((c) => c !== save.chief)[Math.floor(Math.random() * 2)];
+  const sim = createClash({ chiefs: [save.chief, enemyChief], ai: [AUTO, true], seed: (Math.random() * 1e9) | 0, names: ['Toi', 'Bot ' + CHIEFS[enemyChief].name.split(' ').pop()] });
+  const scene = new THREE.Scene();
+  const room = buildRoom(scene, sim.level);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 150);
+  const fx = createFx(scene, $('floats'));
+  M = { sim, scene, room, camera, fx, units: new Map(), proj: new Map(), tracers: [], shake: 0, hitStop: 0,
+    countdown: 3, lastBeep: null, endT: 0, dawnShown: false, hintT: 8, sel: -1, drag: null, starsShown: [0, 0] };
+  M.chiefs = sim.chiefs.map((c) => makeChiefView(c));
+  M.buildings = sim.buildings.map((b) => makeBuildingView(b));
+  M.ghost = makeGhost(scene);
+  for (let i = 0; i < 24; i++) {
+    const m = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ color: 0xffffff })); m.visible = false; scene.add(m);
+    M.tracers.push({ m, t: 1, T: 1, a: new THREE.Vector3(), b: new THREE.Vector3(), arc: 0 });
+  }
+  $('name0').textContent = 'Toi'; $('name1').textContent = CLAN_NAMES[1];
+  resize();
+  input.reset(); input.enabled = false; paused = false;
+  state = 'match';
+  show('hud');
+  $('hint').style.opacity = '1';
+  $('timer').classList.remove('dawn');
+  buildHand(true);
+  setIntensity(1);
+}
+
+function cleanup() {
+  if (!M) return;
+  $('plates').innerHTML = ''; $('floats').innerHTML = '';
+  M.fx.clear();
+  disposeScene(M.scene);
+  M = null;
+}
+function toLobby() { cleanup(); state = 'lobby'; paused = false; input.enabled = false; setIntensity(0); updateTrophies(); show('lobby'); }
+function pause(on) {
+  if (state !== 'match' || !M) return;
+  paused = on;
+  if (on) { input.reset(); cancelDrag(); refreshToggles(); show('hud', 'pause'); } else show('hud');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'match' && M && !M.sim.ended) pause(true); });
+
+// ----- orientation : sur écran large, le tapis est couché (ton camp à gauche) -----
+const isLand = () => innerWidth > innerHeight * 1.05;
+function screenToWorld(sx, sy) { return isLand() ? { x: sy, z: -sx } : { x: sx, z: sy }; }
+function placeCamera() {
+  const c = M.camera, a = innerWidth / innerHeight;
+  if (isLand()) {
+    const k = Math.max(1, 1.95 / a), short = innerHeight < 480;
+    c.position.set(15.5 * k, (short ? 22.5 : 21) * k, 0); c.up.set(0, 1, 0); c.lookAt(short ? 2.9 : 1.6, 0, 0);
+  } else {
+    const k = Math.max(1, 0.8 / a);
+    c.position.set(0, 25 * k, 13 * k); c.lookAt(0, 0, 2.6);
+  }
+}
+
+// ----- vues -----
+function plate(cls, name, color) {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.innerHTML = `<div class="pn ol"></div><div class="hb"><em></em><i></i><span class="hv ol"></span></div>`;
+  el.querySelector('.pn').textContent = name || '';
+  if (color) el.querySelector('.pn').style.color = color;
+  $('plates').appendChild(el);
+  return { el, i: el.querySelector('.hb i'), e: el.querySelector('.hb em'), v: el.querySelector('.hv'), last: -1 };
+}
+function makeChiefView(c) {
+  const v = buildChief(c.heroId, c.team);
+  M.scene.add(v.root);
+  const me = c.team === 0;
+  const p = plate('plate ' + (me ? 'me' : 'enemy'), me ? 'Toi' : CHIEFS[c.heroId].name.split(' ').pop(), me ? '#ffd84a' : '#ff9aa4');
+  const bubble = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ color: TEAM[c.team], transparent: true, opacity: 0.25, depthWrite: false }));
+  bubble.scale.setScalar(0.95); bubble.position.y = 0.75; v.root.add(bubble);
+  return { e: c, v, p, bubble, face: c.face, walk: 0, kick: 0, flash: 0 };
+}
+function makeBuildingView(b) {
+  const v = buildBuilding(b.kind, b.team);
+  v.root.position.set(b.x, 0, b.z);
+  M.scene.add(v.root);
+  const p = plate('plate bplate ' + (b.team === 0 ? 'ally' : 'enemy'), '', null);
+  p.el.querySelector('.pn').remove();
+  return { e: b, v, p, flash: 0, fall: 0 };
+}
+function makeUnitView(u) {
+  const v = buildUnit(u.card, u.team);
+  M.scene.add(v.root);
+  const bar = document.createElement('div'); bar.className = 'uplate ' + (u.team === 0 ? 'b' : 'r'); bar.innerHTML = '<i></i>'; bar.hidden = true;
+  $('plates').appendChild(bar);
+  return { e: u, v, bar, bi: bar.firstChild, face: u.face, walk: 0, kick: 0, flash: 0, landed: false, lastPct: -1 };
+}
+function makeGhost(scene) {
+  const g = new THREE.Group(); g.visible = false;
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
+  const circle = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), mat);
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), mat);
+  g.add(circle, lane); g.position.y = 0.05; scene.add(g);
+  const forbid = new THREE.Mesh(new THREE.PlaneGeometry(15, 13.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3048, transparent: true, opacity: 0.22, depthWrite: false }));
+  forbid.position.set(0, 0.06, -6.8); forbid.visible = false; scene.add(forbid);
+  return { g, mat, circle, lane, forbid };
+}
+
+const tmpV = new THREE.Vector3();
+function project(x, y, z) { tmpV.set(x, y, z).project(M.camera); return [(tmpV.x * 0.5 + 0.5) * innerWidth, (-tmpV.y * 0.5 + 0.5) * innerHeight, tmpV.z]; }
+function setPlate(p, e, y) {
+  const [sx, sy] = project(e.x, y, e.z);
+  p.el.style.transform = `translate(${sx.toFixed(1)}px,${(sy - 30).toFixed(1)}px)`;
+  const hp = Math.ceil(e.hp);
+  if (hp !== p.last) { const pct = Math.max(0, (e.hp / e.maxHp) * 100).toFixed(1); p.i.style.width = pct + '%'; p.e.style.width = pct + '%'; p.v.textContent = hp; p.last = hp; }
+}
+function animateBody(view, e, dt, time, scale = 1) {
+  const body = view.v.body, root = view.v.root;
+  let da = e.face - view.face; da = Math.atan2(Math.sin(da), Math.cos(da));
+  view.face += da * Math.min(1, dt * 14); root.rotation.y = view.face;
+  const sp = Math.hypot(e.vx || 0, e.vz || 0), moving = sp > 0.25;
+  view.walk += dt * (moving ? 10 : 0);
+  view.kick = Math.max(0, view.kick - dt * 6);
+  const hop = moving ? Math.abs(Math.sin(view.walk)) * 0.1 : 0;
+  body.position.y = (body.userData.baseY ?? (body.userData.baseY = body.position.y)) + hop;
+  body.rotation.x = (moving ? 0.12 : 0) - view.kick * 0.18;
+  body.rotation.z = moving ? Math.sin(view.walk) * 0.05 : 0;
+  const br = Math.sin(time * 2.6 + (e.uid || 0)) * 0.025;
+  body.scale.set(scale * (1 + view.kick * 0.1), scale * (1 + br - view.kick * 0.1), scale * (1 + view.kick * 0.1));
+  view.flash = Math.max(0, view.flash - dt * 7);
+  for (const m of view.v.mats) m.emissive.setRGB(view.flash, view.flash, view.flash);
+}
+
+function updateViews(dt, time) {
+  const { sim } = M;
+  for (const cv of M.chiefs) {
+    const c = cv.e;
+    cv.v.root.visible = !c.dead; cv.p.el.hidden = c.dead;
+    if (c.dead) continue;
+    cv.v.root.position.set(c.x, 0, c.z);
+    animateBody(cv, c, dt, time, c.H.scale);
+    cv.bubble.visible = c.invuln > 0;
+    setPlate(cv.p, c, 1.75 * c.H.scale + 0.3);
+  }
+  for (const bv of M.buildings) {
+    const b = bv.e;
+    if (b.dead) {
+      bv.p.el.hidden = true;
+      if (bv.fall < 1) {
+        bv.fall = Math.min(1, bv.fall + dt * 1.6);
+        const k = bv.fall;
+        bv.v.body.scale.set(1 + k * 0.15, 1 - k * 0.72, 1 + k * 0.15);
+        bv.v.body.rotation.z = k * 0.25;
+        if (bv.v.star) bv.v.star.visible = k < 0.3;
+        if (bv.v.turret) bv.v.turret.visible = k < 0.3;
+      }
+      continue;
+    }
+    bv.flash = Math.max(0, bv.flash - dt * 6);
+    for (const m of bv.v.mats) m.emissive && m.emissive.setRGB(bv.flash * 0.6, bv.flash * 0.6, bv.flash * 0.6);
+    if (bv.v.star) { bv.v.star.rotation.y = time * 1.2; bv.v.star.position.y = 5.9 + Math.sin(time * 2) * 0.1; }
+    if (bv.v.turret && b.aim) { const a = Math.atan2(b.aim.x - b.x, b.aim.z - b.z); let d = a - bv.v.turret.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); bv.v.turret.rotation.y += d * Math.min(1, dt * 10); }
+    if (bv.v.root.userData.flag) bv.v.root.userData.flag.rotation.y = Math.sin(time * 3) * 0.3;
+    const full = b.hp >= b.maxHp;
+    bv.p.el.hidden = false;
+    bv.p.el.style.opacity = full ? '0.75' : '1';
+    setPlate(bv.p, b, b.kind === 'totem' ? 6.4 : 3.0);
+  }
+  // unités : création / suppression
+  const seen = new Set();
+  for (const u of sim.units) {
+    seen.add(u.uid);
+    let uv = M.units.get(u.uid);
+    if (!uv) { uv = makeUnitView(u); M.units.set(u.uid, uv); }
+    const root = uv.v.root;
+    root.position.set(u.x, 0, u.z);
+    if (u.deployT > 0) {
+      const k = 1 - u.deployT; // chute depuis le ciel
+      root.position.y = (1 - k * k) * 7; root.rotation.y = u.face + (1 - k) * 3;
+      uv.face = u.face;
+      uv.bar.hidden = true;
+      continue;
+    }
+    root.position.y = 0;
+    animateBody(uv, u, dt, time);
+    if (uv.v.spin) uv.v.spin.rotation.y += dt * 22;
+    if (uv.v.prop) uv.v.prop.rotation.z += dt * (u.card === 'robot' ? 4 : 0);
+    if (u.card === 'avion') uv.v.body.position.y = 1.9 + Math.sin(time * 3 + u.uid) * 0.15;
+    const pct = Math.round((u.hp / u.maxHp) * 100);
+    uv.bar.hidden = pct >= 100;
+    if (!uv.bar.hidden) {
+      const [sx, sy] = project(u.x, (u.flying ? 2.6 : 1.3), u.z);
+      uv.bar.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+      if (pct !== uv.lastPct) { uv.bi.style.width = pct + '%'; uv.lastPct = pct; }
+    }
+  }
+  for (const [id, uv] of M.units) {
+    if (seen.has(id)) continue;
+    M.scene.remove(uv.v.root); uv.bar.remove(); M.units.delete(id);
+  }
+}
+
+// ----- projectiles et traçantes -----
+const PGEO = { ball: new THREE.SphereGeometry(0.16, 12, 9), bolt: new THREE.CylinderGeometry(0.07, 0.07, 0.7, 8).rotateX(Math.PI / 2), bomb: new THREE.SphereGeometry(0.24, 14, 10), marble: new THREE.SphereGeometry(0.62, 24, 16), tgt: new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2) };
+function makeProj(p) {
+  const g = new THREE.Group();
+  if (p.kind === 'tower') { const m = new THREE.Mesh(PGEO.ball, plastic(p.team === 0 ? 0xbfe6ff : 0xffc0c8, { spec: 0.2 })); outline(m, 0.025); g.add(m); }
+  else if (p.kind === 'pellet') { const m = new THREE.Mesh(PGEO.ball, plastic(0xffd84a)); m.scale.setScalar(0.8); outline(m, 0.02); g.add(m); }
+  else if (p.kind === 'bolt') { const m = new THREE.Mesh(PGEO.ball, plastic(0xffffff, { spec: 0.1 })); m.scale.setScalar(1.25); outline(m, 0.025); g.add(m); }
+  else if (p.kind === 'roll') { const m = new THREE.Mesh(PGEO.marble, plastic(0x4fb8ff, { spec: 0.9, rim: 0.6 })); outline(m, 0.04); g.add(m); const sw = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.1, 8, 24), plastic(0xffffff, { spec: 0.9 })); m.add(sw); g.userData.spin = m; }
+  else { const m = new THREE.Mesh(PGEO.bomb, plastic(0x2b2f4f, { spec: 0.8 })); outline(m, 0.03); g.add(m);
+    const t = new THREE.Mesh(PGEO.tgt, new THREE.MeshBasicMaterial({ color: TEAM[p.team], transparent: true, opacity: 0.85, depthWrite: false })); t.position.set(p.tx, 0.06, p.tz); t.scale.setScalar(p.radius); g.userData.target = t; }
+  return g;
+}
+function syncProjectiles(dt) {
+  const { sim, scene, proj } = M;
+  const seen = new Set();
+  for (const p of sim.projectiles) {
+    seen.add(p.id);
+    let v = proj.get(p.id);
+    if (!v) { v = makeProj(p); scene.add(v); if (v.userData.target) scene.add(v.userData.target); proj.set(p.id, v); }
+    v.position.set(p.x, p.kind === 'roll' ? 0.62 : p.y, p.z);
+    if (v.userData.spin) v.userData.spin.rotation.x -= dt * 14 * (p.dz || 1);
+    if (p.kind === 'tower' && p.owner) p.owner.aim = p.target;
+    if (p.kind !== 'lob' && Math.random() < 0.5) M.fx.emit(p.x, p.kind === 'roll' ? 0.3 : p.y, p.z, { count: 1, color: p.kind === 'roll' ? 0xffffff : 0xfff3c0, size: p.kind === 'roll' ? 0.35 : 0.15, life: 0.25, speed: 0.3, vy: 0.2, gravity: 0 });
+  }
+  for (const [id, v] of proj) {
+    if (seen.has(id)) continue;
+    scene.remove(v); if (v.userData.target) scene.remove(v.userData.target);
+    proj.delete(id);
+  }
+  for (const t of M.tracers) {
+    if (!t.m.visible) continue;
+    t.t += dt; const k = t.t / t.T;
+    if (k >= 1) { t.m.visible = false; continue; }
+    t.m.position.lerpVectors(t.a, t.b, k); t.m.position.y += Math.sin(k * Math.PI) * t.arc;
+  }
+}
+function tracer(a, b, color, size, arc, T) {
+  const t = M.tracers.find((x) => !x.m.visible) || M.tracers[0];
+  t.a.set(a.x, a.flying ? 1.9 : 0.8, a.z); t.b.set(b.x, b.flying ? 1.9 : (b.isBuilding ? 1.2 : 0.6), b.z);
+  t.m.material.color.set(color); t.m.scale.setScalar(size); t.arc = arc; t.T = T; t.t = 0; t.m.visible = true;
+}
+
+// ----- tirs du Chef -----
+const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ndc = new THREE.Vector2(), hitP = new THREE.Vector3();
+function groundAt(x, y) {
+  if (!M) return null;
+  ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, M.camera);
+  return ray.ray.intersectPlane(ground, hitP) ? hitP.clone() : null;
+}
+function onFire(kind, vec, source) {
+  if (state !== 'match' || !M || paused || !input.enabled || AUTO || kind !== 'attack') return;
+  const c = M.sim.chiefs[0];
+  if (c.dead) return;
+  let dx = 0, dz = 0;
+  if (source === 'mouse' && input.mouse.has) {
+    const p = groundAt(input.mouse.x, input.mouse.y);
+    if (p) { dx = p.x - c.x; dz = p.z - c.z; if (Math.hypot(dx, dz) < 0.3) dx = dz = 0; }
+  } else if (vec) {
+    const len = Math.hypot(vec.x, vec.z);
+    if (len > 1e-3) { const w = screenToWorld(vec.x / len, vec.z / len), d = c.H.range * Math.max(0.15, len); dx = w.x * d; dz = w.z * d; }
+  }
+  if (!M.sim.fire(c, dx, dz) && c.ammo < 1) { sfx.click(); M.fx.text(c.x, 1.8, c.z, 'Recharge…', 'hurt'); }
+}
+
+// ----- main de cartes : glisser-déposer ou toucher puis toucher le tapis -----
+function buildHand(force) {
+  const P = M.sim.players[0];
+  const hand = $('hand');
+  const key = P.hand.join(',');
+  if (!force && hand.dataset.key === key) return;
+  hand.dataset.key = key; hand.innerHTML = '';
+  P.hand.forEach((id, i) => {
+    const el = cardEl(id);
+    el.addEventListener('pointerdown', (e) => startDrag(e, i, el));
+    hand.appendChild(el);
+  });
+  const nx = $('next-card'); nx.innerHTML = ''; nx.appendChild(cardEl(P.queue[0], true));
+  M.sel = -1;
+}
+function startDrag(e, i, el) {
+  if (!M || paused || !input.enabled || AUTO) return;
+  e.preventDefault(); e.stopPropagation();
+  try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  M.drag = { i, el, id: M.sim.players[0].hand[i], x0: e.clientX, y0: e.clientY, moved: false, pid: e.pointerId };
+  const move = (ev) => {
+    const d = M && M.drag; if (!d || ev.pointerId !== d.pid) return;
+    if (!d.moved && Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) > 12) { d.moved = true; el.classList.add('dragging'); const gh = $('drag-ghost'); gh.innerHTML = ''; gh.appendChild(cardEl(d.id)); gh.hidden = false; }
+    if (d.moved) { const gh = $('drag-ghost'); gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px'; updateGhost(d.id, ev.clientX, ev.clientY); }
+  };
+  const up = (ev) => {
+    const d = M && M.drag; if (!d || ev.pointerId !== d.pid) return;
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    if (d.moved && ev.type === 'pointerup') tryPlace(d.i, ev.clientX, ev.clientY);
+    else if (!d.moved) selectCard(M.sel === d.i ? -1 : d.i);
+    cancelDrag(true);
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+function cancelDrag(keepSel) {
+  if (!M) return;
+  if (M.drag) M.drag.el.classList.remove('dragging');
+  M.drag = null; $('drag-ghost').hidden = true;
+  if (!keepSel || M.sel < 0) { M.ghost.g.visible = false; M.ghost.forbid.visible = false; }
+}
+function selectCard(i) {
+  M.sel = i;
+  [...$('hand').children].forEach((c, k) => c.classList.toggle('sel', k === i));
+  M.ghost.forbid.visible = i >= 0 && CARDS[M.sim.players[0].hand[i]].kind === 'unit';
+  if (i < 0) M.ghost.g.visible = false;
+  if (i >= 0) sfx.select();
+}
+function updateGhost(id, sx, sy) {
+  const p = groundAt(sx, sy), G = M.ghost, C = CARDS[id];
+  G.forbid.visible = C.kind === 'unit';
+  if (!p) { G.g.visible = false; return; }
+  const ok = M.sim.canPlace(0, id, p.x, p.z);
+  G.g.visible = true; G.g.position.set(p.x, 0.05, p.z);
+  G.mat.color.set(ok ? 0xffffff : 0xff3048);
+  G.circle.visible = true; G.lane.visible = false;
+  if (C.kind === 'spell' && C.spell.type === 'blast') G.circle.scale.setScalar(C.spell.radius);
+  else if (C.kind === 'spell') { G.circle.visible = false; G.lane.visible = true; G.lane.scale.set(C.spell.radius * 2, 1, C.spell.length); }
+  else G.circle.scale.setScalar(C.count === 3 ? 0.9 : 0.75);
+}
+function tryPlace(i, sx, sy) {
+  const p = groundAt(sx, sy);
+  const id = M.sim.players[0].hand[i];
+  if (!p) return false;
+  const P = M.sim.players[0];
+  if (P.energy < CARDS[id].cost) { M.fx.text(p.x, 1, p.z, 'Pas assez de piles', 'hurt'); sfx.click(); return false; }
+  if (!M.sim.canPlace(0, id, p.x, p.z)) { M.fx.text(p.x, 1, p.z, 'Pas ici !', 'hurt'); sfx.click(); return false; }
+  const ok = M.sim.playCard(0, i, p.x, p.z);
+  if (ok) { selectCard(-1); buildHand(true); }
+  return ok;
+}
+// toucher le tapis quand une carte est choisie = la poser (avant le joystick)
+window.addEventListener('pointerdown', (e) => {
+  if (!M || state !== 'match' || paused || M.sel < 0 || !$('zone').contains(e.target)) return;
+  e.stopPropagation(); e.preventDefault();
+  tryPlace(M.sel, e.clientX, e.clientY);
+  selectCard(-1);
+}, { capture: true });
+window.addEventListener('pointermove', (e) => { if (M && M.sel >= 0 && !M.drag && e.pointerType === 'mouse') updateGhost(M.sim.players[0].hand[M.sel], e.clientX, e.clientY); });
+window.addEventListener('keydown', (e) => {
+  if (!M || state !== 'match' || paused || !input.enabled) return;
+  const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+  if (n >= 0) selectCard(M.sel === n ? -1 : n);
+  if (e.code === 'Escape') selectCard(-1);
+});
+
+// ----- événements -> effets -----
+const hexCol = (c) => new THREE.Color(c).getHex();
+function addShake(a) { M.shake = Math.min(0.7, M.shake + a); }
+function handleEvents() {
+  const { sim, fx } = M;
+  const me = sim.chiefs[0];
+  for (const e of sim.drain()) {
+    switch (e.type) {
+      case 'card':
+        sfx.shot(CARDS[e.card].kind === 'spell' ? 'lob' : 'bolt', 0.5);
+        if (e.team === 1) fx.text(e.x, 1.5, e.z, CARDS[e.card].name, 'hurt');
+        fx.ring(e.x, e.z, 1.2, TEAM[e.team], 0.4);
+        break;
+      case 'land': {
+        const u = e.target;
+        fx.emit(u.x, 0.2, u.z, { count: 8, color: 0xe8ecff, size: 0.4, life: 0.45, speed: 2, vy: 0.8, gravity: 0, drag: 3 });
+        if (!u.flying) sfx.crate();
+        break;
+      }
+      case 'attack': {
+        const s = e.src, uv = M.units.get(s.uid);
+        if (uv) uv.kick = 1;
+        if (s.range >= 1) tracer(s, e.target, s.card === 'avion' ? 0xc9d2e3 : s.card === 'robot' ? 0x7ff3ff : 0xd99a5b, s.card === 'catapulte' ? 0.22 : 0.1, s.card === 'catapulte' ? 2 : 0.2, s.card === 'catapulte' ? 0.45 : 0.18);
+        break;
+      }
+      case 'hit': {
+        const t = e.target;
+        const view = t.isChief ? M.chiefs[t.team] : t.isBuilding ? M.buildings[sim.buildings.indexOf(t)] : M.units.get(t.uid);
+        if (view) view.flash = 1;
+        const mine = e.src && e.src.team === 0, hurt = t === me;
+        if (t.isChief || t.isBuilding || mine) fx.text(t.x, t.isBuilding ? (t.kind === 'totem' ? 5 : 3) : 1.6, t.z, String(Math.round(e.dmg)), hurt ? 'hurt' : mine ? 'mine' : '');
+        fx.emit(t.x, t.isBuilding ? 1.5 : 0.7, t.z, { count: 4, color: [0xffffff, TEAM[t.team]], size: 0.2, life: 0.3, speed: 2.5, vy: 1.5 });
+        if (hurt) { sfx.hurt(); addShake(0.12); } else if (e.src === me) sfx.hit(true);
+        break;
+      }
+      case 'down': {
+        const t = e.target;
+        if (t.isBuilding) {
+          fx.emit(t.x, 1.5, t.z, { count: 40, color: [0xffd84a, 0x4fb8ff, 0xff4f5e, 0x5ee0a0, 0xffffff], size: 0.35, life: 1.1, speed: 6, vy: 6, gravity: 9, spread: 1 });
+          fx.ring(t.x, t.z, 3.5, 0xffd84a, 0.6);
+          sfx.boom(true); addShake(0.5); M.hitStop = 0.12;
+          banner(t.team === 1 ? '★ TOUR DÉTRUITE !' : 'TA TOUR EST TOMBÉE', t.team === 1 ? '' : '#ff7a86', 1100);
+        } else if (t.isChief) {
+          fx.emit(t.x, 0.8, t.z, { count: 26, color: [TEAM[t.team], 0xffd84a, 0xffffff], size: 0.32, life: 0.8, speed: 5, vy: 4 });
+          fx.ring(t.x, t.z, 2.2, TEAM[t.team], 0.5);
+          sfx.ko(t.team === 1);
+          if (t.team === 1) fx.text(t.x, 2, t.z, 'K.O. !', 'big');
+          addShake(0.25);
+        } else {
+          fx.emit(t.x, t.flying ? 1.9 : 0.5, t.z, { count: 12, color: [TEAM[t.team], 0xffffff, 0xffd84a], size: 0.26, life: 0.55, speed: 3.5, vy: 3 });
+          if (Math.random() < 0.6) sfx.hit(false);
+        }
+        break;
+      }
+      case 'boom':
+        fx.emit(e.x, 0.3, e.z, { count: 22, color: [0xffd84a, 0xff8a2f, 0xfff3c0], size: 0.38, life: 0.55, speed: e.r * 4, vy: 3, spread: e.r * 0.5 });
+        fx.ring(e.x, e.z, e.r * 1.2, 0xfff3c0, 0.4); sfx.boom(false); addShake(0.12);
+        break;
+      case 'blast':
+        fx.emit(e.x, 0.4, e.z, { count: 60, color: [0xff5fa2, 0xffd84a, 0x4fb8ff, 0x5ee0a0, 0xb46cff, 0xffffff], size: 0.32, life: 1.0, speed: e.r * 4.2, vy: 6, gravity: 8, spread: 0.6 });
+        fx.ring(e.x, e.z, e.r * 1.15, 0xff5fa2, 0.45); sfx.boom(true); addShake(0.35);
+        break;
+      case 'shot': {
+        const cv = M.chiefs[e.src.team]; cv.kick = 1;
+        sfx.shot(e.kind, e.src === me ? 1 : 0.5);
+        break;
+      }
+      case 'impact': case 'fizzle':
+        fx.emit(e.x, 0.6, e.z, { count: 4, color: 0xffffff, size: 0.2, life: 0.3, speed: 1.5, vy: 1, gravity: 0 });
+        break;
+      case 'spawn':
+        fx.ring(e.target.x, e.target.z, 1.5, TEAM[e.target.team], 0.5);
+        if (e.target === me) sfx.spawn();
+        break;
+      case 'end': onEnd(e.winner); break;
+    }
+  }
+}
+
+function banner(text, color, ms) {
+  const el = $('banner');
+  el.hidden = false; el.textContent = text; el.style.color = color || '';
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  clearTimeout(banner.t);
+  if (ms) banner.t = setTimeout(() => { if (state === 'match' && M && !M.sim.ended) el.hidden = true; }, ms);
+}
+
+// ----- HUD -----
+let lastKey = '';
+function updateHud(dt) {
+  const { sim } = M, P = sim.players[0];
+  const t = Math.ceil(sim.timeLeft), key = `${t}|${sim.destroyed[0]}|${sim.destroyed[1]}`;
+  if (key !== lastKey) {
+    lastKey = key;
+    $('timer').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+    $('stars0').textContent = sim.destroyed[0]; $('stars1').textContent = sim.destroyed[1];
+  }
+  if (sim.dawn && !M.dawnShown) { M.dawnShown = true; $('timer').classList.add('dawn'); banner("L'AUBE ! PILES ×2", '#ffb36b', 1600); sfx.superReady(); }
+  $('energy-fill').style.width = (P.energy * 10).toFixed(1) + '%';
+  $('energy-num').textContent = Math.floor(P.energy);
+  buildHand(false);
+  [...$('hand').children].forEach((c, i) => c.classList.toggle('poor', CARDS[P.hand[i]].cost > P.energy));
+  const r = $('respawn'), c = sim.chiefs[0];
+  if (c.dead && !sim.ended) { r.hidden = false; r.textContent = `Ton Chef revient dans ${Math.ceil(c.respawnT)}`; } else r.hidden = true;
+  if (M.hintT > 0) { M.hintT -= dt; if (M.hintT <= 0) $('hint').style.opacity = '0'; }
+}
+
+function onEnd(winner) {
+  input.enabled = false; input.reset(); cancelDrag(); selectCard(-1);
+  M.endT = 0;
+  const res = winner === -1 ? 'draw' : winner === 0 ? 'win' : 'lose';
+  M.result = res;
+  banner(res === 'win' ? 'VICTOIRE !' : res === 'lose' ? 'DÉFAITE' : 'ÉGALITÉ', res === 'lose' ? '#ff7a86' : res === 'draw' ? '#ffffff' : '');
+  if (res === 'win') sfx.win(); else sfx.lose();
+  setIntensity(0);
+  const delta = res === 'win' ? 30 : res === 'draw' ? 5 : -15;
+  M.trophyDelta = Math.max(-save.trophies, delta);
+  save.trophies += M.trophyDelta; persist();
+}
+function showEnd() {
+  $('banner').hidden = true;
+  const { sim, result } = M;
+  const t = $('end-title');
+  t.textContent = result === 'win' ? 'VICTOIRE !' : result === 'lose' ? 'DÉFAITE' : 'ÉGALITÉ';
+  t.className = 'end-banner ol' + (result === 'lose' ? ' lose' : result === 'draw' ? ' draw' : '');
+  $('end-s0').textContent = sim.destroyed[0]; $('end-s1').textContent = sim.destroyed[1];
+  const totemDown = sim.buildings.find((b) => b.kind === 'totem' && b.dead);
+  $('end-line').textContent = totemDown ? (totemDown.team === 1 ? 'Le Totem des Briques est tombé. Les Peluches dorment sur le lit !' : 'Ton Totem est tombé… les Briques gardent le lit cette nuit.')
+    : result === 'draw' ? "L'aube se lève, personne n'a cédé." : result === 'win' ? "À l'aube, tu as fait tomber plus de tours." : "À l'aube, les Briques ont fait tomber plus de tours.";
+  $('end-trophies').textContent = (M.trophyDelta >= 0 ? '+' : '') + M.trophyDelta;
+  state = 'end';
+  show('hud', 'end');
+  if (result === 'win') for (let i = 0; i < 4; i++) setTimeout(() => M && M.fx.emit((Math.random() - 0.5) * 8, 4, (Math.random() - 0.5) * 8, { count: 30, color: [0xffd84a, 0x4fb8ff, 0xff5fa2, 0xffffff], size: 0.22, life: 1.4, speed: 4, vy: 6, gravity: 7 }), i * 250);
+}
+
+function updateMatch(dt, time) {
+  const { sim } = M;
+  if (M.countdown > 0) {
+    M.countdown -= dt;
+    const now = Math.max(0, Math.ceil(M.countdown));
+    if (now !== M.lastBeep) {
+      M.lastBeep = now;
+      if (now > 0) { banner(String(now)); sfx.beep(false); }
+      else { banner('AU TAPIS !', '', 800); sfx.beep(true); input.enabled = true; }
+    }
+  } else if (!sim.ended) {
+    if (M.hitStop > 0) { M.hitStop -= dt; dt *= 0.1; }
+    const c = sim.chiefs[0];
+    if (!AUTO) { const mv = input.enabled ? input.read() : { mx: 0, mz: 0 }; const w = screenToWorld(mv.mx, mv.mz); c.input.mx = w.x; c.input.mz = w.z; }
+    const n = Math.max(1, Math.ceil(dt / (1 / 60)));
+    for (let i = 0; i < n && !sim.ended; i++) sim.update(dt / n);
+    handleEvents();
+  } else {
+    handleEvents();
+    M.endT += dt;
+    if (M.endT > 2.4 && state === 'match') showEnd();
+  }
+  placeCamera();
+  M.shake = Math.max(0, M.shake - dt * 1.8);
+  const sh = M.shake * M.shake;
+  M.camera.position.x += (Math.random() - 0.5) * sh; M.camera.position.y += (Math.random() - 0.5) * sh; M.camera.position.z += (Math.random() - 0.5) * sh;
+  M.room.update(dt, time);
+  updateViews(dt, time);
+  syncProjectiles(dt);
+  if (M.sel >= 0 && !M.drag && !input.mouse.has) M.ghost.g.visible = false;
+  M.fx.update(dt, M.camera, innerWidth, innerHeight);
+  updateHud(dt);
+}
+
+// ---------- Boucle ----------
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  lobby.camera.aspect = w / h;
+  const narrow = w / h < 0.9, short = h < 480 && !narrow;
+  lobby.camera.position.set(0, narrow ? 3.2 : short ? 2.6 : 2.7, narrow ? 12.5 : short ? 9.4 : 8.6);
+  lobby.camera.lookAt(0, narrow ? 1.5 : short ? 1.25 : 1.2, 2.6);
+  lobby.camera.updateProjectionMatrix();
+  if (M) { M.camera.aspect = w / h; M.camera.updateProjectionMatrix(); placeCamera(); }
+}
+addEventListener('resize', resize);
+
+const perf = { frames: 0, t: 0, ratio: renderer.getPixelRatio() };
+function adaptQuality(realDt) {
+  perf.frames++; perf.t += realDt;
+  if (perf.t < 2) return;
+  const fps = perf.frames / perf.t; perf.frames = 0; perf.t = 0;
+  if (fps < 45 && perf.ratio > 0.75) { perf.ratio = Math.max(0.75, perf.ratio - 0.25); renderer.setPixelRatio(perf.ratio); resize(); }
+}
+let last = performance.now(), time = 0, errors = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const realDt = (now - last) / 1000;
+  let dt = Math.min(0.05, realDt); last = now;
+  if (dt <= 0) return;
+  time += dt;
+  if (!document.hidden && realDt < 1) adaptQuality(realDt);
+  try {
+    if (M && (state === 'match' || state === 'end')) {
+      if (!paused) updateMatch(dt, time);
+      renderer.render(M.scene, M.camera);
+    } else {
+      lobby.t += dt;
+      const h = lobby.chief;
+      if (h) {
+        lobby.jump = Math.max(0, lobby.jump - dt * 2.2);
+        const j = lobby.jump;
+        h.root.position.y = 0.45 + Math.sin((1 - j) * Math.PI) * j * 0.7;
+        h.root.rotation.y = Math.sin(lobby.t * 0.6) * 0.4 + j * Math.PI * 2;
+        h.body.scale.set(1, 1 + Math.sin(lobby.t * 2.6) * 0.03, 1);
+      }
+      if (lobby.toupie && lobby.toupie.spin) lobby.toupie.spin.rotation.y += dt * 18;
+      for (const k of ['nounours', 'robot', 'pions']) if (lobby[k]) lobby[k].body.position.y = Math.abs(Math.sin(lobby.t * 2 + k.length)) * 0.06;
+      lobby.room.update(dt, lobby.t);
+      renderer.render(lobby.scene, lobby.camera);
+    }
+  } catch (err) {
+    errors++; console.error(err);
+    if (errors > 5 && M) { fade(toLobby); errors = 0; }
+  }
+}
+
+// ---------- Démarrage ----------
+const fontReady = document.fonts ? Promise.race([document.fonts.load('40px "Lilita One"'), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+fontReady.then(() => {
+  renderArt();
+  lobby.chiefId = null; setLobbyChief(save.chief);
+  updateTrophies(); refreshToggles(); resize(); show('lobby');
+  const b = $('boot'); b.classList.add('gone'); setTimeout(() => b.remove(), 600);
+});
+setLobbyChief(save.chief);
+resize();
+show('lobby');
+requestAnimationFrame(frame);
+
+// Accès de test (Playwright)
+window.__totem = {
+  get state() { return state; }, get match() { return M && M.sim; }, get paused() { return paused; }, input,
+  get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }, get pixelRatio() { return perf.ratio; },
+  start: () => startMatch(), toLobby: () => toLobby(), place: (i, sx, sy) => tryPlace(i, sx, sy),
+  screenOf: (x, z) => (M ? project(x, 0, z) : null),
+};

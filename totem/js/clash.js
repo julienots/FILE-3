@@ -182,7 +182,7 @@ export function createClash(opts = {}) {
     if (target.deployT > 0) return false;
     target.hp -= amount;
     const srcTeam = src ? src.team : -1;
-    if (target.isBuilding && target.kind === 'totem' && srcTeam >= 0) m.totemDamage[srcTeam] += Math.min(amount, amount + target.hp < 0 ? amount + target.hp : amount);
+    if (target.isBuilding && target.kind === 'totem' && srcTeam >= 0) m.totemDamage[srcTeam] += target.hp < 0 ? amount + target.hp : amount;
     if (target.isChief) target.lastCombat = m.clock;
     events.push({ type: 'hit', target, src, dmg: amount, x: target.x, z: target.z, cause });
     if (target.hp <= 0) kill(target, src);

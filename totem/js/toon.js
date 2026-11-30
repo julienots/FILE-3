@@ -131,3 +131,26 @@ export function bakeGroup(group) {
     group.add(m);
   }
 }
+
+// Plastique de jouet : toon 3 bandes + liseré de lumière + reflet net (style « jouet verni »).
+const plasticCache = new Map();
+export function plastic(color, { rim = 0.45, spec = 0.55, map = null, emissive = 0x000000, unique = false, rimColor = 0xcfe0ff } = {}) {
+  const key = `${color}|${rim}|${spec}|${emissive}|${rimColor}`;
+  if (!unique && !map && plasticCache.has(key)) return plasticCache.get(key);
+  const m = new THREE.MeshToonMaterial({ color, gradientMap: GRAD, map, emissive });
+  m.userData.rim = { value: rim }; m.userData.spec = { value: spec }; m.userData.rimColor = { value: new THREE.Color(rimColor) };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uRim = m.userData.rim; sh.uniforms.uSpec = m.userData.spec; sh.uniforms.uRimColor = m.userData.rimColor;
+    sh.fragmentShader = 'uniform float uRim; uniform float uSpec; uniform vec3 uRimColor;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
+      vec3 Vd = normalize(vViewPosition);
+      vec3 Nn = normalize(normal);
+      float ndv = clamp(dot(Nn, Vd), 0.0, 1.0);
+      gl_FragColor.rgb += uRimColor * smoothstep(0.6, 0.7, 1.0 - ndv) * uRim;
+      vec3 Hh = normalize(normalize(vec3(-0.35, 0.8, 0.5)) + Vd);
+      gl_FragColor.rgb += vec3(smoothstep(0.955, 0.965, dot(Nn, Hh))) * uSpec;
+      #include <dithering_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'plastic';
+  if (!unique && !map) plasticCache.set(key, m);
+  return m;
+}

@@ -304,3 +304,11 @@ test('les grosses unités (Nounours, Catapulte) traversent les ponts', () => {
     assert.ok(u && u.z < -1.5, `${card} x=${x} bloqué à z=${u && u.z.toFixed(2)}`);
   }
 });
+
+test('les dégâts au Totem ne comptent que les points de vie réellement retirés', () => {
+  const m = quiet(); park(m);
+  const t1 = m.buildings.find((x) => x.team === 1 && x.kind === 'totem');
+  t1.hp = 50;
+  m.damage(t1, 100, m.chiefs[0]);
+  assert.equal(m.totemDamage[0], 50);
+});
