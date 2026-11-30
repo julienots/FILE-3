@@ -55,3 +55,16 @@ cd totem && npm test                   # 30 tests de la simulation (Node 22)
 python3 -m http.server 8766 &          # depuis la racine, puis :
 node totem/test/navigateur.cjs         # bout en bout dans Chromium : cartes, Chef, pause, partie complète
 ```
+
+## Application Android (APK)
+
+Le jeu se joue à l'horizontale (paysage verrouillé dans l'application).
+
+```bash
+# outils (Debian/Ubuntu) : apt-get install aapt apksigner dalvik-exchange zipalign android-sdk-platform-23 default-jdk
+bash android-totem/construire.sh      # → android-totem/build/TotemClash-1.0.0.apk
+```
+
+L'APK est signé avec une clé de test générée au premier build (`android-totem/cle/`, non versionnée) :
+il s'installe en « sources inconnues », pas sur le Play Store. L'icône est rendue depuis le modèle 3D
+(`totem/outils/icone.html`).

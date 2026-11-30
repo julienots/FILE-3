@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:512px;height:512px;overflow:hidden;background:transparent}
+#f{position:absolute;inset:0;border-radius:110px;background:radial-gradient(circle at 50% 35%,#5b62d6,#1b1f4a 75%);overflow:hidden}
+#f::after{content:'';position:absolute;inset:0;border-radius:110px;box-shadow:inset 0 0 0 18px rgba(255,216,74,.9)}
+canvas{position:absolute;inset:0}</style></head><body><div id="f"></div>
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+import { buildChief } from '../js/toys.js';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setSize(512, 512); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xdfe8ff, 0x6a4a6e, 1.7)); const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(-2, 4, 5); s.add(d);
+const c = buildChief('pompon', 0); c.ring.visible = false; c.root.rotation.y = 0.35; s.add(c.root);
+c.root.traverse((o) => { if (o.material && o.material.opacity < 1 && !o.material.map) o.visible = false; });
+const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0.5, 1.45, 3.6); cam.lookAt(0.05, 0.95, 0);
+r.render(s, cam); window.done = true;
+</script></body></html>

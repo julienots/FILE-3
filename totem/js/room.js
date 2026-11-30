@@ -45,7 +45,7 @@ export function buildRoom(scene, level) {
   floor.rotation.x = -Math.PI / 2; floor.position.y = -0.06; floor.receiveShadow = true; scene.add(floor);
 
   // ----- Tapis -----
-  const px = 48;
+  const px = 64;
   const rug = canvasTex(W * px + 2 * px, H * px + 2 * px, (g, cw, ch) => {
     g.fillStyle = '#f7d36b'; g.fillRect(0, 0, cw, ch); // bordure dorée
     g.fillStyle = '#e8564f'; g.fillRect(px * 0.35, px * 0.35, cw - px * 0.7, ch - px * 0.7);
@@ -62,6 +62,15 @@ export function buildRoom(scene, level) {
       g.beginPath(); g.moveTo(x, y - 12); g.lineTo(x + 12, y); g.lineTo(x, y + 12); g.lineTo(x - 12, y); g.closePath(); g.fill();
     }
     g.globalAlpha = 1;
+    // grain du tissu
+    const img = g.getImageData(0, 0, cw, ch), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = ((i * 2654435761) >>> 0) % 23 - 11; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(img, 0, 0);
+    // coutures autour de chaque camp
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 3; g.setLineDash([10, 8]);
+    g.strokeRect(px + 10, px + 10, W * px - 20, (RIVER_ROW) * px - 16);
+    g.strokeRect(px + 10, px + (RIVER_ROW + 1) * px + 6, W * px - 20, (H - RIVER_ROW - 1) * px - 16);
+    g.setLineDash([]);
     // couloirs en pointillés
     g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 4; g.setLineDash([14, 14]);
     for (const lx of [1.5, 7, 12.5]) { g.beginPath(); g.moveTo(px + (lx + 0.5) * px, px * 2); g.lineTo(px + (lx + 0.5) * px, ch - px * 2); g.stroke(); }

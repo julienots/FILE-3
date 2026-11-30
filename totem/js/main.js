@@ -182,7 +182,7 @@ function startMatch() {
   const sim = createClash({ chiefs: [save.chief, enemyChief], ai: [AUTO, true], seed: (Math.random() * 1e9) | 0, names: ['Toi', 'Bot ' + CHIEFS[enemyChief].name.split(' ').pop()] });
   const scene = new THREE.Scene();
   const room = buildRoom(scene, sim.level);
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 150);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 150);
   const fx = createFx(scene, $('floats'));
   M = { sim, scene, room, camera, fx, units: new Map(), proj: new Map(), tracers: [], shake: 0, hitStop: 0,
     countdown: 3, lastBeep: null, endT: 0, dawnShown: false, hintT: 8, sel: -1, drag: null, starsShown: [0, 0] };
@@ -225,8 +225,9 @@ function screenToWorld(sx, sy) { return isLand() ? { x: sy, z: -sx } : { x: sx, 
 function placeCamera() {
   const c = M.camera, a = innerWidth / innerHeight;
   if (isLand()) {
-    const k = Math.max(1, 1.95 / a), short = innerHeight < 480;
-    c.position.set(15.5 * k, (short ? 22.5 : 21) * k, 0); c.up.set(0, 1, 0); c.lookAt(short ? 2.9 : 1.6, 0, 0);
+    // caméra plus basse et plus proche : plus de relief ; recule si l'écran est moins large
+    const k = Math.max(1, 2.05 / a), short = innerHeight < 480;
+    const z = short ? 1.14 : 1; c.position.set(12.2 * k * z, 16.4 * k * z, 0); c.up.set(0, 1, 0); c.lookAt(short ? 2.2 : 1.7, 0, 0);
   } else {
     const k = Math.max(1, 0.8 / a);
     c.position.set(0, 25 * k, 13 * k); c.lookAt(0, 0, 2.6);
@@ -245,6 +246,7 @@ function plate(cls, name, color) {
 }
 function makeChiefView(c) {
   const v = buildChief(c.heroId, c.team);
+  v.root.scale.setScalar(1.25);
   M.scene.add(v.root);
   const me = c.team === 0;
   const p = plate('plate ' + (me ? 'me' : 'enemy'), me ? 'Toi' : CHIEFS[c.heroId].name.split(' ').pop(), me ? '#ffd84a' : '#ff9aa4');
@@ -262,6 +264,7 @@ function makeBuildingView(b) {
 }
 function makeUnitView(u) {
   const v = buildUnit(u.card, u.team);
+  v.root.scale.setScalar(1.3);
   M.scene.add(v.root);
   const bar = document.createElement('div'); bar.className = 'uplate ' + (u.team === 0 ? 'b' : 'r'); bar.innerHTML = '<i></i>'; bar.hidden = true;
   $('plates').appendChild(bar);
@@ -312,7 +315,7 @@ function updateViews(dt, time) {
     cv.v.root.position.set(c.x, 0, c.z);
     animateBody(cv, c, dt, time, c.H.scale);
     cv.bubble.visible = c.invuln > 0;
-    setPlate(cv.p, c, 1.75 * c.H.scale + 0.3);
+    setPlate(cv.p, c, (1.75 * c.H.scale + 0.3) * 1.25);
   }
   for (const bv of M.buildings) {
     const b = bv.e;
@@ -361,7 +364,7 @@ function updateViews(dt, time) {
     const pct = Math.round((u.hp / u.maxHp) * 100);
     uv.bar.hidden = pct >= 100;
     if (!uv.bar.hidden) {
-      const [sx, sy] = project(u.x, (u.flying ? 2.6 : 1.3), u.z);
+      const [sx, sy] = project(u.x, (u.flying ? 3.2 : 1.75), u.z);
       uv.bar.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
       if (pct !== uv.lastPct) { uv.bi.style.width = pct + '%'; uv.lastPct = pct; }
     }
@@ -760,6 +763,14 @@ setLobbyChief(save.chief);
 resize();
 show('lobby');
 requestAnimationFrame(frame);
+
+// Bouton Retour d'Android : renvoie true si le jeu a géré l'appui (sinon l'appli se ferme)
+window.__retour = () => {
+  if (state === 'match' && M && !M.sim.ended) { pause(!paused); return true; }
+  if (state === 'end') { fade(toLobby); return true; }
+  if (state === 'select' || !$('settings').hidden) { state = 'lobby'; show('lobby'); return true; }
+  return false;
+};
 
 // Accès de test (Playwright)
 window.__totem = {

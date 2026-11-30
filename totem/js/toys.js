@@ -38,6 +38,19 @@ function maker() {
   };
   return { mats, M, add, eyes };
 }
+let blobTex = null;
+export function blobShadow(r = 0.6, opacity = 0.42) {
+  if (!blobTex) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    rg.addColorStop(0, 'rgba(10,8,40,1)'); rg.addColorStop(0.55, 'rgba(10,8,40,0.55)'); rg.addColorStop(1, 'rgba(10,8,40,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+    blobTex = new THREE.CanvasTexture(c);
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity, depthWrite: false }));
+  m.position.y = 0.012; m.renderOrder = -1;
+  return m;
+}
 function teamRing(team, r = 0.55) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(r * 0.82, r, 36), new THREE.MeshBasicMaterial({ color: TEAM[team], transparent: true, opacity: 0.85, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02;
@@ -119,7 +132,7 @@ export function buildChief(id, team) {
   }
   body.add(muzzle);
   const ring = teamRing(team, 0.6);
-  root.add(ring);
+  root.add(ring, blobShadow(0.75));
   const out = finish(root, body, mk, { muzzle, ring });
   return out;
 }
@@ -194,7 +207,7 @@ export function buildUnit(card, team) {
   }
   const ring = teamRing(team, card === 'nounours' || card === 'catapulte' ? 0.62 : card === 'pions' ? 0.34 : 0.5);
   if (card === 'avion') { ring.material.opacity = 0.5; }
-  root.add(ring);
+  root.add(ring, blobShadow(card === 'nounours' || card === 'catapulte' ? 0.75 : card === 'pions' ? 0.38 : 0.58, card === 'avion' ? 0.25 : 0.42));
   return finish(root, body, mk, { spin, prop, ring });
 }
 
