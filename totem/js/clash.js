@@ -195,15 +195,15 @@ export function createClash(opts = {}) {
     else if (target.isBuilding) {
       level.clearCells(target.cells);
       if (src) m.destroyed[src.team]++;
-      if (target.kind === 'totem') end(src ? src.team : 1 - target.team);
+      if (target.kind === 'totem') end(src ? src.team : 1 - target.team, 'totem');
     } else {
       const i = units.indexOf(target); if (i >= 0) units.splice(i, 1);
     }
   }
-  function end(w) {
+  function end(w, reason) {
     if (m.ended) return;
-    m.ended = true; m.winner = w;
-    events.push({ type: 'end', winner: w });
+    m.ended = true; m.winner = w; m.endReason = reason;
+    events.push({ type: 'end', winner: w, reason });
   }
 
   // ---------- ciblage ----------
@@ -377,7 +377,7 @@ export function createClash(opts = {}) {
     if (m.timeLeft <= 0) {
       m.timeLeft = 0;
       const [a, b] = m.destroyed, [ta, tb] = m.totemDamage;
-      end(a !== b ? (a > b ? 0 : 1) : ta !== tb ? (ta > tb ? 0 : 1) : -1);
+      if (a !== b) end(a > b ? 0 : 1, 'towers'); else if (ta !== tb) end(ta > tb ? 0 : 1, 'damage'); else end(-1, 'draw');
       return;
     }
     for (const P of players) P.energy = Math.min(MAX_E, P.energy + dt * E_RATE * (m.dawn ? 2 : 1));

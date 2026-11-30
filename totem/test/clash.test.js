@@ -312,3 +312,19 @@ test('les dégâts au Totem ne comptent que les points de vie réellement retir�
   m.damage(t1, 100, m.chiefs[0]);
   assert.equal(m.totemDamage[0], 50);
 });
+
+test('la raison de la fin est donnée : Totem, tours, dégâts au Totem ou égalité', () => {
+  const a = quiet(); park(a);
+  const t1 = a.buildings.find((x) => x.team === 1 && x.kind === 'totem');
+  a.damage(t1, t1.hp, a.chiefs[0]);
+  assert.equal(a.endReason, 'totem');
+  const b = quiet({ duration: 2 }); park(b);
+  const c1 = b.buildings.find((x) => x.team === 1 && x.kind === 'cube');
+  b.damage(c1, c1.hp, b.chiefs[0]); step(b, 2.1);
+  assert.equal(b.endReason, 'towers');
+  const c = quiet({ duration: 2 }); park(c);
+  c.damage(c.buildings.find((x) => x.team === 0 && x.kind === 'totem'), 10, c.chiefs[1]); step(c, 2.1);
+  assert.equal(c.endReason, 'damage'); assert.equal(c.winner, 1);
+  const d = quiet({ duration: 2 }); park(d); step(d, 2.1);
+  assert.equal(d.endReason, 'draw');
+});

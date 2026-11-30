@@ -648,9 +648,13 @@ function showEnd() {
   t.textContent = result === 'win' ? 'VICTOIRE !' : result === 'lose' ? 'DÉFAITE' : 'ÉGALITÉ';
   t.className = 'end-banner ol' + (result === 'lose' ? ' lose' : result === 'draw' ? ' draw' : '');
   $('end-s0').textContent = sim.destroyed[0]; $('end-s1').textContent = sim.destroyed[1];
-  const totemDown = sim.buildings.find((b) => b.kind === 'totem' && b.dead);
-  $('end-line').textContent = totemDown ? (totemDown.team === 1 ? 'Le Totem des Briques est tombé. Les Peluches dorment sur le lit !' : 'Ton Totem est tombé… les Briques gardent le lit cette nuit.')
-    : result === 'draw' ? "L'aube se lève, personne n'a cédé." : result === 'win' ? "À l'aube, tu as fait tomber plus de tours." : "À l'aube, les Briques ont fait tomber plus de tours.";
+  const win = result === 'win';
+  $('end-line').textContent = {
+    totem: win ? 'Le Totem des Briques est tombé. Les Peluches dorment sur le lit !' : 'Ton Totem est tombé… les Briques gardent le lit cette nuit.',
+    towers: win ? "À l'aube, tu as fait tomber plus de tours." : "À l'aube, les Briques ont fait tomber plus de tours.",
+    damage: win ? "Autant de tours tombées, mais tu as plus abîmé leur Totem." : "Autant de tours tombées, mais les Briques ont plus abîmé ton Totem.",
+    draw: "L'aube se lève, personne n'a cédé.",
+  }[sim.endReason] || '';
   $('end-trophies').textContent = (M.trophyDelta >= 0 ? '+' : '') + M.trophyDelta;
   state = 'end';
   show('hud', 'end');
