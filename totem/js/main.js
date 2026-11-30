@@ -13,6 +13,7 @@ import { initAudio, sfx, setAudio, audioSettings, setIntensity } from './audio.j
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const AUTO = params.has('auto'); // test : ton camp est joué par un bot
+const DUREE = Math.max(20, Math.min(600, Number(params.get('duree')) || 180)); // test : durée du duel en secondes
 const DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapulte', 'bille', 'petard'];
 const CLAN_NAMES = ['Peluches', 'Briques'];
 
@@ -179,7 +180,7 @@ function disposeScene(scene) {
 function startMatch() {
   if (M) cleanup();
   const enemyChief = CHIEF_IDS.filter((c) => c !== save.chief)[Math.floor(Math.random() * 2)];
-  const sim = createClash({ chiefs: [save.chief, enemyChief], ai: [AUTO, true], seed: (Math.random() * 1e9) | 0, names: ['Toi', 'Bot ' + CHIEFS[enemyChief].name.split(' ').pop()] });
+  const sim = createClash({ chiefs: [save.chief, enemyChief], ai: [AUTO, true], seed: (Math.random() * 1e9) | 0, duration: DUREE, names: ['Toi', 'Bot ' + CHIEFS[enemyChief].name.split(' ').pop()] });
   const scene = new THREE.Scene();
   const room = buildRoom(scene, sim.level);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 150);

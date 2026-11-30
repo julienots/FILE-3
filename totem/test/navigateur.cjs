@@ -87,7 +87,7 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + msg); if (!c) p
 
   // ---- 3. Partie complète (ton camp joué par un bot) ----
   const pa = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(pa);
-  await pa.goto(BASE + '/index.html?auto'); await pa.waitForTimeout(2500);
+  await pa.goto(BASE + '/index.html?auto&duree=60'); await pa.waitForTimeout(2500);
   await pa.click('#btn-play');
   let busy = false;
   const t0 = Date.now();
@@ -102,7 +102,7 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + msg); if (!c) p
   await pa.screenshot({ path: SHOTS + '/shots/n-end.png' });
   console.log('résultat', JSON.stringify(await pa.evaluate(() => ({ w: window.__totem.match.winner, d: window.__totem.match.destroyed, t: Math.round(window.__totem.match.timeLeft) }))));
   await pa.click('#btn-again');
-  ok(await waitFor(pa, () => window.__totem.state === 'match' && window.__totem.match.timeLeft === 180, 5000), 'REJOUER relance un duel propre');
+  ok(await waitFor(pa, () => window.__totem.state === 'match' && window.__totem.match.timeLeft === 60, 5000), 'REJOUER relance un duel propre');
   ok(await pa.evaluate(() => document.querySelectorAll('.floater').length === 28 && document.querySelectorAll('.uplate').length === 0), 'pas de fuite d\'éléments entre deux duels');
   await pa.evaluate(() => window.__totem.toLobby());
   ok(await pa.evaluate(() => window.__totem.state === 'lobby' && document.querySelectorAll('.plate').length === 0), 'retour au menu propre');
