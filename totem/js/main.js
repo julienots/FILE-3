@@ -8,7 +8,7 @@ import { buildRoom } from './room.js';
 import { buildChief, buildUnit, buildBuilding, TEAM } from './toys.js';
 import { createFx } from './fx.js';
 import { createInput } from './input.js';
-import { initAudio, sfx, setAudio, audioSettings, setIntensity } from './audio.js';
+import { initAudio, sfx, setAudio, audioSettings, playMusic, stopMusic, sting, musicState } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -203,7 +203,7 @@ function startMatch() {
   $('hint').style.opacity = '1';
   $('timer').classList.remove('dawn');
   buildHand(true);
-  setIntensity(1);
+  playMusic('tapis');
 }
 
 function cleanup() {
@@ -213,7 +213,7 @@ function cleanup() {
   disposeScene(M.scene);
   M = null;
 }
-function toLobby() { cleanup(); state = 'lobby'; paused = false; input.enabled = false; setIntensity(0); updateTrophies(); show('lobby'); }
+function toLobby() { cleanup(); state = 'lobby'; paused = false; input.enabled = false; playMusic('veilleuse'); updateTrophies(); show('lobby'); }
 function pause(on) {
   if (state !== 'match' || !M) return;
   paused = on;
@@ -712,7 +712,7 @@ function updateHud(dt) {
     $('timer').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
     $('stars0').textContent = sim.destroyed[0]; $('stars1').textContent = sim.destroyed[1];
   }
-  if (sim.dawn && !M.dawnShown) { M.dawnShown = true; $('timer').classList.add('dawn'); banner("L'AUBE ! PILES ×2", '#ffb36b', 1600); sfx.superReady(); }
+  if (sim.dawn && !M.dawnShown) { M.dawnShown = true; $('timer').classList.add('dawn'); banner("L'AUBE ! PILES ×2", '#ffb36b', 1600); sfx.superReady(); playMusic('aube', 0.5); }
   $('energy-fill').style.width = (P.energy * 10).toFixed(1) + '%';
   $('energy-num').textContent = Math.floor(P.energy);
   buildHand(false);
@@ -731,8 +731,7 @@ function onEnd(winner) {
   const res = winner === -1 ? 'draw' : winner === 0 ? 'win' : 'lose';
   M.result = res;
   banner(res === 'win' ? 'VICTOIRE !' : res === 'lose' ? 'DÉFAITE' : 'ÉGALITÉ', res === 'lose' ? '#ff7a86' : res === 'draw' ? '#ffffff' : '');
-  if (res === 'win') sfx.win(); else sfx.lose();
-  setIntensity(0);
+  if (!sting(res === 'win' ? 'victoire' : 'defaite')) { if (res === 'win') sfx.win(); else sfx.lose(); }
   const delta = res === 'win' ? 30 : res === 'draw' ? 5 : -15;
   M.trophyDelta = Math.max(-save.trophies, delta);
   save.trophies += M.trophyDelta; persist();
@@ -869,7 +868,7 @@ window.__retour = () => {
 // Accès de test (Playwright)
 window.__totem = {
   get state() { return state; }, get match() { return M && M.sim; }, get paused() { return paused; }, input,
-  get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }, get pixelRatio() { return perf.ratio; },
+  get info() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }, music: () => musicState(), get pixelRatio() { return perf.ratio; },
   start: () => startMatch(), toLobby: () => toLobby(), place: (i, sx, sy) => tryPlace(i, sx, sy),
   screenOf: (x, z) => (M ? project(x, 0, z) : null),
 };

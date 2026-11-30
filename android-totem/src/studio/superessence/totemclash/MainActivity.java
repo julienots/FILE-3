@@ -132,6 +132,7 @@ public class MainActivity extends Activity {
         TYPES.put("png", "image/png");
         TYPES.put("svg", "image/svg+xml");
         TYPES.put("woff2", "font/woff2");
+        TYPES.put("ogg", "audio/ogg");
         TYPES.put("webmanifest", "application/manifest+json");
         TYPES.put("json", "application/json");
         TYPES.put("txt", "text/plain");

@@ -14,8 +14,11 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + msg); if (!c) p
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
   await page.goto(BASE + '/index.html'); await page.waitForTimeout(2500);
   ok(await page.evaluate(() => [...document.querySelectorAll('#lobby-avatar')].length === 1 && document.getElementById('lore').textContent.includes('veilleuse')), 'menu affiché avec le lore');
+  await page.mouse.click(640, 300); // premier geste : le son démarre
+  ok(await waitFor(page, () => window.__totem.music().current === 'veilleuse', 20000), 'la musique du menu « La Veilleuse » joue');
   await page.click('#btn-play');
   ok(await waitFor(page, () => window.__totem.input.enabled), 'le compte à rebours se termine');
+  ok(await waitFor(page, () => window.__totem.music().current === 'tapis', 10000), 'la musique de duel « Bataille sur le tapis » joue');
   await page.evaluate(() => { window.__totem.match.players[0].energy = 10; });
   // glisser-déposer réel de la 1re carte sur son côté du tapis
   const card = await page.$('#hand .tcard:nth-child(1)');

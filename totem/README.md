@@ -56,13 +56,25 @@ python3 -m http.server 8766 &          # depuis la racine, puis :
 node totem/test/navigateur.cjs         # bout en bout dans Chromium : cartes, Chef, pause, partie complète
 ```
 
+## Musique
+
+Cinq morceaux originaux, composés et synthétisés par programme (aucun échantillon externe) :
+**La Veilleuse** (menu : boîte à musique, célesta, pizzicato), **Bataille sur le tapis** (duel : marimba, cuivres,
+glockenspiel, basse bondissante, batterie, en trois parties avec pause et montée), **L'Aube** (dernière minute, plus rapide),
+et deux jingles (victoire, défaite). Sources dans `musique/` (numpy + scipy), fichiers OGG dans `audio/`.
+
+```bash
+npm run musique          # recompose et réencode tout (≈ 25 s ; nécessite numpy, scipy, ffmpeg)
+npm run test:musique     # durée exacte des boucles, pas de saturation, raccords sans clic
+```
+
 ## Application Android (APK)
 
 Le jeu se joue à l'horizontale (paysage verrouillé dans l'application).
 
 ```bash
 # outils (Debian/Ubuntu) : apt-get install aapt apksigner dalvik-exchange zipalign android-sdk-platform-23 default-jdk
-bash android-totem/construire.sh      # → android-totem/build/TotemClash-1.0.1.apk
+bash android-totem/construire.sh      # → android-totem/build/TotemClash-1.1.0.apk
 ```
 
 L'APK est signé avec une clé de test générée au premier build (`android-totem/cle/`, non versionnée) :

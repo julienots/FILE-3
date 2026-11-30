@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "test:musique": "python3 -m unittest discover -s musique -p \"test_*.py\"",
+    "musique": "cd musique && python3 rendre.py"
   }
 }

@@ -2,13 +2,14 @@
 let ctx = null, master, sfxG, musG, noiseBuf;
 const settings = { music: true, sfx: true };
 let musicTimer = null, step = 0, nextT = 0, intensity = 0;
+let musicLevel = 0.5; // pistes enregistrées ; 0.16 pour la musique de secours générée en direct
 
 export function audioSettings() { return settings; }
 export function setAudio(key, on) {
   settings[key] = on;
   if (!ctx) return;
   const g = key === 'music' ? musG : sfxG;
-  g.gain.setTargetAtTime(on ? (key === 'music' ? 0.16 : 0.8) : 0, ctx.currentTime, 0.05);
+  g.gain.setTargetAtTime(on ? (key === 'music' ? musicLevel : 0.8) : 0, ctx.currentTime, 0.05);
 }
 
 export function initAudio() {
@@ -22,11 +23,11 @@ export function initAudio() {
     comp.threshold.value = -14; comp.ratio.value = 4;
     master.connect(comp).connect(ctx.destination);
     sfxG = ctx.createGain(); sfxG.gain.value = settings.sfx ? 0.8 : 0; sfxG.connect(master);
-    musG = ctx.createGain(); musG.gain.value = settings.music ? 0.16 : 0; musG.connect(master);
+    musG = ctx.createGain(); musG.gain.value = settings.music ? musicLevel : 0; musG.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    startMusic();
+    loadTracks();
   } catch (e) { ctx = null; }
 }
 
@@ -87,6 +88,59 @@ const MEL = [12, -1, 16, -1, 19, 16, -1, 14, 12, -1, 7, -1, 9, -1, 11, -1];
 const mtof = (m) => 440 * 2 ** ((m - 69) / 12);
 
 export function setIntensity(v) { intensity = v; }
+
+// ---------- Musiques enregistrées (totem/audio, composées par totem/musique/rendre.py) ----------
+const TRACKS = { veilleuse: 'audio/veilleuse.ogg', tapis: 'audio/tapis.ogg', aube: 'audio/aube.ogg', victoire: 'audio/victoire.ogg', defaite: 'audio/defaite.ogg' };
+const buffers = {};
+let wanted = 'veilleuse', current = null, curSrc = null, curGain = null, fallback = false;
+async function loadTracks() {
+  const order = [wanted, ...Object.keys(TRACKS).filter((k) => k !== wanted)];
+  let failures = 0;
+  for (const name of order) {
+    try {
+      const r = await fetch(TRACKS[name]);
+      if (!r.ok) throw new Error(r.status);
+      const ab = await r.arrayBuffer();
+      buffers[name] = await new Promise((ok, ko) => ctx.decodeAudioData(ab, ok, ko));
+    } catch (e) { failures++; }
+    if (name === wanted && buffers[name] && !curSrc) playMusic(wanted);
+  }
+  if (failures === order.length) useFallback();
+}
+function useFallback() {
+  fallback = true; musicLevel = 0.16;
+  if (musG && settings.music) musG.gain.setTargetAtTime(musicLevel, ctx.currentTime, 0.05);
+  startMusic();
+}
+export function playMusic(name, fade = 0.9) {
+  wanted = name;
+  if (fallback) { setIntensity(name === 'veilleuse' ? 0 : 1); return; }
+  if (!ctx || (current === name && curSrc)) return;
+  const buf = buffers[name];
+  if (!buf) return; // démarrera dès que la piste sera chargée
+  stopMusic(fade);
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = buf; src.loop = true;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(1, ctx.currentTime + fade);
+  src.connect(g).connect(musG); src.start();
+  curSrc = src; curGain = g; current = name;
+}
+export function stopMusic(fade = 0.6) {
+  if (!curSrc || !ctx) { current = null; return; }
+  const s = curSrc, g = curGain, t = ctx.currentTime;
+  g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.exponentialRampToValueAtTime(0.0001, t + fade);
+  try { s.stop(t + fade + 0.05); } catch (_) {}
+  curSrc = null; curGain = null; current = null;
+}
+// Jingle de fin : joue la piste une fois si elle est chargée (renvoie false sinon)
+export function sting(name) {
+  if (!ctx || !buffers[name]) return false;
+  stopMusic(0.3);
+  const src = ctx.createBufferSource(); src.buffer = buffers[name]; src.connect(musG); src.start(ctx.currentTime + 0.1);
+  wanted = null;
+  return true;
+}
+export function musicState() { return { current, wanted, loaded: Object.keys(buffers), fallback, ctx: ctx ? ctx.state : 'none' }; }
 function startMusic() {
   if (musicTimer) return;
   nextT = ctx.currentTime + 0.1;

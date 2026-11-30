@@ -1,0 +1,32 @@
+{
+ "veilleuse": {
+  "bpm": 88,
+  "mesures": 16,
+  "boucle": true,
+  "secondes": 43.636
+ },
+ "tapis": {
+  "bpm": 132,
+  "mesures": 32,
+  "boucle": true,
+  "secondes": 58.182
+ },
+ "aube": {
+  "bpm": 146,
+  "mesures": 16,
+  "boucle": true,
+  "secondes": 26.301
+ },
+ "victoire": {
+  "bpm": 120,
+  "mesures": null,
+  "boucle": false,
+  "secondes": 4.992
+ },
+ "defaite": {
+  "bpm": 90,
+  "mesures": null,
+  "boucle": false,
+  "secondes": 6.901
+ }
+}

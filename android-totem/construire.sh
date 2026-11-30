@@ -15,7 +15,7 @@ rm -rf "$SORTIE"
 mkdir -p "$SORTIE/classes" "$SORTIE/assets/www" "$SORTIE/dex"
 
 echo "1/6 Copie du jeu dans l'APK"
-for f in index.html css js vendor fonts; do
+for f in index.html css js vendor fonts audio; do
   cp -r "$JEU/$f" "$SORTIE/assets/www/"
 done
 
