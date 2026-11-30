@@ -63,7 +63,7 @@ class Ennemi extends Ent {
   }
   contact(j) {
     if (this.morte || this.ecrasee || this.gele > 0 || this.captif > 0) return;
-    if (j.etoile > 0 || j.roulade > 0 || j.dash > 0) return this.frappe('etoile', j);
+    if (j.etoile > 0 || j.roulade > 0 || j.dash > 0 || j.cometeEtat) return this.frappe('etoile', j);
     const dessus = j.vy < 0.5 && j.y > this.y + this.h * 0.4;
     if (dessus && this.ecrasable) { this.ecrase(j); j.rebondir(); }
     else j.blesser();
@@ -126,7 +126,7 @@ class Coccinelle extends Ennemi {
   }
   contact(j) {
     if (this.morte || this.gele > 0 || this.captif > 0) return;
-    if (j.etoile > 0 || j.roulade > 0 || j.dash > 0) return this.frappe('etoile', j);
+    if (j.etoile > 0 || j.roulade > 0 || j.dash > 0 || j.cometeEtat) return this.frappe('etoile', j);
     const dessus = j.vy < 0.5 && j.y > this.y + this.h * 0.4;
     if (this.etat === 'marche') {
       if (dessus) { this.etat = 'carapace'; this.vx = 0; this.attente = 0; this.mesh.userData.tete.visible = false; this.mesh.userData.pattes.forEach((p) => (p.visible = false)); j.rebondir(); this.niv.evts.push(['son', 'ecrase']); this.boucliers = 0.2; }
@@ -270,6 +270,7 @@ export class Objet extends Ent {
       if (this.y < -4) this.retirer();
     }
     this.mesh.rotation.y = this.t * 2;
+    if (this.mesh.userData.anim) this.mesh.userData.anim(this.t);
     this.sync();
     if (!this.mobile) this.mesh.position.y = this.y + Math.sin(this.t * 3) * 0.08;
   }
@@ -429,7 +430,8 @@ class Boss extends Ent {
     if (this.vaincu) return;
     const dessus = j.vy < 0.5 && j.y > this.y + this.h * 0.75;
     if (dessus) { j.rebondir(true); if (this.invul <= 0) this.blesse(1); return; }
-    if (j.etoile > 0 && this.invul <= 0) { this.blesse(1); return; }
+    if ((j.etoile > 0 || j.cometeEtat) && this.invul <= 0) { this.blesse(1); return; }
+    if (j.cometeEtat) return;
     j.blesser();
   }
   blesse(d) {

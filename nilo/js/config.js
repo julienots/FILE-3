@@ -8,7 +8,7 @@ export const PALETTE = {
   encre: 0x3A2E45,
 };
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 // Passer à true dès que assets/super-essence-mot.png et assets/super-essence-point.png
 // (pack officiel Super Essence Studio) sont copiés dans le dossier assets/.
@@ -56,6 +56,7 @@ export const POUVOIRS = {
   helice: { nom: 'Hélice-Érable', veste: 0xc9503a, niveau: 2, desc: 'Pouvoir en l’air : l’hélice te propulse. Garde-le appuyé pour redescendre tout doucement.' },
   boomerang: { nom: 'Feuille-Boomerang', veste: 0x3f8a3a, niveau: 2, desc: 'Pouvoir : lance une feuille qui revient et ramasse les graines au passage.' },
   bulle: { nom: 'Bulle-Savon', veste: 0xb07ad8, niveau: 2, desc: 'Pouvoir : enferme les ennemis dans une bulle. Saute sur une bulle pour rebondir.' },
+  comete: { nom: 'Aile-Comète', veste: 0x3a2e7a, niveau: 2, legendaire: true, desc: 'Légendaire ! Triple saut sur des ailes de lumière. Pouvoir (avec une direction) : Nilo fonce en comète et explose en supernova.' },
   aimant: { nom: 'Noisette-Aimant', veste: 0x7a7f96, niveau: 2, desc: 'Les graines proches volent vers toi. Pouvoir : grande attraction.' },
 };
 

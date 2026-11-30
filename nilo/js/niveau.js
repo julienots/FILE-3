@@ -58,6 +58,7 @@ export class Niveau {
         case 'P': this.set(x, y, C.BLOC); this.contenu.set(k, 'pouvoir'); break;
         case 'L': this.set(x, y, C.BLOC); this.contenu.set(k, 'vie'); break;
         case '!': this.set(x, y, C.BLOC); this.contenu.set(k, 'etoile'); break;
+        case 'A': this.set(x, y, C.BLOC); this.contenu.set(k, 'comete'); break;
         case 'H': this.set(x, y, C.CACHE); this.contenu.set(k, 'vie'); break;
         case 'K': this.set(x, y, C.FISSURE); break;
         case '=': this.set(x, y, C.SEMI); break;

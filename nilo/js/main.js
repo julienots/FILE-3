@@ -49,7 +49,7 @@ function sauver() { if (save) sauverPartie(save); }
 
 // Icône SVG d'un objet (réserve, cadeaux).
 function iconeObjet(t) {
-  const c = { grand: '#d8362e', feu: '#e0301e', glace: '#bfeaff', plume: '#fffbea', coque: '#8a4a23', ressort: '#9a6a3e', etoile: '#ffe46a', vie: '#7fd14a', eclair: '#ffd23a', helice: '#e8d0b0', boomerang: '#4fa84a', bulle: '#f0e0ff', aimant: '#a0703e' }[t] || '#ccc';
+  const c = { grand: '#d8362e', feu: '#e0301e', glace: '#bfeaff', plume: '#fffbea', coque: '#8a4a23', ressort: '#9a6a3e', etoile: '#ffe46a', vie: '#7fd14a', eclair: '#ffd23a', comete: '#3a2e7a', helice: '#e8d0b0', boomerang: '#4fa84a', bulle: '#f0e0ff', aimant: '#a0703e' }[t] || '#ccc';
   const extra = {
     feu: '<path d="M-2 -12 q8 4 2 10" stroke="#3f8a3a" stroke-width="3" fill="none"/>',
     glace: '<path d="M0 -10 L0 10 M-9 -5 L9 5 M-9 5 L9 -5" stroke="#5fb8e8" stroke-width="2.5"/>',
@@ -58,6 +58,7 @@ function iconeObjet(t) {
     ressort: '<path d="M-6 8 h12 M-6 11 h12" stroke="#d8b46a" stroke-width="2.5"/>',
     etoile: '<circle cx="-3" cy="-1" r="1.6" fill="#3A2E45"/><circle cx="3" cy="-1" r="1.6" fill="#3A2E45"/>',
     grand: '<circle cx="3" cy="-4" r="2.5" fill="#fff"/><ellipse cx="4" cy="-12" rx="4" ry="2" fill="#5DBB63"/>',
+    comete: '<circle r="5" fill="#fff2c0"/><path d="M-9 2 Q-4 -10 -2 -2 M9 2 Q4 -10 2 -2" stroke="#ff8a3a" stroke-width="3" fill="none"/><circle r="8" fill="none" stroke="#5ad8ff" stroke-width="1.5"/>',
     eclair: '<path d="M2 -8 L-4 1 L0 1 L-2 8 L5 -2 L1 -2Z" fill="#fff6c0" stroke="#3A2E45" stroke-width="1.5"/>',
     helice: '<ellipse cx="-5" cy="-2" rx="5" ry="2" fill="#c9503a"/><ellipse cx="5" cy="-2" rx="5" ry="2" fill="#c9503a"/><circle r="2" fill="#8a5a33"/>',
     boomerang: '<path d="M-6 4 Q0 -10 6 4 Q0 -3 -6 4Z" fill="#3f8a3a"/>',
@@ -257,12 +258,12 @@ canvas.addEventListener('click', (e) => {
 });
 
 function ouvrirMaison() {
-  const pool = ['grand', ...POUVOIRS_SPECIAUX, 'etoile'];
+  const pool = ['grand', ...POUVOIRS_SPECIAUX, 'etoile', 'comete'];
   const choix = []; while (choix.length < 3) { const p = pool[Math.floor(Math.random() * pool.length)]; if (!choix.includes(p)) choix.push(p); }
   const box = $('cadeaux'); box.innerHTML = '';
   for (const p of choix) {
     const b = document.createElement('button'); b.className = 'cadeau';
-    const nom = p === 'etoile' ? 'Pollen Étoile' : POUVOIRS[p].nom, desc = p === 'etoile' ? 'Invincible pendant 10 secondes.' : POUVOIRS[p].desc;
+    const nom = p === 'etoile' ? 'Pollen Étoile' : POUVOIRS[p].nom + (POUVOIRS[p].legendaire ? ' (légendaire)' : ''), desc = p === 'etoile' ? 'Invincible pendant 10 secondes.' : POUVOIRS[p].desc;
     b.innerHTML = iconeObjet(p) + `<b>${nom}</b><span>${desc}</span>`;
     b.onclick = () => { son.jouer('pouvoir'); save.reserve = p; save.maisons[carte.m] = true; sauver(); montrer('p-maison', false); carte.colorerNoeuds(); majHudCarte(); toast(`<b>${nom}</b> rangé dans ta réserve`); };
     box.appendChild(b);
@@ -329,7 +330,7 @@ function majHud() {
   $('hud-reserve').innerHTML = save.reserve ? iconeObjet(save.reserve) : '';
   $('hud-reserve').classList.toggle('plein', !!save.reserve);
   const p = jeu.j.pouvoir;
-  $('btn-action').textContent = { feu: 'FEU', glace: 'GLACE', coque: 'ROULER', ressort: 'CHARGE', plume: 'COURIR', grand: 'COURIR', petit: 'COURIR', eclair: 'ÉCLAIR', helice: 'HÉLICE', boomerang: 'FEUILLE', bulle: 'BULLE', aimant: 'AIMANT' }[p] || 'COURIR';
+  $('btn-action').textContent = { feu: 'FEU', glace: 'GLACE', coque: 'ROULER', ressort: 'CHARGE', plume: 'COURIR', grand: 'COURIR', petit: 'COURIR', eclair: 'ÉCLAIR', comete: 'COMÈTE', helice: 'HÉLICE', boomerang: 'FEUILLE', bulle: 'BULLE', aimant: 'AIMANT' }[p] || 'COURIR';
 }
 
 function utiliserReserve() {
@@ -366,7 +367,8 @@ function traiterEvenements() {
         n.entites.push(new Objet(n, ev[2], ev[3], c, true)); son.jouer('sort');
         break;
       }
-      case 'pouvoir': if (POUVOIRS[ev[1]] && POUVOIRS[ev[1]].niveau === 2) toast(`<b>${POUVOIRS[ev[1]].nom}</b><br>${POUVOIRS[ev[1]].desc}`, 3600); majHud(); break;
+      case 'pouvoir': if (ev[1] === 'comete') { son.jouer('legendaire'); n.secousse = 0.3; toast('<b>POUVOIR LÉGENDAIRE</b>', 3000); }
+        if (POUVOIRS[ev[1]] && POUVOIRS[ev[1]].niveau === 2) toast(`<b>${POUVOIRS[ev[1]].nom}</b><br>${POUVOIRS[ev[1]].desc}`, 3600); majHud(); break;
       case 'reserve': if (!save.reserve) { save.reserve = ev[1]; toast('Rangé dans ta réserve'); } else gagnerGraines(5); majHud(); break;
       case 'vie': save.vies = Math.min(99, save.vies + 1); son.jouer('vie'); toast('<b>+1 vie</b>'); majHud(); break;
       case 'etoile': son.jouer('pouvoir'); musiqueNiveau(); jeu.etoileOn = true; break;

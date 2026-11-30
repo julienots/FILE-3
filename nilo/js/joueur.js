@@ -4,6 +4,7 @@ import { PHY, POUVOIRS } from './config.js';
 import { creerNilo, habillerNilo, animerNilo } from './models.js';
 import { C } from './niveau.js';
 import { Projectile } from './entites.js';
+import { CometeFX } from './comete.js';
 
 const ARC = ['#ff5a5a', '#ffb14a', '#ffe14a', '#5DBB63', '#4ab8ff', '#b07aff'];
 
@@ -14,7 +15,8 @@ export class Joueur {
     this.face = 1; this.sol = false; this.coyote = 0; this.tampon = 0; this.sautTenu = false;
     this.invul = 0; this.etoile = 0; this.roulade = 0; this.plonge = null; this.charge = 0; this.sautAir = false;
     this.dash = 0; this.verrou = 0; this.mort = false; this.auto = null; this.accroupi = false; this.lancer = 0; this.ressorts = 0;
-    this.mesh = creerNilo(); niv.scene.add(this.mesh);
+    this.mesh = creerNilo(); this.mesh.rotation.order = 'ZYX'; niv.scene.add(this.mesh);
+    this.cometeEtat = null; this.cometeT = 0; this.cometeCd = 0; this.sautsComete = 2; this.cometeDir = [1, 0];
     this.definirPouvoir(pouvoir || 'petit', true);
   }
 
@@ -26,6 +28,8 @@ export class Joueur {
     this.h = h; this.w = this.grand ? 0.75 : 0.7;
     this.echelle = this.grand ? 0.68 : 0.46;
     habillerNilo(this.mesh, p, POUVOIRS[p].veste);
+    if (p === 'comete' && !this.fx) this.fx = new CometeFX(this.niv);
+    if (p !== 'comete') this.cometeEtat = null;
     if (!silencieux) { this.flash = 0.6; for (let i = 0; i < 12; i++) this.niv.particule(this.x, this.y + this.h / 2, 0.5, R(-4, 4), R(-1, 6), '#ffe46a', 0.6, 0.8, 4, 2); }
   }
 
@@ -41,6 +45,14 @@ export class Joueur {
     this.verrou = Math.max(0, this.verrou - dt);
     this.lancer = Math.max(0, this.lancer - dt);
     this.flash = Math.max(0, (this.flash || 0) - dt);
+    if (this.pouvoir === 'comete') {
+      this.cometeCd = Math.max(0, this.cometeCd - dt);
+      if (!this.cometeEtat && this.cometeCd <= 0 && E.appuye('action')) {
+        this.cometeEtat = 'charge'; this.cometeT = 0; this.plonge = null; this.roulade = 0;
+        n.evts.push(['son', 'cometeCharge']);
+      }
+      if (this.cometeEtat) return this.majComete(dt);
+    }
     const eau = n.data.eau, glace = n.data.glace && this.sol;
     let dir = (e.droite ? 1 : 0) - (e.gauche ? 1 : 0);
     if (this.verrou > 0) dir = 0;
@@ -97,6 +109,10 @@ export class Joueur {
       } else if (this.tampon > 0 && murCote) {
         this.vx = -murCote * PHY.sautMurX; this.vy = PHY.sautMurY; this.face = -murCote; this.verrou = 0.16;
         this.tampon = 0; this.sautTenu = true; this.sautAir = false; n.evts.push(['son', 'saut']); n.poussiere(this.x + murCote * 0.4, this.y + 0.5, 3);
+      } else if (this.tampon > 0 && this.pouvoir === 'comete' && this.sautsComete > 0 && !this.sol) {
+        this.vy = 13.5; this.sautsComete--; this.tampon = 0; this.sautTenu = true; n.evts.push(['son', 'aile']);
+        this.mesh.userData.rig.acc.comete.battement = 1;
+        for (let i = 0; i < 16; i++) { const a = R(Math.PI * 1.1, Math.PI * 1.9); n.particule(this.x, this.y + 0.4, R(-0.4, 0.4), Math.cos(a) * R(3, 7), Math.sin(a) * R(2, 5), ['#ffd36a', '#ff8a3a', '#ff4fa0', '#5ad8ff'][i % 4], 0.6, 0.8, 2, 3); }
       } else if (this.tampon > 0 && this.pouvoir === 'plume' && !this.sautAir && !this.sol) {
         this.vy = 11; this.sautAir = true; this.tampon = 0; this.sautTenu = true; n.evts.push(['son', 'saut']);
         for (let i = 0; i < 6; i++) n.particule(this.x, this.y, 0.2, R(-2, 2), R(-2, 0), '#fffbea', 0.6, 0.6, 1);
@@ -135,7 +151,7 @@ export class Joueur {
       else { this.roulade = 0; n.evts.push(['son', 'cogne']); }
     }
     if (this.sol && !etaitSol) this.atterrir(vyAvant);
-    if (this.sol) { this.sautAir = false; this.heliceUtilisee = false; this.dashUtilise = false; if (this.plonge) this.plonge = null; }
+    if (this.sol) { this.sautAir = false; this.heliceUtilisee = false; this.dashUtilise = false; this.sautsComete = 2; if (this.plonge) this.plonge = null; }
 
     // Dangers du décor
     const sous = n.get(this.x, this.y - 0.1);
@@ -226,6 +242,51 @@ export class Joueur {
     } else this.charge = 0;
   }
 
+  // ------------------------------------------------------------------
+  // Aile-Comète : charge (Nilo flotte, l'énergie converge), ruée, supernova.
+  majComete(dt) {
+    const n = this.niv, e = this.entrees.etat;
+    this.cometeT += dt;
+    const dx = (e.droite ? 1 : 0) - (e.gauche ? 1 : 0), dy = (e.haut ? 1 : 0) - (e.bas ? 1 : 0);
+    if (this.cometeEtat === 'charge') {
+      this.vx *= 0.85; this.vy = 0.6;
+      if (dx) this.face = dx;
+      if (dx || dy) { const l = Math.hypot(dx, dy); this.cometeDir = [dx / l, dy / l]; } else this.cometeDir = [this.face, 0];
+      n.deplacer(this, dt);
+      if (this.cometeT >= 0.32) { this.cometeEtat = 'fonce'; this.cometeT = 0; n.secousse = 0.2; n.evts.push(['son', 'comete']); }
+    } else {
+      const [cx, cy] = this.cometeDir;
+      this.vx = cx * 24; this.vy = cy * 24;
+      // Tout ce qui est devant est pulvérisé.
+      const fx = this.x + cx * 0.7, fy = this.y + this.h * 0.5 + cy * 0.9;
+      for (const ox of [-0.4, 0, 0.4]) for (const oy of [-0.5, 0, 0.5]) this.pulveriser(Math.floor(fx + ox), Math.floor(fy + oy));
+      const sol0 = this.sol; n.deplacer(this, dt);
+      const fini = this.cometeT > 0.55 || this.mur || this.plafond || (this.sol && cy <= 0 && this.cometeT > 0.04);
+      if (fini) this.supernova();
+    }
+    this.ramasserCases();
+    if (this.y < -2) { this.cometeEtat = null; this.mourir(); }
+    this.majVisuel(dt, dx);
+  }
+  pulveriser(tx, ty) {
+    const n = this.niv, v = n.get(tx, ty);
+    if (v === C.BRIQUE || v === C.FISSURE || v === C.RONCES) { if (v === C.RONCES) n.bruler(tx, ty); else n.casser(tx, ty); }
+    else if (v === C.BLOC || v === C.CACHE) n.cogner(tx, ty, this, true);
+  }
+  supernova() {
+    const n = this.niv, cx = this.x, cy = this.y + this.h * 0.5;
+    this.cometeEtat = null; this.cometeCd = 0.9; this.invul = Math.max(this.invul, 0.5);
+    this.vx *= 0.2; this.vy = 9; this.sol = false; this.sautsComete = 2;
+    n.secousse = 0.6; n.evts.push(['son', 'supernova']);
+    if (this.fx) this.fx.supernova(cx, cy);
+    for (const e of n.entites) {
+      if (!e.ennemi || e.mort || e.morte) continue;
+      const d = Math.hypot(e.x - cx, e.y + (e.h || 1) / 2 - cy);
+      if (d < 7) { if (e.boss) { if (d < 4.5) e.blesse(1); } else e.frappe && e.frappe('etoile', this); }
+    }
+    for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 2; oy++) if (ox * ox + oy * oy <= 5) this.pulveriser(Math.floor(cx) + ox, Math.floor(cy) + oy);
+  }
+
   attirer(rayon) {
     const n = this.niv, cx = this.x, cy = this.y + this.h / 2;
     for (let i = 0; i < n.instGraines.count; i++) {
@@ -287,7 +348,7 @@ export class Joueur {
 
   // ------------------------------------------------------------------
   blesser() {
-    if (this.invul > 0 || this.etoile > 0 || this.mort || this.auto) return;
+    if (this.invul > 0 || this.etoile > 0 || this.mort || this.auto || this.cometeEtat) return;
     const n = this.niv;
     if (this.pouvoir === 'petit') return this.mourir();
     this.definirPouvoir(POUVOIRS[this.pouvoir].niveau === 2 ? 'grand' : 'petit', true);
@@ -337,7 +398,13 @@ export class Joueur {
     else if (!this.sol) mode = this.vy > 0 ? 'saut' : 'chute';
     else if (Math.abs(this.vx) > 0.5) mode = Math.abs(this.vx) > 7.5 ? 'course' : 'marche';
     if (this.charge > 0.2) mode = 'accroupi';
-    animerNilo(m, { mode, vx: this.vx, helice: this.pouvoir === 'helice' && !this.sol }, dt);
+    const modeComete = this.cometeEtat === 'fonce' ? 'comete' : this.cometeEtat === 'charge' ? 'charge' : null;
+    if (modeComete === 'comete') mode = 'plane';
+    if (modeComete === 'charge') mode = 'victoire';
+    animerNilo(m, { mode, vx: this.vx, helice: this.pouvoir === 'helice' && !this.sol, comete: modeComete }, dt);
+    const inclin = modeComete === 'comete' ? Math.atan2(-this.cometeDir[0], this.cometeDir[1]) * 0.9 : 0;
+    m.rotation.z += (inclin - m.rotation.z) * (1 - Math.exp(-dt * 18));
+    if (this.fx) { this.fx.actif = this.pouvoir === 'comete' && !this.mort; this.fx.update(dt, this, modeComete, this.cometeDir[0], this.cometeDir[1]); }
     if (this.lancer > 0) m.userData.rig.brasD.rotation.x = -2.2;
     const cible = mode === 'mort' ? 0 : mode === 'victoire' ? 0.3 : this.face > 0 ? 1.15 : -1.15;
     m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, cible, 1 - Math.exp(-dt * 16));

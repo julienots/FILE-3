@@ -1,5 +1,6 @@
 // Tous les modèles 3D du jeu, construits en géométrie (aucun fichier externe).
 import { THREE, M, MS, mesh, S, CAP, rbox, bosse, TEX, texMat, R, partage } from './gfx.js';
+import { creerAilesComete, animerAiles, creerObjetComete } from './comete.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const blanc = M('#fffaf0', { roughness: 0.12, clearcoat: 1 });
@@ -84,6 +85,7 @@ export function creerNilo() {
   acc.helice = new THREE.Group(); acc.helice.position.set(0, 0.7, -0.02); tete.add(acc.helice);
   acc.helice.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), metal, 0, 0, 0));
   for (const s of [-1, 1]) { const p = mesh(S(0.3, 12), M('#c9503a', { roughness: 0.4, clearcoat: 0.6 }), s * 0.34, 0.12, 0, 1, 0.08, 0.32); acc.helice.add(p); }
+  acc.comete = creerAilesComete(corps, tete);
   acc.eclair = mesh(new THREE.OctahedronGeometry(0.12), MS('#ffe46a', { emissive: '#ffc020', emissiveIntensity: 2.2 }), 0, 0.68, 0.05); tete.add(acc.eclair);
   acc.glace = mesh(new THREE.OctahedronGeometry(0.13), M('#e8f8ff', { roughness: 0.05, transmission: 0.5, emissive: '#7fd0ff', emissiveIntensity: 0.6 }), 0, 0.68, 0.05); tete.add(acc.glace);
 
@@ -102,6 +104,7 @@ export function habillerNilo(nilo, pouvoir, couleurVeste) {
   r.acc.glace.visible = pouvoir === 'glace';
   r.acc.helice.visible = pouvoir === 'helice';
   r.acc.eclair.visible = pouvoir === 'eclair';
+  r.acc.comete.visible(pouvoir === 'comete');
   nilo.traverse((o) => { if (o.userData.acc === 'ressort') o.visible = pouvoir === 'ressort'; });
 }
 
@@ -136,6 +139,7 @@ export function animerNilo(nilo, e, dt) {
   r.corps.position.y = L(r.corps.position.y, cy);
   r.tete.rotation.x = L(r.tete.rotation.x, tx - cx * 0.5);
   r.corps.scale.y = L(r.corps.scale.y, sq);
+  animerAiles(r.acc.comete, e.comete || (e.mode === 'saut' || e.mode === 'chute' || e.mode === 'plane' ? 'saut' : 'repos'), t, dt, nilo.rotation.y);
   if (r.acc.helice.visible) r.acc.helice.rotation.y += dt * (e.helice ? 40 : 4);
   if (e.mode === 'roule') {
     r.corps.rotation.x += dt * 18 * Math.sign(e.vx || 1);
@@ -439,6 +443,7 @@ export function creerGoutte(taille = 1) {
 }
 
 export function creerObjet(type) {
+  if (type === 'comete') return creerObjetComete();
   const g = new THREE.Group();
   switch (type) {
     case 'grand': {

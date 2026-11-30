@@ -9,7 +9,7 @@
 //  M  plate-forme mobile horizontale   V  plate-forme mobile verticale   F  plate-forme qui tombe
 //  f  barre de braises (sur un bloc dur)   z  écraseur   c  canon   C  drapeau de mi-parcours
 //  e  marcheur   k  coccinelle   h  hérisson   b  volant (bourdon ou poisson)   r  rouillot   1  pomme vie
-//  Z  boss       E  mât-fleur de fin
+//  Z  boss       E  mât-fleur de fin   A  bloc légendaire (Aile-Comète, dans les salles bonus)
 
 import { semer, alea } from './gfx.js';
 
@@ -124,7 +124,7 @@ const ARENE = [
   '....................Z........X', ...SOL(30)];
 const BONUS = [
   'XXXXXXXXXXXXXXXXXXXXXX', 'X....................X', 'X....................X', 'X..oooooooooooooo....X', 'X..oooooooooooooo....X', 'X....................X',
-  'X..oooooooooooooo....X', 'X..BBBBBBQBBBBBBB....X', 'X....................X', 'X....................X', 'X.................u..X', 'X....................X', ...SOL(22)];
+  'X..oooooooooooooo....X', 'X..BBBBBBABBBBBBB....X', 'X....................X', 'X....................X', 'X.................u..X', 'X....................X', ...SOL(22)];
 
 const NORMAUX = ['blocs', 'trou', 'escalier', 'tuyaux', 'mobile', 'tombantes', 'semi', 'pics', 'puits', 'pyramide', 'ressorts', 'canons', 'ronces', 'fissure', 'volants', 'piliers', 'carapace', 'racines', 'briques', 'vie', 'vertical'];
 const FORTS = ['braises', 'ecraseurs', 'lave', 'couloir', 'pics', 'tombantes', 'puits', 'fissure', 'piliers', 'canons'];

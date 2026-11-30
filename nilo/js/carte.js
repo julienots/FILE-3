@@ -2,6 +2,7 @@
 import { THREE, M, MS, mesh, S, TEX, texMat, ambiance, R, semer } from './gfx.js';
 import * as MOD from './models.js';
 import { MONDES, indexGlobal, idNiveau } from './levels.js';
+import { POUVOIRS } from './config.js';
 
 const GRIS = MS('#6a6070', { roughness: 0.6, transparent: true, opacity: 0.6 });
 const T_NOEUDS = [0.04, 0.21, 0.37, 0.53, 0.7, 0.93];
@@ -98,6 +99,7 @@ export class Carte {
 
     // Nilo
     this.nilo = MOD.creerNilo(); this.nilo.scale.setScalar(0.42); sc.add(this.nilo);
+    if (save.pouvoir && POUVOIRS[save.pouvoir]) MOD.habillerNilo(this.nilo, save.pouvoir, POUVOIRS[save.pouvoir].veste);
     this.idx = Math.min(save.monde === m ? save.noeud : 0, NOEUDS.length - 1);
     this.tCourant = T_NOEUDS[this.idx]; this.tCible = this.tCourant; this.marche = false;
     this.placerNilo();
