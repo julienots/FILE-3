@@ -41,6 +41,6 @@ export const CARDS = {
 };
 export const CARD_IDS = Object.keys(CARDS);
 export const BUILDINGS = {
-  cube: { hp: 2400, range: 6, dmg: 110, rate: 0.8, radius: 1.0 },
-  totem: { hp: 4000, range: 7, dmg: 150, rate: 1.0, radius: 1.5 },
+  cube: { hp: 2000, range: 6, dmg: 75, rate: 0.9, radius: 1.0 },
+  totem: { hp: 3200, range: 6.5, dmg: 95, rate: 1.0, radius: 1.5 },
 };

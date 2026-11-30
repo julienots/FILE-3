@@ -24,7 +24,7 @@ test('3 bâtiments par camp : 1 Totem au fond, 2 Tours-Cubes', () => {
 });
 test('la rivière bloque la marche, les 3 ponts la laissent passer', () => {
   const L = createLevel();
-  for (let c = 0; c < W; c++) assert.equal(L.blocksGround(c, 13), ![2, 7, 12].includes(c), `col ${c}`);
+  for (let c = 0; c < W; c++) assert.equal(L.blocksGround(c, 13), ![1, 2, 6, 7, 8, 12, 13].includes(c), `col ${c}`);
 });
 test('les bâtiments bloquent la marche, hors carte bloqué', () => {
   const L = createLevel();
@@ -247,4 +247,60 @@ test('une tour détruite libère ses cases et compte pour l\'équipe qui l\'a d�
   m.damage(cube, cube.hp, m.chiefs[0]);
   assert.equal(cube.dead, true); assert.equal(m.destroyed[0], 1);
   for (const [c, r] of cube.cells) assert.equal(m.level.blocksGround(c, r), false);
+});
+
+// ---------- Tâche 6 : bot ----------
+import { CHIEF_IDS } from '../js/data.js';
+function botMatch(seed, chiefs = ['pompon', 'brikko']) {
+  const m = createClash({ chiefs, ai: [true, true], seed });
+  const played = [0, 0];
+  for (let i = 0; i < 30 * 200 && !m.ended; i++) {
+    m.update(1 / 30);
+    for (const e of m.drain()) if (e.type === 'card') played[e.team]++;
+    for (const e of [...m.units, ...m.chiefs]) {
+      assert.ok(Number.isFinite(e.x) && Number.isFinite(e.z) && Number.isFinite(e.hp), 'nombres valides');
+      if (e.dead || e.flying || e.deployT > 0) continue;
+      const t = toTile(e.x, e.z);
+      assert.equal(m.level.blocksGround(t.c, t.r), false, `seed ${seed}: ${e.card || e.heroId} dans un obstacle (${t.c},${t.r})`);
+    }
+  }
+  return { m, played };
+}
+test('3 parties bot contre bot se terminent, les deux bots jouent des cartes', () => {
+  for (const seed of [1, 2, 3]) {
+    const { m, played } = botMatch(seed, [CHIEF_IDS[seed % 3], CHIEF_IDS[(seed + 1) % 3]]);
+    assert.equal(m.ended, true, `seed ${seed}`);
+    assert.ok(played[0] >= 5 && played[1] >= 5, `cartes jouées ${played}`);
+  }
+});
+test('un bot aux piles pleines sans menace joue quand même', () => {
+  const m = createClash({ ai: [false, true], seed: 4 });
+  m.place(m.chiefs[0], -6.5, 12.5);
+  m.players[1].energy = 10;
+  let played = 0;
+  for (let i = 0; i < 30 * 4; i++) { m.update(1 / 30); played += m.drain().filter((e) => e.type === 'card' && e.team === 1).length; }
+  assert.ok(played >= 1);
+});
+test('équilibre : aucun camp avantagé (miroir, 60 parties)', () => {
+  let w0 = 0, w1 = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const ch = CHIEF_IDS[seed % 3];
+    const m = createClash({ chiefs: [ch, ch], ai: [true, true], seed });
+    while (!m.ended) { m.update(1 / 30); m.drain(); }
+    if (m.winner === 0) w0++; else if (m.winner === 1) w1++;
+  }
+  const tot = w0 + w1;
+  assert.ok(tot >= 30, `trop d'égalités (${tot} décisives)`);
+  assert.ok(w0 / tot >= 0.35 && w0 / tot <= 0.65, `bleu ${w0} / rouge ${w1}`);
+});
+
+test('les grosses unités (Nounours, Catapulte) traversent les ponts', () => {
+  for (const [card, x] of [['nounours', 0], ['catapulte', -4.5], ['nounours', 4.5]]) {
+    const m = quiet(); park(m);
+    m.players[0].energy = 10; m.players[0].hand[0] = card;
+    assert.ok(m.playCard(0, 0, x, 5));
+    step(m, 9);
+    const u = m.units[0];
+    assert.ok(u && u.z < -1.5, `${card} x=${x} bloqué à z=${u && u.z.toFixed(2)}`);
+  }
 });

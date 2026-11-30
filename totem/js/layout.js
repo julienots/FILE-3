@@ -1,5 +1,5 @@
 // Le grand tapis de la chambre (logique pure, sans rendu).
-// . tapis  r ruban (rivière)  = pont  X jouet-obstacle  T Totem (3x3)  t Tour-Cube (2x2)
+// . tapis  r ruban (rivière)  = pont (2 ou 3 cases de large pour les grosses unités)  X jouet-obstacle  T Totem (3x3)  t Tour-Cube (2x2)
 const TOP = [
   '...............',
   '......TTT......',
@@ -15,7 +15,7 @@ const TOP = [
   '...............',
   '...............',
 ];
-const RIVER = 'rr=rrrr=rrrr=rr';
+const RIVER = 'r==rrr===rrr==r';
 const mirror = (r) => r.split('').reverse().join('');
 export const ROWS = [...TOP, RIVER, ...TOP.slice().reverse().map(mirror)];
 export const W = 15, H = ROWS.length;
