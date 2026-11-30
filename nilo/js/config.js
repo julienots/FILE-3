@@ -8,7 +8,7 @@ export const PALETTE = {
   encre: 0x3A2E45,
 };
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 // Passer à true dès que assets/super-essence-mot.png et assets/super-essence-point.png
 // (pack officiel Super Essence Studio) sont copiés dans le dossier assets/.
@@ -19,21 +19,21 @@ export const LOGO_DISPONIBLE = false;
 export const PHY = {
   pas: 1 / 120,
   gravite: 62,
-  graviteSautTenu: 34,     // gravité réduite tant que le saut est tenu en montée
+  graviteSautTenu: 38,     // gravité réduite tant que le saut est tenu en montée
   chuteMax: 22,
   marche: 6.2,
   course: 10.2,
   accelSol: 34,
   accelAir: 22,
   freinSol: 30,
-  saut: 17.2,
+  saut: 16,               // ≈ 3,4 cases en marchant, ≈ 4,5 en courant
   bonusCourse: 1.6,        // la vitesse horizontale donne un peu plus de hauteur
   coyote: 0.1,
   tampon: 0.12,
   rebondEcrase: 13,
   glisseMur: 3.2,
   sautMurX: 8.5,
-  sautMurY: 15.5,
+  sautMurY: 14,
   plongeon: 26,
   nage: 8.5,
   graviteEau: 13,
@@ -52,6 +52,12 @@ export const POUVOIRS = {
   plume: { nom: 'Plume-Pissenlit', veste: 0xf3ead0, niveau: 2, desc: 'Garde Saut appuyé pour planer, ressaute une fois en l’air.' },
   coque: { nom: 'Coque-Marron', veste: 0x8a5a33, niveau: 2, desc: 'Pouvoir en courant : roulade blindée qui brise les murs fissurés.' },
   ressort: { nom: 'Gland-Ressort', veste: 0x4f9e45, niveau: 2, desc: 'Garde Pouvoir pour charger un super saut. Plongeon = onde de choc.' },
+  eclair: { nom: 'Baie Éclair', veste: 0xe8b820, niveau: 2, desc: 'Pouvoir : fonce comme l’éclair, même en l’air, et traverse les ennemis.' },
+  helice: { nom: 'Hélice-Érable', veste: 0xc9503a, niveau: 2, desc: 'Pouvoir en l’air : l’hélice te propulse. Garde-le appuyé pour redescendre tout doucement.' },
+  boomerang: { nom: 'Feuille-Boomerang', veste: 0x3f8a3a, niveau: 2, desc: 'Pouvoir : lance une feuille qui revient et ramasse les graines au passage.' },
+  bulle: { nom: 'Bulle-Savon', veste: 0xb07ad8, niveau: 2, desc: 'Pouvoir : enferme les ennemis dans une bulle. Saute sur une bulle pour rebondir.' },
+  aimant: { nom: 'Noisette-Aimant', veste: 0x7a7f96, niveau: 2, desc: 'Les graines proches volent vers toi. Pouvoir : grande attraction.' },
 };
 
-export const OBJETS_POUVOIR = ['grand', 'feu', 'glace', 'plume', 'coque', 'ressort', 'etoile'];
+export const POUVOIRS_SPECIAUX = ['feu', 'glace', 'plume', 'coque', 'ressort', 'eclair', 'helice', 'boomerang', 'bulle', 'aimant'];
+export const OBJETS_POUVOIR = ['grand', ...POUVOIRS_SPECIAUX, 'etoile'];

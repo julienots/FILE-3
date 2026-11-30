@@ -32,6 +32,11 @@ class Ennemi extends Ent {
   update(dt, j) {
     this.t += dt;
     if (this.ecrasee) { if (this.t > 0.4) this.retirer(); return; }
+    if (this.captif > 0) {
+      this.captif -= dt; this.y += dt * 1.6; this.mesh.rotation.z = Math.sin(this.t * 4) * 0.3; this.sync();
+      if (this.captif <= 0) { this.niv.scene.remove(this.bulleM); this.niv.eclats(this.x, this.y + 0.5, '#f0e0ff', 8, 4); this.frappe('etoile'); }
+      return;
+    }
     if (this.morte) { this.vy -= G * dt; this.y += this.vy * dt; this.x += this.vx * dt; this.mesh.rotation.z += dt * 8; this.sync(); if (this.y < -6) this.retirer(); return; }
     if (this.gele > 0) {
       this.gele -= dt;
@@ -57,8 +62,8 @@ class Ennemi extends Ent {
     this.sync();
   }
   contact(j) {
-    if (this.morte || this.ecrasee || this.gele > 0) return;
-    if (j.etoile > 0 || j.roulade > 0) return this.frappe('etoile', j);
+    if (this.morte || this.ecrasee || this.gele > 0 || this.captif > 0) return;
+    if (j.etoile > 0 || j.roulade > 0 || j.dash > 0) return this.frappe('etoile', j);
     const dessus = j.vy < 0.5 && j.y > this.y + this.h * 0.4;
     if (dessus && this.ecrasable) { this.ecrase(j); j.rebondir(); }
     else j.blesser();
@@ -69,6 +74,12 @@ class Ennemi extends Ent {
   }
   frappe(type, j) {
     if (this.morte) return;
+    if (type === 'bulle') {
+      if (this.captif > 0 || this.gele > 0) return;
+      this.captif = 1.8; this.vx = 0; this.vol = false; if (this.etat) this.etat = 'marche';
+      this.bulleM = MOD.creerProjectile('bulle'); this.bulleM.scale.setScalar(2.1); this.bulleM.position.y = 0.5; this.mesh.add(this.bulleM);
+      this.niv.evts.push(['son', 'gel']); return;
+    }
     if (type === 'glace' && this.gele <= 0) return this.geler();
     if (type === 'glace') return;
     this.morte = true; this.vy = 9; this.vx = (j ? Math.sign(this.x - j.x) : R(-1, 1)) * 2.5;
@@ -91,6 +102,7 @@ Object.defineProperty(Ennemi.prototype, 'surface', { get() { return this.y + thi
 class Coccinelle extends Ennemi {
   constructor(niv, x, y) { super(niv, x, y, 'e'); this.niv.scene.remove(this.mesh); this.ajouter(MOD.creerCoccinelle()); this.etat = 'marche'; this.vitesse = 1.5; }
   update(dt, j) {
+    if (this.captif > 0) return super.update(dt, j);
     if (this.etat === 'carapace') {
       this.t += dt; this.attente = (this.attente || 0) + (this.vx === 0 ? dt : 0);
       if (this.vx === 0 && this.attente > 7) { this.etat = 'marche'; this.mesh.userData.tete.visible = true; this.mesh.userData.pattes.forEach((p) => (p.visible = true)); this.attente = 0; }
@@ -113,8 +125,8 @@ class Coccinelle extends Ennemi {
     super.update(dt, j);
   }
   contact(j) {
-    if (this.morte || this.gele > 0) return;
-    if (j.etoile > 0 || j.roulade > 0) return this.frappe('etoile', j);
+    if (this.morte || this.gele > 0 || this.captif > 0) return;
+    if (j.etoile > 0 || j.roulade > 0 || j.dash > 0) return this.frappe('etoile', j);
     const dessus = j.vy < 0.5 && j.y > this.y + this.h * 0.4;
     if (this.etat === 'marche') {
       if (dessus) { this.etat = 'carapace'; this.vx = 0; this.attente = 0; this.mesh.userData.tete.visible = false; this.mesh.userData.pattes.forEach((p) => (p.visible = false)); j.rebondir(); this.niv.evts.push(['son', 'ecrase']); this.boucliers = 0.2; }
@@ -159,7 +171,10 @@ class Plante extends Ent {
 // =====================================================================
 export class Projectile extends Ent {
   constructor(niv, x, y, vx, vy, sorte, ami) {
-    super(niv, x, y, 0.4, 0.4); Object.assign(this, { vx, vy, sorte, ami, vie: sorte === 'boulet' ? 9 : 2.2, rebonds: 0 });
+    super(niv, x, y, 0.4, 0.4); Object.assign(this, { vx, vy, sorte, ami, vie: sorte === 'boulet' ? 9 : sorte === 'bulle' ? 4 : sorte === 'boomerang' ? 3 : 2.2, rebonds: 0 });
+    if (sorte === 'bulle') { this.w = this.h = 0.8; }
+    if (sorte === 'boomerang') { this.w = this.h = 0.7; }
+    this.t = 0;
     this.ajouter(MOD.creerProjectile(sorte));
     if (sorte === 'boulet') { this.w = this.h = 0.8; this.mesh.rotation.y = vx > 0 ? 1.2 : -1.2; }
     if (sorte === 'onde') { this.w = 0.7; this.h = 0.7; this.mesh.scale.set(1.5, 2, 3); }
@@ -168,6 +183,7 @@ export class Projectile extends Ent {
     this.vie -= dt; this.t += dt;
     if (this.vie <= 0) return this.retirer();
     const n = this.niv;
+    if (this.sorte === 'boomerang' || this.sorte === 'bulle') return this.majSpecial(dt, j);
     if (this.sorte === 'boulet' || this.sorte === 'onde') { this.x += this.vx * dt; this.sync(); if (this.sorte === 'onde' && n.solide(this.x + Math.sign(this.vx) * 0.4, this.y + 0.3)) this.retirer(); return; }
     this.vy -= (this.sorte === 'boulon' ? 22 : this.sorte === 'feu' ? 50 : 30) * dt;
     const vx = this.vx; n.deplacer(this, dt);
@@ -197,7 +213,34 @@ export class Projectile extends Ent {
     }
     this.sync();
   }
+  majSpecial(dt, j) {
+    const n = this.niv;
+    if (this.sorte === 'boomerang') {
+      const retour = this.t > 0.45;
+      if (!retour) this.vx *= 1 - dt * 1.2;
+      else { const dx = j.x - this.x, dy = j.y + j.h * 0.5 - this.y, d = Math.hypot(dx, dy) || 1; this.vx += (dx / d * 16 - this.vx) * dt * 6; this.vy = (dy / d) * 14; if (d < 0.7) return this.retirer(); }
+      this.x += this.vx * dt; this.y += (retour ? this.vy : 0) * dt;
+      this.mesh.rotation.z += dt * 22;
+      const k = Math.floor(this.x) + ',' + Math.floor(this.y + 0.2), g = n.graines.get(k);
+      if (g != null && g >= 0 && n.posGraines[g].vis) { n.cacherGraine(g); n.evts.push(['graine', Math.floor(this.x) + 0.5, Math.floor(this.y + 0.2) + 0.5]); }
+      n.bruler(Math.floor(this.x), Math.floor(this.y + 0.2));
+    } else {
+      this.vx *= 1 - dt * 0.9; this.y += Math.sin(this.t * 3) * dt * 0.6 + dt * 0.3; this.x += this.vx * dt;
+      this.mesh.scale.setScalar(1 + Math.sin(this.t * 6) * 0.06);
+      if (this.vie < 0.3) { n.eclats(this.x, this.y, '#f0e0ff', 5, 3); return this.retirer(); }
+    }
+    for (const e of n.entites) {
+      if (!e.ennemi || e.mort || e.morte || e.captif > 0 || e.gele > 0) continue;
+      if (n.chevauche(e, this.x, this.y - 0.2, this.w + 0.2, this.h + 0.2)) {
+        if (e.boss) { e.blesse(0.25); if (this.sorte === 'bulle') return this.retirer(); continue; }
+        if (this.sorte === 'bulle') { e.frappe(e.constructor.name === 'Plante' ? 'feu' : 'bulle', this); return this.retirer(); }
+        e.frappe('feu', this);
+      }
+    }
+    this.sync();
+  }
   contact(j) {
+    if (this.ami && this.sorte === 'bulle' && j.vy < 0 && j.y > this.y) { j.rebondir(); this.niv.eclats(this.x, this.y, '#f0e0ff', 6, 3); this.niv.evts.push(['son', 'ressort']); this.retirer(); return; }
     if (this.ami) return;
     if (j.etoile > 0) { this.retirer(); return; }
     if (this.sorte === 'boulet' && j.vy < 0.5 && j.y > this.y + 0.4) { j.rebondir(); this.retirer(); this.niv.evts.push(['son', 'ecrase']); return; }
@@ -427,6 +470,6 @@ class Ressort extends Ent {
   constructor(niv, x, y) { super(niv, x + 0.5, y, 0.9, 0.7); this.ajouter(MOD.creerRessort()); this.actif = true; this.ecrase = 0; }
   update(dt) { this.ecrase = Math.max(0, this.ecrase - dt * 3); this.mesh.userData.tete.scale.y = 0.6 * (1 - this.ecrase * 0.5); }
   contact(j) {
-    if (j.vy <= 0 && j.y > this.y + 0.2) { j.y = this.y + 0.7; j.vy = j.entrees && j.entrees.etat.saut ? 27 : 21; j.sol = false; j.sautTenu = true; this.ecrase = 1; this.niv.evts.push(['son', 'ressort']); j.ressorts = 1; }
+    if (j.vy <= 0 && j.y > this.y + 0.2) { j.y = this.y + 0.7; j.vy = j.entrees && j.entrees.etat.saut ? 26 : 20; j.sol = false; j.sautTenu = true; this.ecrase = 1; this.niv.evts.push(['son', 'ressort']); j.ressorts = 1; }
   }
 }

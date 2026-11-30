@@ -13,7 +13,7 @@ export class Joueur {
     this.x = 2.5; this.y = 2; this.vx = 0; this.vy = 0; this.w = 0.7; this.h = 0.9;
     this.face = 1; this.sol = false; this.coyote = 0; this.tampon = 0; this.sautTenu = false;
     this.invul = 0; this.etoile = 0; this.roulade = 0; this.plonge = null; this.charge = 0; this.sautAir = false;
-    this.verrou = 0; this.mort = false; this.auto = null; this.accroupi = false; this.lancer = 0; this.ressorts = 0;
+    this.dash = 0; this.verrou = 0; this.mort = false; this.auto = null; this.accroupi = false; this.lancer = 0; this.ressorts = 0;
     this.mesh = creerNilo(); niv.scene.add(this.mesh);
     this.definirPouvoir(pouvoir || 'petit', true);
   }
@@ -55,7 +55,10 @@ export class Joueur {
 
     // Horizontal
     const vmax = (E.course ? PHY.course : PHY.marche) * (eau ? 0.55 : 1);
-    if (this.roulade > 0) {
+    if (this.dash > 0) {
+      this.dash -= dt; this.vx = this.face * 22; this.vy = 0;
+      n.particule(this.x - this.face * 0.4, this.y + R(0.2, this.h), 0.3, 0, 0, Math.random() < 0.5 ? '#ffe46a' : '#fff6c0', 0.3, 0.8, 0, 2);
+    } else if (this.roulade > 0) {
       this.roulade -= dt; this.vx = this.face * 13;
       if (Math.random() < 0.5) n.poussiere(this.x, this.y, 1);
     } else if (this.accroupi) {
@@ -95,16 +98,18 @@ export class Joueur {
         this.vx = -murCote * PHY.sautMurX; this.vy = PHY.sautMurY; this.face = -murCote; this.verrou = 0.16;
         this.tampon = 0; this.sautTenu = true; this.sautAir = false; n.evts.push(['son', 'saut']); n.poussiere(this.x + murCote * 0.4, this.y + 0.5, 3);
       } else if (this.tampon > 0 && this.pouvoir === 'plume' && !this.sautAir && !this.sol) {
-        this.vy = 12.5; this.sautAir = true; this.tampon = 0; this.sautTenu = true; n.evts.push(['son', 'saut']);
+        this.vy = 11; this.sautAir = true; this.tampon = 0; this.sautTenu = true; n.evts.push(['son', 'saut']);
         for (let i = 0; i < 6; i++) n.particule(this.x, this.y, 0.2, R(-2, 2), R(-2, 0), '#fffbea', 0.6, 0.6, 1);
       }
       if (!e.saut) this.sautTenu = false;
-      let g = this.vy > 0 && this.sautTenu ? PHY.graviteSautTenu : PHY.gravite;
-      if (this.plonge === 'pause') g = 0;
+      if (this.vy <= 0) this.heliceMontee = false;
+      let g = this.vy > 0 && (this.sautTenu || this.heliceMontee) ? PHY.graviteSautTenu : PHY.gravite;
+      if (this.plonge === 'pause' || this.dash > 0) g = 0;
       this.vy -= g * dt;
       let chute = PHY.chuteMax;
       if (murCote && this.vy < 0) { chute = PHY.glisseMur; if (Math.random() < 0.3) n.poussiere(this.x + murCote * 0.35, this.y + 0.6, 1); }
       if (this.pouvoir === 'plume' && e.saut && this.vy < 0 && !murCote) chute = 2.2;
+      if (this.pouvoir === 'helice' && e.action && this.vy < 0 && !murCote && !this.sol) chute = 1.4;
       if (this.plonge === 'chute') chute = PHY.plongeon;
       this.vy = Math.max(this.vy, -chute);
       if (this.plonge === 'chute') this.vy = -PHY.plongeon;
@@ -130,7 +135,7 @@ export class Joueur {
       else { this.roulade = 0; n.evts.push(['son', 'cogne']); }
     }
     if (this.sol && !etaitSol) this.atterrir(vyAvant);
-    if (this.sol) { this.sautAir = false; if (this.plonge) this.plonge = null; }
+    if (this.sol) { this.sautAir = false; this.heliceUtilisee = false; this.dashUtilise = false; if (this.plonge) this.plonge = null; }
 
     // Dangers du décor
     const sous = n.get(this.x, this.y - 0.1);
@@ -189,6 +194,26 @@ export class Joueur {
         n.evts.push(['son', p]); this.lancer = 0.2;
       }
     }
+    if (p === 'eclair' && E.appuye('action') && this.dash <= 0 && !this.dashUtilise) {
+      this.dash = 0.26; this.plonge = null; if (!this.sol) this.dashUtilise = true; n.evts.push(['son', 'eclair']);
+    }
+    if (p === 'helice' && E.appuye('action') && !this.heliceUtilisee) {
+      this.vy = 18; this.sol = false; this.sautTenu = false; this.heliceMontee = true; this.heliceUtilisee = true; this.plonge = null; n.evts.push(['son', 'helice']);
+      for (let i = 0; i < 8; i++) n.particule(this.x, this.y, 0.3, R(-3, 3), R(-3, -1), '#fffbea', 0.5, 0.6, 0);
+    }
+    if (p === 'boomerang' && E.appuye('action') && !n.entites.some((q) => q.ami && q.sorte === 'boomerang' && !q.mort)) {
+      n.entites.push(new Projectile(n, this.x + this.face * 0.5, this.y + this.h * 0.55, this.face * 14, 0, 'boomerang', true)); n.evts.push(['son', 'roule']); this.lancer = 0.2;
+    }
+    if (p === 'bulle' && E.appuye('action') && n.entites.filter((q) => q.ami && q.sorte === 'bulle' && !q.mort).length < 3) {
+      n.entites.push(new Projectile(n, this.x + this.face * 0.7, this.y + this.h * 0.5, this.face * 7, 0, 'bulle', true)); n.evts.push(['son', 'bulle']); this.lancer = 0.2;
+    }
+    if (p === 'aimant') {
+      this.aimantT = Math.max(0, (this.aimantT || 0) - dt);
+      let rayon = 3.5;
+      if (E.appuye('action') && this.aimantT <= 0) { this.aimantT = 2.5; this.impulsion = 0.6; n.evts.push(['son', 'aimant']); }
+      if (this.impulsion > 0) { this.impulsion -= dt; rayon = 9; }
+      this.attirer(rayon);
+    }
     if (p === 'coque' && E.appuye('action') && this.roulade <= 0) {
       this.roulade = this.sol ? 0.9 : 0.5; this.vx = this.face * 13; n.evts.push(['son', 'roule']);
     }
@@ -199,6 +224,20 @@ export class Joueur {
         this.charge = 0;
       }
     } else this.charge = 0;
+  }
+
+  attirer(rayon) {
+    const n = this.niv, cx = this.x, cy = this.y + this.h / 2;
+    for (let i = 0; i < n.instGraines.count; i++) {
+      const g = n.posGraines[i];
+      if (!g.vis) continue;
+      const d = Math.hypot(g.x - cx, g.y - cy);
+      if (d < rayon) {
+        g.x += (cx - g.x) * 0.18; g.y += (cy - g.y) * 0.18;
+        if (d < 0.6) { n.cacherGraine(i); n.evts.push(['graine', g.x, g.y]); }
+      }
+    }
+    if (this.impulsion > 0 && Math.random() < 0.5) { const a = R(0, 6.28); n.particule(cx + Math.cos(a) * rayon * 0.6, cy + Math.sin(a) * rayon * 0.6, 0.3, -Math.cos(a) * 8, -Math.sin(a) * 8, '#c9d0ff', 0.4, 0.5, 0, 1); }
   }
 
   essayerTuyau() {
@@ -256,7 +295,7 @@ export class Joueur {
     n.evts.push(['son', 'perte'], ['pouvoir', this.pouvoir]);
   }
   rebondir(fort) {
-    this.vy = fort ? 19 : this.entrees.etat.saut ? 17 : 11.5; this.sol = false; this.sautTenu = this.entrees.etat.saut; this.sautAir = false;
+    this.vy = fort ? 17 : this.entrees.etat.saut ? 14.5 : 10; this.sol = false; this.sautTenu = this.entrees.etat.saut; this.sautAir = false;
     if (this.plonge) this.plonge = null;
   }
   ramasser(sorte, obj) {
@@ -290,6 +329,7 @@ export class Joueur {
     if (forcer) mode = forcer;
     else if (this.niv.data.eau && !this.sol) mode = 'nage';
     else if (this.roulade > 0) mode = 'roule';
+    else if (this.dash > 0) mode = 'plane';
     else if (this.plonge) mode = 'plonge';
     else if (this.accroupi) mode = Math.abs(this.vx) > 2 ? 'glisse' : 'accroupi';
     else if (!this.sol && this.murCote && this.vy < 0) mode = 'mur';
@@ -297,7 +337,7 @@ export class Joueur {
     else if (!this.sol) mode = this.vy > 0 ? 'saut' : 'chute';
     else if (Math.abs(this.vx) > 0.5) mode = Math.abs(this.vx) > 7.5 ? 'course' : 'marche';
     if (this.charge > 0.2) mode = 'accroupi';
-    animerNilo(m, { mode, vx: this.vx }, dt);
+    animerNilo(m, { mode, vx: this.vx, helice: this.pouvoir === 'helice' && !this.sol }, dt);
     if (this.lancer > 0) m.userData.rig.brasD.rotation.x = -2.2;
     const cible = mode === 'mort' ? 0 : mode === 'victoire' ? 0.3 : this.face > 0 ? 1.15 : -1.15;
     m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, cible, 1 - Math.exp(-dt * 16));

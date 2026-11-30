@@ -1,4 +1,4 @@
-# Rapport qualité — Nilo et les Sept Gouttes 1.0.0
+# Rapport qualité — Nilo et les Sept Gouttes 1.1.0
 
 Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 images/s). Aucun téléphone n'était disponible : **les performances réelles restent à mesurer sur un appareil d'entrée de gamme**.
 
@@ -22,3 +22,7 @@ Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 imag
 4. Mettre l'appli en arrière-plan en plein niveau, puis revenir : le jeu doit être en pause, le son revenu.
 5. Tourner le téléphone en portrait : message « Tourne ton téléphone ».
 6. Jouer 5 minutes et noter si le téléphone chauffe ou si l'image saccade.
+
+## Version 1.1.0
+- Saut moins puissant : environ 3,3 cases en marchant (avant 4,4) et 4,4 en courant (avant 5,8). Rebonds, saut mural, double saut et champis-ressorts réduits dans les mêmes proportions. Trois séquences de niveaux abaissées pour rester faisables.
+- 5 nouveaux pouvoirs testés par script : Baie Éclair (ennemi traversé et vaincu), Hélice-Érable (propulsion de 4,3 cases), Feuille-Boomerang (ennemi vaincu, retour vers Nilo), Bulle-Savon (ennemi enfermé), Noisette-Aimant (graines attirées). Bug corrigé pendant les tests : le boomerang revenait aussitôt.

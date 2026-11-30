@@ -186,6 +186,10 @@ export class Son {
       case 'drapeau': this.arpege([67, 72, 76, 79, 84], 0.07, 'triangle', 0.22); break;
       case 'fin': this.arpege([60, 64, 67, 72, 67, 72, 76, 79, 84, 79, 84, 88], 0.1, 'square', 0.13); break;
       case 'ressort': this.bip(200, 900, 0.3, 'sine', 0.3); break;
+      case 'eclair': this.souffle(0.25, 3000, 0.3, 'highpass'); this.bip(1400, 300, 0.2, 'sawtooth', 0.08); break;
+      case 'helice': this.bip(300, 1100, 0.35, 'triangle', 0.18); this.souffle(0.35, 1200, 0.15, 'bandpass'); break;
+      case 'bulle': this.bip(500, 1400, 0.12, 'sine', 0.2); this.bip(900, 1800, 0.08, 'sine', 0.12, 0.05); break;
+      case 'aimant': this.bip(180, 520, 0.4, 'sine', 0.25); this.bip(260, 780, 0.4, 'sine', 0.12, 0.05); break;
       case 'plongeon': this.bip(600, 200, 0.12, 'square', 0.1); break;
       case 'impact': this.bip(90, 40, 0.25, 'sine', 0.5); this.souffle(0.2, 400, 0.35); break;
       case 'roule': this.souffle(0.3, 500, 0.2); break;

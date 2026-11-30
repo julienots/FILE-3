@@ -81,6 +81,10 @@ export function creerNilo() {
     r.userData.acc = r2.userData.acc = 'ressort';
   }
   acc.feu = mesh(S(0.12), MS('#ff7a2a', { emissive: '#ff5a10', emissiveIntensity: 2 }), 0, 0.68, 0.05); tete.add(acc.feu);
+  acc.helice = new THREE.Group(); acc.helice.position.set(0, 0.7, -0.02); tete.add(acc.helice);
+  acc.helice.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.22, 8), metal, 0, 0, 0));
+  for (const s of [-1, 1]) { const p = mesh(S(0.3, 12), M('#c9503a', { roughness: 0.4, clearcoat: 0.6 }), s * 0.34, 0.12, 0, 1, 0.08, 0.32); acc.helice.add(p); }
+  acc.eclair = mesh(new THREE.OctahedronGeometry(0.12), MS('#ffe46a', { emissive: '#ffc020', emissiveIntensity: 2.2 }), 0, 0.68, 0.05); tete.add(acc.eclair);
   acc.glace = mesh(new THREE.OctahedronGeometry(0.13), M('#e8f8ff', { roughness: 0.05, transmission: 0.5, emissive: '#7fd0ff', emissiveIntensity: 0.6 }), 0, 0.68, 0.05); tete.add(acc.glace);
 
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -96,6 +100,8 @@ export function habillerNilo(nilo, pouvoir, couleurVeste) {
   r.acc.coque.visible = pouvoir === 'coque';
   r.acc.feu.visible = pouvoir === 'feu';
   r.acc.glace.visible = pouvoir === 'glace';
+  r.acc.helice.visible = pouvoir === 'helice';
+  r.acc.eclair.visible = pouvoir === 'eclair';
   nilo.traverse((o) => { if (o.userData.acc === 'ressort') o.visible = pouvoir === 'ressort'; });
 }
 
@@ -130,6 +136,7 @@ export function animerNilo(nilo, e, dt) {
   r.corps.position.y = L(r.corps.position.y, cy);
   r.tete.rotation.x = L(r.tete.rotation.x, tx - cx * 0.5);
   r.corps.scale.y = L(r.corps.scale.y, sq);
+  if (r.acc.helice.visible) r.acc.helice.rotation.y += dt * (e.helice ? 40 : 4);
   if (e.mode === 'roule') {
     r.corps.rotation.x += dt * 18 * Math.sign(e.vx || 1);
   }
@@ -465,6 +472,28 @@ export function creerObjet(type) {
       for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.add(mesh(S(0.1), MS('#fff6b0', { emissive: '#ffd040', emissiveIntensity: 1.2 }), Math.cos(a) * 0.33, 0.4 + Math.sin(a) * 0.33, 0)); }
       yeux(g, 0.09, 0.45, 0.22, 0.06, '#3a2e45'); break;
     }
+    case 'eclair': {
+      g.add(mesh(S(0.3), M('#ffd23a', { roughness: 0.2, clearcoat: 1, emissive: '#ffb000', emissiveIntensity: 0.5 }), 0, 0.36, 0));
+      const z = new THREE.Shape(); z.moveTo(0.05, 0.3); z.lineTo(-0.12, 0); z.lineTo(0.02, 0); z.lineTo(-0.06, -0.3); z.lineTo(0.14, 0.06); z.lineTo(0, 0.06); z.closePath();
+      g.add(mesh(new THREE.ExtrudeGeometry(z, { depth: 0.05, bevelEnabled: false }), MS('#fff6c0', { emissive: '#fff0a0', emissiveIntensity: 1 }), 0, 0.36, 0.28)); break;
+    }
+    case 'helice': {
+      g.add(mesh(S(0.14), M('#8a5a33', { roughness: 0.4 }), 0, 0.3, 0));
+      for (const s of [-1, 1]) { const a = mesh(S(0.32, 12), M('#c9503a', { roughness: 0.5, sheen: 1 }), s * 0.3, 0.46, 0, 1, 0.12, 0.45); a.rotation.z = s * 0.4; g.add(a); } break;
+    }
+    case 'boomerang': {
+      const f = new THREE.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(0.35, 0.25, 0.5, 0); f.quadraticCurveTo(0.35, 0.1, 0, 0);
+      const fg = new THREE.ExtrudeGeometry(f, { depth: 0.04, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2 });
+      for (const s of [0, 2.1, 4.2]) { const m = mesh(fg, M('#4fa84a', { roughness: 0.5, sheen: 1, side: THREE.DoubleSide }), 0, 0.4, 0); m.rotation.z = s; g.add(m); } break;
+    }
+    case 'bulle': {
+      g.add(mesh(S(0.34), M('#f0e0ff', { roughness: 0, transmission: 0.85, thickness: 0.1, iridescence: 1, clearcoat: 1, transparent: true, opacity: 0.8 }), 0, 0.4, 0));
+      g.add(mesh(S(0.07), new THREE.MeshBasicMaterial({ color: '#ffffff' }), -0.12, 0.54, 0.26)); break;
+    }
+    case 'aimant': {
+      g.add(mesh(S(0.28), M('#a0703e', { roughness: 0.3, clearcoat: 0.8 }), 0, 0.34, 0, 1, 1.1, 1));
+      const u = mesh(new THREE.TorusGeometry(0.2, 0.07, 8, 16, Math.PI), M('#c93f3f', { metalness: 0.6, roughness: 0.3 }), 0, 0.72, 0); u.rotation.z = Math.PI; g.add(u); break;
+    }
     case 'vie': {
       g.add(mesh(S(0.3), M('#7fd14a', { roughness: 0.2, clearcoat: 1 }), 0, 0.33, 0, 1.05, 0.95, 1));
       g.add(mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.18, 6), M('#5a3a24'), 0, 0.68, 0));
@@ -478,6 +507,8 @@ export function creerObjet(type) {
 export function creerProjectile(type) {
   if (type === 'feu') return mesh(S(0.22, 12), MS('#ff8a2a', { emissive: '#ff6a10', emissiveIntensity: 3 }));
   if (type === 'glace') return mesh(new THREE.OctahedronGeometry(0.24), M('#dff6ff', { roughness: 0.05, emissive: '#7fd0ff', emissiveIntensity: 1 }));
+  if (type === 'boomerang') { const o = creerObjet('boomerang'); o.children.forEach((c) => (c.position.y = 0)); return o; }
+  if (type === 'bulle') { const g = new THREE.Group(); g.add(mesh(S(0.42, 20), M('#e6c8ff', { roughness: 0, transmission: 0.35, thickness: 0.1, iridescence: 1, clearcoat: 1, transparent: true, opacity: 0.6, emissive: '#b07ad8', emissiveIntensity: 0.35 }))); g.add(mesh(S(0.09, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }), -0.15, 0.18, 0.3)); return g; }
   if (type === 'boulon') return mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.3, 6), M('#9a8a80', { metalness: 1, roughness: 0.3 }));
   return creerBoulet();
 }

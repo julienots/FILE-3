@@ -1,6 +1,6 @@
 // Nilo et les Sept Gouttes — démarrage, écrans et boucle de jeu.
 import { THREE, creerMoteur, reglerTaille, R } from './gfx.js';
-import { VERSION, PHY, POUVOIRS, TEMPS_NIVEAU, VIES_DEPART } from './config.js';
+import { VERSION, PHY, POUVOIRS, POUVOIRS_SPECIAUX, TEMPS_NIVEAU, VIES_DEPART } from './config.js';
 import { chargerPartie, sauverPartie, effacerPartie, partieVide, chargerOptions, sauverOptions } from './save.js';
 import { jouerIntro } from './splash.js';
 import { Son } from './audio.js';
@@ -49,7 +49,7 @@ function sauver() { if (save) sauverPartie(save); }
 
 // Icône SVG d'un objet (réserve, cadeaux).
 function iconeObjet(t) {
-  const c = { grand: '#d8362e', feu: '#e0301e', glace: '#bfeaff', plume: '#fffbea', coque: '#8a4a23', ressort: '#9a6a3e', etoile: '#ffe46a', vie: '#7fd14a' }[t] || '#ccc';
+  const c = { grand: '#d8362e', feu: '#e0301e', glace: '#bfeaff', plume: '#fffbea', coque: '#8a4a23', ressort: '#9a6a3e', etoile: '#ffe46a', vie: '#7fd14a', eclair: '#ffd23a', helice: '#e8d0b0', boomerang: '#4fa84a', bulle: '#f0e0ff', aimant: '#a0703e' }[t] || '#ccc';
   const extra = {
     feu: '<path d="M-2 -12 q8 4 2 10" stroke="#3f8a3a" stroke-width="3" fill="none"/>',
     glace: '<path d="M0 -10 L0 10 M-9 -5 L9 5 M-9 5 L9 -5" stroke="#5fb8e8" stroke-width="2.5"/>',
@@ -58,6 +58,11 @@ function iconeObjet(t) {
     ressort: '<path d="M-6 8 h12 M-6 11 h12" stroke="#d8b46a" stroke-width="2.5"/>',
     etoile: '<circle cx="-3" cy="-1" r="1.6" fill="#3A2E45"/><circle cx="3" cy="-1" r="1.6" fill="#3A2E45"/>',
     grand: '<circle cx="3" cy="-4" r="2.5" fill="#fff"/><ellipse cx="4" cy="-12" rx="4" ry="2" fill="#5DBB63"/>',
+    eclair: '<path d="M2 -8 L-4 1 L0 1 L-2 8 L5 -2 L1 -2Z" fill="#fff6c0" stroke="#3A2E45" stroke-width="1.5"/>',
+    helice: '<ellipse cx="-5" cy="-2" rx="5" ry="2" fill="#c9503a"/><ellipse cx="5" cy="-2" rx="5" ry="2" fill="#c9503a"/><circle r="2" fill="#8a5a33"/>',
+    boomerang: '<path d="M-6 4 Q0 -10 6 4 Q0 -3 -6 4Z" fill="#3f8a3a"/>',
+    bulle: '<circle cx="-3" cy="-4" r="2.5" fill="#fff"/><circle r="10" fill="none" stroke="#c98ae0" stroke-width="1.5"/>',
+    aimant: '<path d="M-5 -6 V1 A5 5 0 0 0 5 1 V-6" stroke="#c93f3f" stroke-width="3.5" fill="none"/>',
   }[t] || '';
   return `<svg viewBox="-14 -15 28 30"><circle r="10" fill="${c}" stroke="#3A2E45" stroke-width="3"/>${extra}</svg>`;
 }
@@ -252,7 +257,7 @@ canvas.addEventListener('click', (e) => {
 });
 
 function ouvrirMaison() {
-  const pool = ['grand', 'feu', 'glace', 'plume', 'coque', 'ressort', 'etoile'];
+  const pool = ['grand', ...POUVOIRS_SPECIAUX, 'etoile'];
   const choix = []; while (choix.length < 3) { const p = pool[Math.floor(Math.random() * pool.length)]; if (!choix.includes(p)) choix.push(p); }
   const box = $('cadeaux'); box.innerHTML = '';
   for (const p of choix) {
@@ -324,7 +329,7 @@ function majHud() {
   $('hud-reserve').innerHTML = save.reserve ? iconeObjet(save.reserve) : '';
   $('hud-reserve').classList.toggle('plein', !!save.reserve);
   const p = jeu.j.pouvoir;
-  $('btn-action').textContent = { feu: 'FEU', glace: 'GLACE', coque: 'ROULER', ressort: 'CHARGE', plume: 'COURIR', grand: 'COURIR', petit: 'COURIR' }[p];
+  $('btn-action').textContent = { feu: 'FEU', glace: 'GLACE', coque: 'ROULER', ressort: 'CHARGE', plume: 'COURIR', grand: 'COURIR', petit: 'COURIR', eclair: 'ÉCLAIR', helice: 'HÉLICE', boomerang: 'FEUILLE', bulle: 'BULLE', aimant: 'AIMANT' }[p] || 'COURIR';
 }
 
 function utiliserReserve() {
@@ -356,7 +361,7 @@ function traiterEvenements() {
         if (c === 'graine') { gagnerGraines(1); son.jouer('graine'); n.particule(ev[2], ev[3] + 0.3, 0.3, 0, 12, '#F7C948', 0.45, 2.6, 30, 0.6); n.etincelles(ev[2], ev[3] + 1.5); break; }
         if (c === 'pouvoir') {
           if (j.pouvoir === 'petit') c = 'grand';
-          else { const autres = ['feu', 'glace', 'plume', 'coque', 'ressort']; const h = Math.abs(Math.sin(ev[2] * 12.9898 + jeu.m * 78.233)); c = h < 0.7 ? n.data.pouvoir : autres[Math.floor(h * 97) % autres.length]; }
+          else { const autres = POUVOIRS_SPECIAUX; const h = Math.abs(Math.sin(ev[2] * 12.9898 + jeu.m * 78.233)); c = h < 0.6 ? n.data.pouvoir : autres[Math.floor(h * 97) % autres.length]; }
         }
         n.entites.push(new Objet(n, ev[2], ev[3], c, true)); son.jouer('sort');
         break;

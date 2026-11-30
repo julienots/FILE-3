@@ -26,7 +26,7 @@ Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement de
 |---|---|---|---|
 | Marcher | Flèches à gauche (on peut glisser le pouce) | Flèches, Q/D ou A/D | Croix, stick |
 | Courir | Garder une flèche appuyée | Maj ou J (tenir) | X (tenir) |
-| Sauter (tenir = plus haut) | Gros bouton vert | Espace, K | A |
+| Sauter (tenir = plus haut, ≈ 3,3 cases en marchant, 4,4 en courant) | Gros bouton vert | Espace, K | A |
 | Pouvoir | Bouton orange | Maj, J, E | X, gâchette |
 | Plongeon | Bas en l'air | Bas en l'air | Bas en l'air |
 | S'accroupir, glisser, entrer dans une racine | Bas | Bas | Bas |
@@ -38,7 +38,7 @@ Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement de
 - **7 mondes, 35 niveaux** : Prairie Pépinière, Dunes Caramel, Lagon Bulle (2 niveaux sous l'eau, on nage), Forêt Champignon (champis-ressorts), Pics Givrés (sol glissant), Ciel des Ruches (bourrasques de vent, plates-formes nuages), Usine du Roi Rouille (canons, lave). Chaque monde : 4 niveaux et une forteresse avec boss.
 - **Carte du monde en 3D** : une île-diorama par monde, chemin de pierres, Nilo qui marche de niveau en niveau, Maison-Champi (cadeau pour la réserve), forteresse, sélection des mondes.
 - **Mécaniques du genre** : course avec élan, saut variable, temps de grâce et tampon de saut, saut mural, plongeon, glissade accroupie, blocs-gouttes et briques à cogner par-dessous, blocs cachés, racines vers des salles bonus, drapeau de mi-parcours, mât-fleur de fin (plus haut = plus de graines, sommet = vie), chrono, 100 graines = 1 vie, 3 gouttes cachées par niveau (105 au total), records de temps.
-- **7 pouvoirs** : Baie Vigueur (grand), Piment Braise (boules de feu, brûle les ronces), Givrelle (gèle les ennemis en plates-formes, ponts de glace sur l'eau), Plume-Pissenlit (plane, double saut), Coque-Marron (roulade blindée qui brise les murs fissurés), Gland-Ressort (super saut chargé, onde de choc), Pollen Étoile (invincible). Réserve à la manière des jeux deluxe.
+- **12 pouvoirs** : Baie Vigueur (grand), Piment Braise (boules de feu, brûle les ronces), Givrelle (gèle les ennemis en plates-formes, ponts de glace sur l'eau), Plume-Pissenlit (plane, double saut), Coque-Marron (roulade blindée qui brise les murs fissurés), Gland-Ressort (super saut chargé, onde de choc), Baie Éclair (ruée foudroyante, même en l'air, qui traverse les ennemis), Hélice-Érable (propulsion en l'air puis descente en douceur), Feuille-Boomerang (feuille qui revient et ramasse les graines), Bulle-Savon (enferme les ennemis, bulles sur lesquelles rebondir), Noisette-Aimant (attire les graines, grande attraction), Pollen Étoile (invincible). Chaque monde a son pouvoir principal. Réserve à la manière des jeux deluxe.
 - **Ennemis** : grignons, coccinelles (carapace à frapper), hérissons (pas d'écrasement), bourdons et poissons, rouillots qui lancent des boulons, plantes-crocs dans les racines, canons à boulets, barres de braises, écraseurs. **7 boss** : un Rouillard par monde, puis le Roi Rouille (sauts avec ondes de choc, lancers, charges selon le monde).
 - **Musique et sons générés en direct** : un morceau composé par monde, plus carte, eau, forteresse, boss et étoile. Aucun fichier audio.
 - Sauvegarde versionnée avec copie de secours, options (volumes, graphismes, taille des boutons, vibrations), qualité graphique automatique, hors ligne.
