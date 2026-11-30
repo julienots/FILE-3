@@ -1,34 +1,9 @@
 // Les trois héros originaux de Boum Arena : statistiques et modèles cartoon en primitives.
 import * as THREE from '../vendor/three.module.js';
-import { GRAD, SPHERE, outline, P } from './toon.js';
+import { GRAD, SPHERE, outline, P, bakeGroup } from './toon.js';
+import { HEROES, HERO_IDS } from './data.js';
 
-export const HEROES = {
-  bouldo: {
-    name: 'BOULDO', role: 'Tank', color: '#9a8cc4', accent: '#7a6aa8',
-    desc: 'Golem de pierre au grand cœur. Encaisse tout et frappe de près.',
-    hp: 5400, speed: 2.75, range: 3.8, reload: 1.45, scale: 1.12, radius: 0.48,
-    attack: { type: 'spread', pellets: 5, spread: 0.55, speed: 12, dmg: 330, charge: 0.055 },
-    super: { type: 'charge', name: 'Coup de bélier', dmg: 1300, range: 5.5 },
-    stats: { vie: 5, degats: 4, portee: 1 },
-  },
-  fleche: {
-    name: 'FLÈCHE', role: "Tireuse d'élite", color: '#2fbf71', accent: '#1e8f55',
-    desc: "Archère des buissons. Un carreau, un K.O., de l'autre bout de l'arène.",
-    hp: 2900, speed: 3.15, range: 9, reload: 1.3, scale: 1, radius: 0.4,
-    attack: { type: 'bolt', speed: 21, dmg: 1080, charge: 0.3 },
-    super: { type: 'pierce', name: 'Carreau perçant', dmg: 1650, range: 10.5 },
-    stats: { vie: 2, degats: 4, portee: 5 },
-  },
-  meche: {
-    name: 'MÈCHE', role: 'Artificier', color: '#3d4f8f', accent: '#ff7a2f',
-    desc: 'Petite bombe sur pattes. Lance par-dessus les murs et fait tout sauter.',
-    hp: 3200, speed: 3.0, range: 6.8, reload: 1.6, scale: 1, radius: 0.45,
-    attack: { type: 'lob', dmg: 880, radius: 1.25, charge: 0.25 },
-    super: { type: 'bigbomb', name: 'Méga-bombe', dmg: 1700, radius: 2.3, range: 7.5 },
-    stats: { vie: 3, degats: 5, portee: 3 },
-  },
-};
-export const HERO_IDS = Object.keys(HEROES);
+export { HEROES, HERO_IDS };
 
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 20);
 const CONE = new THREE.ConeGeometry(1, 1, 16);
@@ -58,8 +33,9 @@ export function buildHero(id, teamColor) {
   const eyes = (y, z, dx, r = 0.1) => {
     for (const sx of [-1, 1]) {
       const e = add(body, SPHERE, 0xffffff, [sx * dx, y, z], [r, r * 1.15, r * 0.7], null, 0.02);
-      add(e, SPHERE, 0x1b1f3b, [0, 0.05, 0.7], [0.5, 0.55, 0.5], null, 0);
-      add(e, SPHERE, 0xffffff, [0.18, 0.35, 0.9], [0.18, 0.18, 0.18], null, 0);
+      add(e, SPHERE, 0x1b1f3b, [0, 0.05, 0.7], [0.5, 0.55, 0.5], null, 0).castShadow = false;
+      add(e, SPHERE, 0xffffff, [0.18, 0.35, 0.9], [0.18, 0.18, 0.18], null, 0).castShadow = false;
+      e.castShadow = false;
     }
   };
   let muzzle;
@@ -127,7 +103,13 @@ export function buildHero(id, teamColor) {
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025;
   root.add(ring);
 
+  // point de sortie des tirs (objet vide, survit à la fusion)
+  const muzzlePt = new THREE.Object3D();
+  muzzlePt.position.copy(muzzle.position);
+  if (spark) spark.userData.keep = true;
+  bakeGroup(body);
+  body.add(muzzlePt);
   const H = HEROES[id];
   body.scale.setScalar(H.scale);
-  return { root, body, mats, muzzle, spark, ring };
+  return { root, body, mats, muzzle: muzzlePt, spark, ring };
 }
