@@ -14,3 +14,11 @@
   - `animation-interface` — transitions et micro‑interactions d'apps/sites/menus (durées, courbes, accessibilité)
   - `optimisation-performance` — mesurer puis corriger le vrai goulot (CPU, GPU, mémoire, réseau, base)
   - `resolution-experte` — méthode de résolution de problèmes difficiles, avec auto‑critique et preuves
+  - `ia-ennemis-pnj` — perception, états d'alerte, pathfinding, utility AI, boss, directeur de rythme
+  - `audio-adaptatif` — musique qui réagit au jeu, mixage, son 3D, anti‑grésillement mobile
+  - `generation-procedurale` — graines reproductibles, donjons, terrains, butin, validation de jouabilité
+  - `combat-equilibrage` — frames d'attaque, formules de dégâts, tableur, simulation Monte‑Carlo
+  - `multijoueur-reseau` — serveur autoritaire, prédiction, interpolation, rollback, anti‑triche, matchmaking
+  - `ia-dans-app` — intégrer Claude dans une app ou un jeu : utile, fiable, sûr, coût maîtrisé
+  - `croissance-retention` — activation, rétention, notifications, ASO, monétisation éthique, A/B tests
+  - `tests-automatises` — unitaires, E2E Playwright, robots qui jouent, tests visuels, CI
