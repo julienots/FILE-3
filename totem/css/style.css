@@ -297,3 +297,8 @@ html, body { background: var(--night); }
 #rotate .phone { width: 64px; height: 108px; margin: 0 auto; border: 6px solid #fff; border-radius: 14px; box-shadow: 0 4px 0 var(--o); animation: tilt 2s ease-in-out infinite; }
 @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
 @media (orientation: portrait) and (max-width: 900px) { #rotate { display: grid; } }
+/* ---- bouton de tir : munitions et état vide ---- */
+.joy.atk .ammo { position: absolute; left: 50%; top: -16px; translate: -50% 0; display: flex; gap: 4px; }
+.joy.atk .ammo i { width: 22px; height: 10px; border: 2.5px solid var(--o); border-radius: 5px; background: linear-gradient(90deg, #ffb13a calc(var(--f, 1) * 100%), #3b2a3f 0); box-shadow: 0 2px 0 var(--o); }
+.joy.atk.empty .knob { filter: grayscale(.8) brightness(.75); }
+.joy.atk .knob { transition: filter .15s; }

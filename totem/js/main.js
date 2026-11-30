@@ -189,6 +189,7 @@ function startMatch() {
   M.chiefs = sim.chiefs.map((c) => makeChiefView(c));
   M.buildings = sim.buildings.map((b) => makeBuildingView(b));
   M.ghost = makeGhost(scene);
+  M.aim = makeAim(scene);
   for (let i = 0; i < 24; i++) {
     const m = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ color: 0xffffff })); m.visible = false; scene.add(m);
     M.tracers.push({ m, t: 1, T: 1, a: new THREE.Vector3(), b: new THREE.Vector3(), arc: 0 });
@@ -376,15 +377,29 @@ function updateViews(dt, time) {
 }
 
 // ----- projectiles et traçantes -----
-const PGEO = { ball: new THREE.SphereGeometry(0.16, 12, 9), bolt: new THREE.CylinderGeometry(0.07, 0.07, 0.7, 8).rotateX(Math.PI / 2), bomb: new THREE.SphereGeometry(0.24, 14, 10), marble: new THREE.SphereGeometry(0.62, 24, 16), tgt: new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2) };
+const PGEO = { ball: new THREE.SphereGeometry(0.16, 14, 10), brick: new THREE.BoxGeometry(0.3, 0.2, 0.3), bomb: new THREE.SphereGeometry(0.3, 16, 12), marble: new THREE.SphereGeometry(0.62, 24, 16), tgt: new THREE.RingGeometry(0.86, 1, 44).rotateX(-Math.PI / 2), fill: new THREE.CircleGeometry(1, 44).rotateX(-Math.PI / 2) };
+// Couleurs de traînée par type de tir
+const TRAIL = { pellet: [0xffd84a, 0xff6a5a], bolt: [0xffb3cf, 0xffffff], tower: [0xffffff], roll: [0xffffff, 0x9fd8ff], lob: [0xffd84a, 0xff8a2f] };
 function makeProj(p) {
   const g = new THREE.Group();
-  if (p.kind === 'tower') { const m = new THREE.Mesh(PGEO.ball, plastic(p.team === 0 ? 0xbfe6ff : 0xffc0c8, { spec: 0.2 })); outline(m, 0.025); g.add(m); }
-  else if (p.kind === 'pellet') { const m = new THREE.Mesh(PGEO.ball, plastic(0xffd84a)); m.scale.setScalar(0.8); outline(m, 0.02); g.add(m); }
-  else if (p.kind === 'bolt') { const m = new THREE.Mesh(PGEO.ball, plastic(0xffffff, { spec: 0.1 })); m.scale.setScalar(1.25); outline(m, 0.025); g.add(m); }
-  else if (p.kind === 'roll') { const m = new THREE.Mesh(PGEO.marble, plastic(0x4fb8ff, { spec: 0.9, rim: 0.6 })); outline(m, 0.04); g.add(m); const sw = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.1, 8, 24), plastic(0xffffff, { spec: 0.9 })); m.add(sw); g.userData.spin = m; }
-  else { const m = new THREE.Mesh(PGEO.bomb, plastic(0x2b2f4f, { spec: 0.8 })); outline(m, 0.03); g.add(m);
-    const t = new THREE.Mesh(PGEO.tgt, new THREE.MeshBasicMaterial({ color: TEAM[p.team], transparent: true, opacity: 0.85, depthWrite: false })); t.position.set(p.tx, 0.06, p.tz); t.scale.setScalar(p.radius); g.userData.target = t; }
+  if (p.kind === 'tower') { const m = new THREE.Mesh(PGEO.ball, plastic(p.team === 0 ? 0x9fd8ff : 0xff9aa4, { spec: 0.3 })); m.scale.setScalar(1.45); outline(m, 0.035); g.add(m); }
+  else if (p.kind === 'pellet') {
+    // Brikko : éclats de briques qui tournoient
+    const m = new THREE.Mesh(PGEO.brick, plastic(Math.random() < 0.5 ? 0xffd84a : 0xff5a5a)); outline(m, 0.03); g.add(m); g.userData.tumble = m;
+  } else if (p.kind === 'bolt') {
+    // Pompon : gros pompon rose et blanc
+    const m = new THREE.Mesh(PGEO.ball, plastic(0xff7fae, { spec: 0.15 })); m.scale.setScalar(2.1); outline(m, 0.04); g.add(m);
+    const w = new THREE.Mesh(PGEO.ball, plastic(0xffffff, { spec: 0.1 })); w.scale.setScalar(1.3); w.position.set(-0.12, 0.12, -0.08); g.add(w); g.userData.tumble = m;
+  } else if (p.kind === 'roll') { const m = new THREE.Mesh(PGEO.marble, plastic(0x4fb8ff, { spec: 0.9, rim: 0.6 })); outline(m, 0.04); g.add(m); const sw = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.1, 8, 24), plastic(0xffffff, { spec: 0.9 })); m.add(sw); g.userData.spin = m; }
+  else {
+    const m = new THREE.Mesh(PGEO.bomb, plastic(0x2b2f4f, { spec: 0.8 })); outline(m, 0.035); g.add(m); g.userData.tumble = m;
+    const sp = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ color: 0xffd84a })); sp.scale.setScalar(0.1); sp.position.y = 0.34; m.add(sp);
+    // zone d'impact : anneau + disque qui se remplit jusqu'à l'explosion
+    const col = TEAM[p.team], t = new THREE.Group();
+    t.add(new THREE.Mesh(PGEO.tgt, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.95, depthWrite: false })));
+    const fill = new THREE.Mesh(PGEO.fill, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, depthWrite: false })); t.add(fill);
+    t.position.set(p.tx, 0.07, p.tz); t.scale.setScalar(p.radius); g.userData.target = t; g.userData.fill = fill;
+  }
   return g;
 }
 function syncProjectiles(dt) {
@@ -394,10 +409,15 @@ function syncProjectiles(dt) {
     seen.add(p.id);
     let v = proj.get(p.id);
     if (!v) { v = makeProj(p); scene.add(v); if (v.userData.target) scene.add(v.userData.target); proj.set(p.id, v); }
-    v.position.set(p.x, p.kind === 'roll' ? 0.62 : p.y, p.z);
+    const y = p.kind === 'roll' ? 0.62 : p.kind === 'tower' ? p.y : Math.max(0.75, p.y);
+    v.position.set(p.x, y, p.z);
+    v.rotation.y = Math.atan2(p.dx || 0, p.dz || 1);
     if (v.userData.spin) v.userData.spin.rotation.x -= dt * 14 * (p.dz || 1);
+    if (v.userData.tumble) { v.userData.tumble.rotation.x += dt * 12; v.userData.tumble.rotation.z += dt * 7; }
+    if (v.userData.fill) { const k = Math.min(1, p.t / p.T); v.userData.fill.scale.setScalar(Math.max(0.05, k)); v.userData.target.rotation.y += dt * 2; }
     if (p.kind === 'tower' && p.owner) p.owner.aim = p.target;
-    if (p.kind !== 'lob' && Math.random() < 0.5) M.fx.emit(p.x, p.kind === 'roll' ? 0.3 : p.y, p.z, { count: 1, color: p.kind === 'roll' ? 0xffffff : 0xfff3c0, size: p.kind === 'roll' ? 0.35 : 0.15, life: 0.25, speed: 0.3, vy: 0.2, gravity: 0 });
+    const cols = TRAIL[p.kind] || [0xffffff];
+    M.fx.emit(p.x, p.kind === 'roll' ? 0.35 : y, p.z, { count: p.kind === 'pellet' ? 1 : 2, color: cols, size: p.kind === 'roll' ? 0.4 : p.kind === 'bolt' ? 0.34 : 0.26, life: 0.32, speed: 0.4, vy: 0.3, gravity: 0, spread: 0.12 });
   }
   for (const [id, v] of proj) {
     if (seen.has(id)) continue;
@@ -407,14 +427,70 @@ function syncProjectiles(dt) {
   for (const t of M.tracers) {
     if (!t.m.visible) continue;
     t.t += dt; const k = t.t / t.T;
-    if (k >= 1) { t.m.visible = false; continue; }
+    if (k >= 1) {
+      t.m.visible = false;
+      M.fx.emit(t.b.x, t.b.y, t.b.z, { count: 7, color: [t.col, 0xffffff], size: 0.28, life: 0.3, speed: 3, vy: 1.5, gravity: 2 });
+      continue;
+    }
     t.m.position.lerpVectors(t.a, t.b, k); t.m.position.y += Math.sin(k * Math.PI) * t.arc;
+    M.fx.emit(t.m.position.x, t.m.position.y, t.m.position.z, { count: 1, color: t.col, size: t.m.scale.x * 1.4, life: 0.22, speed: 0.2, vy: 0, gravity: 0 });
   }
 }
 function tracer(a, b, color, size, arc, T) {
   const t = M.tracers.find((x) => !x.m.visible) || M.tracers[0];
-  t.a.set(a.x, a.flying ? 1.9 : 0.8, a.z); t.b.set(b.x, b.flying ? 1.9 : (b.isBuilding ? 1.2 : 0.6), b.z);
-  t.m.material.color.set(color); t.m.scale.setScalar(size); t.arc = arc; t.T = T; t.t = 0; t.m.visible = true;
+  t.a.set(a.x, a.flying ? 2.4 : 0.9, a.z); t.b.set(b.x, b.flying ? 2.4 : (b.isBuilding ? 1.4 : 0.7), b.z);
+  t.m.material.color.set(color); t.col = color; t.m.scale.setScalar(size); t.arc = arc; t.T = T; t.t = 0; t.m.visible = true;
+}
+
+// ----- visée : zone de tir + cible verrouillée -----
+function makeAim(scene) {
+  const g = new THREE.Group(); g.visible = false; g.renderOrder = 5;
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false });
+  const rect = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), mat);
+  const wedge = new THREE.Mesh(new THREE.CircleGeometry(1, 32, -Math.PI / 2 - 0.3, 0.6).rotateX(-Math.PI / 2), mat);
+  const circle = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), mat);
+  const dots = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5), mat);
+  g.add(rect, wedge, circle, dots); scene.add(g);
+  // réticule sous la cible (rouge = sera touchée)
+  const lock = new THREE.Group(); lock.visible = false;
+  const lm = new THREE.MeshBasicMaterial({ color: 0xff3048, transparent: true, opacity: 0.95, depthWrite: false });
+  lock.add(new THREE.Mesh(new THREE.RingGeometry(0.72, 0.98, 40).rotateX(-Math.PI / 2), lm));
+  lock.add(new THREE.Mesh(new THREE.CircleGeometry(0.72, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3048, transparent: true, opacity: 0.18, depthWrite: false })));
+  for (let i = 0; i < 4; i++) { const tri = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.4, 3).rotateX(Math.PI / 2), lm); tri.position.set(Math.sin(i * Math.PI / 2) * 1.22, 0, Math.cos(i * Math.PI / 2) * 1.22); tri.lookAt(0, 0, 0); lock.add(tri); }
+  lock.position.y = 0.06; scene.add(lock);
+  return { g, mat, rect, wedge, circle, dots, lock };
+}
+function updateAim(dt, time) {
+  const A = M.aim, c = M.sim.chiefs[0];
+  let show = false, dx = 0, dz = 0, mag = 1;
+  if (input.enabled && !c.dead && !AUTO) {
+    if (input.aim.active) { const w = screenToWorld(input.aim.x, input.aim.z); dx = w.x; dz = w.z; mag = input.aim.mag; show = true; }
+    else if (input.desktop && input.mouse.has) {
+      const p = groundAt(input.mouse.x, input.mouse.y);
+      if (p) { dx = p.x - c.x; dz = p.z - c.z; const l = Math.hypot(dx, dz) || 1; mag = Math.min(1, l / c.H.range); dx /= l; dz /= l; show = true; }
+    }
+  }
+  // cible : aimantée pendant la visée, sinon celle d'un appui court
+  let target = null;
+  if (input.enabled && !c.dead && !AUTO) target = show ? M.sim.assistTarget(c, dx, dz) : M.sim.autoTarget(c);
+  if (target && show) { dx = target.x - c.x; dz = target.z - c.z; const l = Math.hypot(dx, dz) || 1; if (c.H.attack.type === 'lob') mag = Math.min(1, l / c.H.range); dx /= l; dz /= l; }
+  A.lock.visible = !!target;
+  if (target) {
+    A.lock.position.set(target.x, 0.06, target.z);
+    const s = (target.isBuilding ? target.radius * 1.15 : 0.95) * (1 + Math.sin(time * 8) * 0.06);
+    A.lock.scale.setScalar(s); A.lock.rotation.y = time * 1.5;
+    A.lock.children[0].material.color.set(show ? 0xff3048 : 0xffa63a);
+  }
+  A.g.visible = show;
+  if (!show) return;
+  const spec = c.H.attack, range = c.H.range;
+  A.mat.color.set(target ? 0xffd84a : 0xffffff);
+  A.mat.opacity = input.aim.active ? 0.5 : 0.28;
+  A.g.position.set(c.x, 0.06, c.z); A.g.rotation.y = Math.atan2(dx, dz);
+  A.rect.visible = A.wedge.visible = A.circle.visible = A.dots.visible = false;
+  if (spec.type === 'spread') { A.wedge.visible = true; A.wedge.scale.setScalar(range); }
+  else if (spec.type === 'lob') { const d = Math.max(0.8, range * mag); A.circle.visible = true; A.circle.scale.setScalar(spec.radius); A.circle.position.set(0, 0, d); A.dots.visible = true; A.dots.scale.set(0.14, 1, d); }
+  else { A.rect.visible = true; A.rect.scale.set(0.95, 1, range); }
 }
 
 // ----- tirs du Chef -----
@@ -547,7 +623,14 @@ function handleEvents() {
       case 'attack': {
         const s = e.src, uv = M.units.get(s.uid);
         if (uv) uv.kick = 1;
-        if (s.range >= 1) tracer(s, e.target, s.card === 'avion' ? 0xc9d2e3 : s.card === 'robot' ? 0x7ff3ff : 0xd99a5b, s.card === 'catapulte' ? 0.22 : 0.1, s.card === 'catapulte' ? 2 : 0.2, s.card === 'catapulte' ? 0.45 : 0.18);
+        if (s.range >= 1) {
+          const cat = s.card === 'catapulte';
+          tracer(s, e.target, s.card === 'avion' ? 0xe8eef8 : s.card === 'robot' ? 0x7ff3ff : 0xd99a5b, cat ? 0.34 : 0.17, cat ? 2.4 : 0.25, cat ? 0.5 : 0.2);
+        } else {
+          // coup au corps à corps : petite étoile d'impact sur la cible
+          const t = e.target;
+          fx.emit(t.x, t.isBuilding ? 1.2 : 0.7, t.z, { count: 6, color: [0xffffff, 0xffd84a], size: 0.3, life: 0.25, speed: 3.5, vy: 1, gravity: 0 });
+        }
         break;
       }
       case 'hit': {
@@ -556,8 +639,10 @@ function handleEvents() {
         if (view) view.flash = 1;
         const mine = e.src && e.src.team === 0, hurt = t === me;
         if (t.isChief || t.isBuilding || mine) fx.text(t.x, t.isBuilding ? (t.kind === 'totem' ? 5 : 3) : 1.6, t.z, String(Math.round(e.dmg)), hurt ? 'hurt' : mine ? 'mine' : '');
-        fx.emit(t.x, t.isBuilding ? 1.5 : 0.7, t.z, { count: 4, color: [0xffffff, TEAM[t.team]], size: 0.2, life: 0.3, speed: 2.5, vy: 1.5 });
-        if (hurt) { sfx.hurt(); addShake(0.12); } else if (e.src === me) sfx.hit(true);
+        const byChief = e.src && e.src.isChief;
+        fx.emit(t.x, t.isBuilding ? 1.5 : 0.8, t.z, { count: byChief ? 14 : 5, color: [0xffffff, 0xffd84a, TEAM[t.team]], size: byChief ? 0.36 : 0.22, life: byChief ? 0.4 : 0.3, speed: byChief ? 4.5 : 2.5, vy: 2 });
+        if (byChief) fx.ring(t.x, t.z, 1.1, 0xffffff, 0.25);
+        if (hurt) { sfx.hurt(); addShake(0.14); } else if (e.src === me) { sfx.hit(true); addShake(0.05); }
         break;
       }
       case 'down': {
@@ -590,6 +675,10 @@ function handleEvents() {
       case 'shot': {
         const cv = M.chiefs[e.src.team]; cv.kick = 1;
         sfx.shot(e.kind, e.src === me ? 1 : 0.5);
+        // éclair de départ devant le Chef
+        const f = e.src.face, mx = e.src.x + Math.sin(f) * 0.7, mz = e.src.z + Math.cos(f) * 0.7;
+        fx.emit(mx, 0.9, mz, { count: 9, color: [0xffffff, 0xffd84a, 0xff9a3a], size: 0.32, life: 0.22, speed: 3, vy: 0.6, gravity: 0 });
+        fx.ring(mx, mz, 0.8, 0xffffff, 0.18);
         break;
       }
       case 'impact': case 'fizzle':
@@ -627,6 +716,9 @@ function updateHud(dt) {
   $('energy-num').textContent = Math.floor(P.energy);
   buildHand(false);
   [...$('hand').children].forEach((c, i) => c.classList.toggle('poor', CARDS[P.hand[i]].cost > P.energy));
+  const c0 = sim.chiefs[0], pips = $('joyA').querySelectorAll('.ammo i');
+  pips.forEach((pp, i) => pp.style.setProperty('--f', Math.max(0, Math.min(1, c0.ammo - i)).toFixed(2)));
+  $('joyA').classList.toggle('empty', c0.ammo < 1 || c0.dead);
   const r = $('respawn'), c = sim.chiefs[0];
   if (c.dead && !sim.ended) { r.hidden = false; r.textContent = `Ton Chef revient dans ${Math.ceil(c.respawnT)}`; } else r.hidden = true;
   if (M.hintT > 0) { M.hintT -= dt; if (M.hintT <= 0) $('hint').style.opacity = '0'; }
@@ -693,6 +785,7 @@ function updateMatch(dt, time) {
   M.room.update(dt, time);
   updateViews(dt, time);
   syncProjectiles(dt);
+  updateAim(dt, time);
   if (M.sel >= 0 && !M.drag && !input.mouse.has) M.ghost.g.visible = false;
   M.fx.update(dt, M.camera, innerWidth, innerHeight);
   updateHud(dt);

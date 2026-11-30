@@ -74,6 +74,15 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + msg); if (!c) p
   const tt = await ph.evaluate(() => window.__totem.screenOf(-3, 5));
   await ph.touchscreen.tap(tt[0], tt[1]); await ph.waitForTimeout(200);
   ok(await ph.evaluate(() => window.__totem.match.players[0].cards) === n2 + 1, 'téléphone : toucher une carte puis le tapis la joue');
+  // visée : zone affichée en glissant depuis le bouton, tir légèrement décalé aimanté sur l'ennemi
+  await ph.evaluate(() => { const m = window.__totem.match; m.ai[1] = false; m.place(m.chiefs[0], 0, 7); m.place(m.chiefs[1], 0.6, 3); m.chiefs[1].input.mx = m.chiefs[1].input.mz = 0; m.chiefs[0].ammo = 3; });
+  const atk = await ph.evaluate(() => { const r = document.getElementById('joyA').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const touch = (type, x, y) => ph.evaluate(([type, x, y]) => document.getElementById('zone').dispatchEvent(new PointerEvent(type, { pointerId: 9, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true })), [type, x, y]);
+  await touch('pointerdown', atk.x, atk.y); await touch('pointermove', atk.x + 55, atk.y + 12); await ph.waitForTimeout(300);
+  ok(await ph.evaluate(() => window.__totem.input.aim.active), 'téléphone : la zone de visée s\'affiche en glissant depuis le bouton de tir');
+  const hpBefore = await ph.evaluate(() => window.__totem.match.chiefs[1].hp);
+  await touch('pointerup', atk.x + 55, atk.y + 12); await ph.waitForTimeout(1000);
+  ok(await ph.evaluate(() => window.__totem.match.chiefs[1].hp) < hpBefore, 'téléphone : un tir légèrement décalé est aimanté et touche');
   await ctx.close();
 
   // ---- 3. Partie complète (ton camp joué par un bot) ----

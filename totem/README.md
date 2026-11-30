@@ -62,7 +62,7 @@ Le jeu se joue à l'horizontale (paysage verrouillé dans l'application).
 
 ```bash
 # outils (Debian/Ubuntu) : apt-get install aapt apksigner dalvik-exchange zipalign android-sdk-platform-23 default-jdk
-bash android-totem/construire.sh      # → android-totem/build/TotemClash-1.0.0.apk
+bash android-totem/construire.sh      # → android-totem/build/TotemClash-1.0.1.apk
 ```
 
 L'APK est signé avec une clé de test générée au premier build (`android-totem/cle/`, non versionnée) :

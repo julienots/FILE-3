@@ -328,3 +328,38 @@ test('la raison de la fin est donnée : Totem, tours, dégâts au Totem ou égal
   const d = quiet({ duration: 2 }); park(d); step(d, 2.1);
   assert.equal(d.endReason, 'draw');
 });
+
+// ---------- Attaques plus faciles ----------
+test('aide à la visée : un tir à 15° de la cible est aimanté et la touche', () => {
+  const m = quiet(); park(m);
+  const c = m.chiefs[0], e = m.chiefs[1];
+  m.place(c, 0, 6); m.place(e, 0, 2);
+  const a = 15 * Math.PI / 180;
+  assert.ok(m.fire(c, Math.sin(a), -Math.cos(a)));
+  step(m, 0.6);
+  assert.ok(e.hp < e.maxHp, 'touché malgré la visée imparfaite');
+});
+test('aide à la visée : un tir clairement à côté (60°) n\'est pas aimanté', () => {
+  const m = quiet(); park(m);
+  const c = m.chiefs[0], e = m.chiefs[1];
+  m.place(c, 0, 6); m.place(e, 0, 2);
+  const a = 60 * Math.PI / 180;
+  m.fire(c, Math.sin(a), -Math.cos(a));
+  step(m, 0.8);
+  assert.equal(e.hp, e.maxHp);
+});
+test('la cible que viserait un appui court est connue (pour l\'afficher)', () => {
+  const m = quiet(); park(m);
+  const c = m.chiefs[0], e = m.chiefs[1];
+  m.place(c, 0, 6); m.place(e, 1, 3);
+  assert.equal(m.autoTarget(c), e);
+  m.place(e, 6.5, -12.5);
+  assert.equal(m.autoTarget(c), null);
+});
+test('la cible aimantée pour une direction est connue (pour l\'afficher pendant la visée)', () => {
+  const m = quiet(); park(m);
+  const c = m.chiefs[0], e = m.chiefs[1];
+  m.place(c, 0, 6); m.place(e, 0, 2);
+  assert.equal(m.assistTarget(c, 0.2, -1), e);
+  assert.equal(m.assistTarget(c, 1, 0), null);
+});

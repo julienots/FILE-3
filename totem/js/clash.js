@@ -2,7 +2,7 @@
 import { W, H, toWorld, toTile, createLevel } from './layout.js';
 import { CHIEFS, CARDS, BUILDINGS } from './data.js';
 
-const MAX_E = 10, E_RATE = 1 / 2.8, START_E = 5, DEPLOY = 1, AGGRO = 6, CHIEF_RESPAWN = 5, DAWN = 60;
+const ASSIST = 20 * Math.PI / 180, MAX_E = 10, E_RATE = 1 / 2.8, START_E = 5, DEPLOY = 1, AGGRO = 6, CHIEF_RESPAWN = 5, DAWN = 60;
 const DEFAULT_DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapulte', 'bille', 'petard'];
 
 export function createClash(opts = {}) {
@@ -228,9 +228,12 @@ export function createClash(opts = {}) {
     const A = c.H.attack, range = c.H.range;
     let len = Math.hypot(dx, dz);
     if (!(len > 1e-6)) {
-      const t = acquire({ ...c, isChief: false, buildingsOnly: false, air: true }, range * 1.1);
+      const t = autoTarget(c);
       if (t) { dx = t.x - c.x; dz = t.z - c.z; } else { dx = Math.sin(c.face) * range * 0.7; dz = Math.cos(c.face) * range * 0.7; }
       len = Math.hypot(dx, dz) || 1;
+    } else {
+      const best = assistTarget(c, dx, dz);
+      if (best) { dx = best.x - c.x; dz = best.z - c.z; len = Math.hypot(dx, dz); }
     }
     const ux = dx / len, uz = dz / len;
     c.face = Math.atan2(ux, uz); c.ammo -= 1; c.fireCd = 0.3; c.lastCombat = m.clock;
@@ -238,10 +241,10 @@ export function createClash(opts = {}) {
     if (A.type === 'spread') {
       for (let i = 0; i < A.pellets; i++) {
         const a = Math.atan2(ux, uz) + (i / (A.pellets - 1) - 0.5) * A.spread;
-        projectiles.push({ ...base, id: ++pid, hits: new Set(), kind: 'pellet', dx: Math.sin(a), dz: Math.cos(a), speed: A.speed, range, dmg: A.dmg, r: 0.15 });
+        projectiles.push({ ...base, id: ++pid, hits: new Set(), kind: 'pellet', dx: Math.sin(a), dz: Math.cos(a), speed: A.speed, range, dmg: A.dmg, r: 0.25 });
       }
     } else if (A.type === 'bolt') {
-      projectiles.push({ ...base, id: ++pid, kind: 'bolt', dx: ux, dz: uz, speed: A.speed, range, dmg: A.dmg, r: 0.2 });
+      projectiles.push({ ...base, id: ++pid, kind: 'bolt', dx: ux, dz: uz, speed: A.speed, range, dmg: A.dmg, r: 0.3 });
     } else {
       const d = Math.max(0.8, Math.min(len, range));
       projectiles.push({ ...base, id: ++pid, kind: 'lob', sx: c.x, sz: c.z, tx: c.x + ux * d, tz: c.z + uz * d, dx: ux, dz: uz, t: 0, T: 0.45 + d * 0.05, arc: 1.6 + d * 0.12, dmg: A.dmg, radius: A.radius });
@@ -249,6 +252,33 @@ export function createClash(opts = {}) {
     events.push({ type: 'shot', src: c, kind: A.type, x: c.x, z: c.z });
     return true;
   }
+  // la cible que toucherait un appui court (affichée sous l'ennemi)
+  function autoTarget(c) {
+    if (c.dead) return null;
+    let best = null, bd = Infinity;
+    for (const e of [...units, ...chiefList]) {
+      if (e.team === c.team || e.dead || e.deployT > 0) continue;
+      const d = edge(c, e);
+      if (d <= c.H.range && d < bd) { bd = d; best = e; }
+    }
+    if (best) return best;
+    for (const b of buildings) if (b.team !== c.team && !b.dead && edge(c, b) <= c.H.range) { const d = edge(c, b); if (d < bd) { bd = d; best = b; } }
+    return best;
+  }
+  m.autoTarget = autoTarget;
+  // aide à la visée : l'ennemi à portée le plus proche de la direction visée, à moins de 20°
+  function assistTarget(c, dx, dz) {
+    const range = c.H.range, a0 = Math.atan2(dx, dz);
+    let best = null, bestA = ASSIST;
+    for (const e of [...units, ...chiefList]) {
+      if (e.team === c.team || e.dead || e.deployT > 0) continue;
+      if (dist(c, e) > range * 1.1 + e.radius) continue;
+      let da = Math.atan2(e.x - c.x, e.z - c.z) - a0; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+      if (da < bestA) { bestA = da; best = e; }
+    }
+    return best;
+  }
+  m.assistTarget = assistTarget;
   const hittables = (team) => [...units.filter((u) => u.team !== team && !(u.deployT > 0)), ...chiefList.filter((c) => c.team !== team && !c.dead), ...buildings.filter((b) => b.team !== team && !b.dead)];
   const chiefDmg = (e, d) => (e.isBuilding ? d * 0.5 : d);
 
