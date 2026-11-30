@@ -8,3 +8,9 @@
   - `audit-app-jeu` — analyse notée 0‑3 par domaine, avec preuves, priorités et rapport `RAPPORT-QUALITE.md`
   - `economie-tokens` — réduire les tokens sans perdre d'information (lecture ciblée, sorties filtrées, écriture dense)
   - `resume-sans-perte` — fichier d'état `ETAT-SESSION.md` pour reprendre une session sans rien perdre
+  - `ameliorer-tout` — boucle d'amélioration mesurée pour n'importe quoi (8 axes, avant/après prouvé)
+  - `mouvement-personnage` — avancer, marcher, courir, sauter, dash, glisser, nager, véhicules : chiffres, formules, aides invisibles, diagnostics
+  - `effets-visuels` — particules, impacts, explosions, shaders, post‑effets, secousse, hit‑stop, budgets mobiles
+  - `animation-interface` — transitions et micro‑interactions d'apps/sites/menus (durées, courbes, accessibilité)
+  - `optimisation-performance` — mesurer puis corriger le vrai goulot (CPU, GPU, mémoire, réseau, base)
+  - `resolution-experte` — méthode de résolution de problèmes difficiles, avec auto‑critique et preuves
