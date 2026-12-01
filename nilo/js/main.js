@@ -10,6 +10,7 @@ import { Niveau } from './niveau.js';
 import { Joueur } from './joueur.js';
 import { creerEntite, Objet } from './entites.js';
 import { Carte, NOEUDS } from './carte.js';
+import { MUSIQUE_MONDE } from './musique.js';
 
 const $ = (id) => document.getElementById(id);
 const tactileDispo = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -99,6 +100,7 @@ const LORE = [
   'Chaque monde cache trois gouttes. Les trouver toutes demande de l’audace.',
 ];
 async function demarrer() {
+  son.prechauffer(['titre', 'carte']);
   await jouerIntro();
   let li = 0; $('lore').textContent = LORE[0];
   const tLore = setInterval(() => { li = (li + 1) % LORE.length; $('lore').textContent = LORE[li]; }, 2200);
@@ -142,7 +144,7 @@ function allerTitre() {
   montrer('titre');
   $('btn-continuer').classList.toggle('cache', !save);
   $('btn-nouvelle').className = save ? 'bouton b-creme' : 'bouton b-abri';
-  son.musique('titre', 3, 'majeur', 60, 104);
+  son.musique('titre');
 }
 $('btn-continuer').onclick = () => { son.jouer('clic'); allerCarte(save.monde); };
 $('btn-nouvelle').onclick = () => {
@@ -199,7 +201,8 @@ function allerCarte(m, noeud) {
   ['titre', 'hud', 'p-pause', 'p-resultat', 'p-gameover', 'carton', 'p-fin'].forEach((i) => montrer(i, false));
   montrer('hud-carte');
   const th = MONDES[m];
-  son.musique('carte', 10 + m, th.gamme, th.note, Math.round(th.tempo * 0.75));
+  son.musique('carte');
+  son.prechauffer([MUSIQUE_MONDE[m]]);
   majHudCarte();
   sauver();
   voile(false);
@@ -278,11 +281,11 @@ $('btn-maison-fermer').onclick = () => { son.jouer('clic'); montrer('p-maison', 
 function musiqueNiveau() {
   if (!jeu) return;
   const d = jeu.niv.data, th = d.monde;
-  if (jeu.j && jeu.j.etoile > 0) return son.musique('niveau', 999, 'majeur', 67, 176);
-  if (jeu.boss) return son.musique('boss', 77 + d.m, 'mineur', th.note - 5, 156);
-  if (d.fort) return son.musique('fort', 50 + d.m, 'mineur', th.note - 5, 112);
-  if (d.eau) return son.musique('eau', 30 + d.m * 5 + d.n, th.gamme, th.note, Math.round(th.tempo * 0.75));
-  son.musique('niveau', 100 + d.m * 10 + d.n, th.gamme, th.note, th.tempo);
+  if (jeu.j && jeu.j.etoile > 0) return son.musique('etoile');
+  if (jeu.boss) return son.musique('boss');
+  if (d.fort) return son.musique('forteresse');
+  if (d.eau) return son.musique('eau');
+  son.musique(MUSIQUE_MONDE[d.m]);
 }
 
 async function lancerNiveau(m, n, depuisCp) {
@@ -315,6 +318,7 @@ async function lancerNiveau(m, n, depuisCp) {
   montrer('carton');
   jeu.gel = 1.4;
   musiqueNiveau();
+  son.prechauffer(data.fort ? ['etoile', 'boss'] : ['etoile']);
   voile(false);
   $('btn-action').style.visibility = ['feu', 'glace', 'coque', 'ressort'].includes(j.pouvoir) ? 'visible' : 'visible';
   if (m === 0 && n === 0 && !save.niveaux['0-0']) setTimeout(() => toast(tactileDispo ? 'Garde une flèche pour courir. Le gros bouton vert fait sauter.' : 'Flèches pour marcher, Maj pour courir, Espace pour sauter.', 4200), 2200);
@@ -472,7 +476,7 @@ function perdreVie() {
   if (save.vies <= 0) {
     save.vies = VIES_DEPART; sauver();
     montrer('hud', false); montrer('p-gameover'); etat = 'gameover';
-    son.musique('carte', 7, 'mineur', 57, 80);
+    son.musique('eau');
     return;
   }
   sauver();
@@ -506,7 +510,7 @@ function finirNiveau(boss) {
     $('res-record').textContent = formatTemps(r.record);
     montrer('res-nouveau', nouveauRecord && avant !== null && Object.keys(save.niveaux).length > 0);
     montrer('p-resultat'); etat = 'resultat';
-    son.musique('carte', 5, 'majeur', 60, 96);
+    son.musique('carte');
     $('btn-res-continuer').focus();
     $('btn-res-continuer').onclick = () => {
       son.jouer('clic'); montrer('p-resultat', false);
@@ -519,7 +523,7 @@ function finirNiveau(boss) {
 function montrerFin() {
   etat = 'fin'; montrer('p-fin');
   $('fin-stats').textContent = `Gouttes trouvées : ${totalGouttes()} sur 105.` + (totalGouttes() < 105 ? ' Il en reste à dénicher !' : ' Tu les as toutes, bravo !');
-  son.musique('titre', 42, 'lydien', 62, 92);
+  son.musique('fin');
 }
 $('btn-fin').onclick = () => { son.jouer('clic'); montrer('p-fin', false); allerCarte(6, 5); };
 
@@ -584,4 +588,4 @@ requestAnimationFrame(boucle);
 demarrer();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__nilo = { get jeu() { return jeu; }, get etat() { return etat; }, get save() { return save; }, lancerNiveau, allerCarte, carte, entrees };
+window.__nilo = { son, get jeu() { return jeu; }, get etat() { return etat; }, get save() { return save; }, lancerNiveau, allerCarte, carte, entrees };

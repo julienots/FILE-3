@@ -1,4 +1,4 @@
-# Rapport qualité — Nilo et les Sept Gouttes 1.2.0
+# Rapport qualité — Nilo et les Sept Gouttes 1.3.0
 
 Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 images/s). Aucun téléphone n'était disponible : **les performances réelles restent à mesurer sur un appareil d'entrée de gamme**.
 
@@ -30,3 +30,9 @@ Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 imag
 ## Version 1.2.0
 - Pouvoir légendaire Aile-Comète testé par script : triple saut (hauteurs 5,3 puis 7,6 puis 9,8), charge, ruée de 18 cases, supernova qui a vaincu 3 ennemis sur 3, aucun dégât pour Nilo. Corrigés pendant les tests : ailes invisibles (vues par la tranche et fondues dans le ciel), flash de la supernova trop gros.
 - À vérifier sur téléphone : fluidité pendant la supernova (nombreuses particules et une lumière forte).
+
+## Version 1.3.0
+- Nouvelle bande originale : 14 morceaux écrits note par note. Toutes les partitions sont vérifiées automatiquement (chaque mesure complète, accords reconnus). Rendu des 14 morceaux sans saturation ni silence, volumes homogènes.
+- Musique calculée une fois puis jouée en boucle (plus de calcul en direct, donc plus de craquements). Corrigés pendant les tests : rendu 40 fois trop lent (notes créées au fil du rendu), musique muette en niveau quand un autre morceau se calculait (file de rendu avec priorités et annulation).
+- Vérifié dans le jeu : bon morceau au titre, sur la carte, en niveau ; accélération quand le temps presse ; Pollen Étoile.
+- À vérifier sur téléphone : délai avant le début de la musique (une à deux secondes attendues) et fluidité pendant les calculs en arrière-plan.

@@ -41,7 +41,7 @@ Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement de
 - **Pouvoir légendaire : Aile-Comète.** Ailes de lumière aux couleurs de l'aurore qui battent, halo doré, traînée lumineuse qui suit Nilo, triple saut à coups d'ailes. Bouton Pouvoir avec une direction : Nilo se concentre (l'énergie converge en anneaux), puis fonce en comète dans 8 directions en pulvérisant briques, murs fissurés, ronces et ennemis, et explose en **supernova** (anneaux, rayons, éclats, lumière qui éclaire le décor, secousse) qui balaie les ennemis autour de lui et blesse les boss. Caché dans un bloc de chaque salle bonus, ou offert parfois par la Maison-Champi.
 - **12 pouvoirs** : Baie Vigueur (grand), Piment Braise (boules de feu, brûle les ronces), Givrelle (gèle les ennemis en plates-formes, ponts de glace sur l'eau), Plume-Pissenlit (plane, double saut), Coque-Marron (roulade blindée qui brise les murs fissurés), Gland-Ressort (super saut chargé, onde de choc), Baie Éclair (ruée foudroyante, même en l'air, qui traverse les ennemis), Hélice-Érable (propulsion en l'air puis descente en douceur), Feuille-Boomerang (feuille qui revient et ramasse les graines), Bulle-Savon (enferme les ennemis, bulles sur lesquelles rebondir), Noisette-Aimant (attire les graines, grande attraction), Pollen Étoile (invincible). Chaque monde a son pouvoir principal. Réserve à la manière des jeux deluxe.
 - **Ennemis** : grignons, coccinelles (carapace à frapper), hérissons (pas d'écrasement), bourdons et poissons, rouillots qui lancent des boulons, plantes-crocs dans les racines, canons à boulets, barres de braises, écraseurs. **7 boss** : un Rouillard par monde, puis le Roi Rouille (sauts avec ondes de choc, lancers, charges selon le monde).
-- **Musique et sons générés en direct** : un morceau composé par monde, plus carte, eau, forteresse, boss et étoile. Aucun fichier audio.
+- **Bande originale de 14 morceaux composés note par note** (`js/musique.js`) : Le Thème de Nilo (titre), Le Chemin du Verger (carte), un thème par monde (Prairie Pépinière, Dunes Caramel en mode oriental, Lagon Bulle en calypso, Sous les Vagues en valse, Forêt Champignon en funk, Pics Givrés aux grelots, Ciel des Ruches, Usine du Roi Rouille), Les Forteresses, Duel contre le Rouillard, Pollen Étoile et Le Verger Refleuri (fin). Chaque morceau : mélodie, contre-chant, accords, basse, arpèges et batterie arrangés en 4 passages, sur des instruments synthétisés (cuivres, flûte, cloches, célesta, marimba, steel drum, oud, orgue, cordes, nappes, darbouka, congas, grelots…) avec réverbération et écho. Les morceaux sont « enregistrés » une fois par le jeu puis joués en boucle parfaite : aucun craquement, et le début d'un morceau est prêt en une à deux secondes pendant que la suite se calcule. Aucun fichier audio.
 - Sauvegarde versionnée avec copie de secours, options (volumes, graphismes, taille des boutons, vibrations), qualité graphique automatique, hors ligne.
 
 Les niveaux sont assemblés à partir de séquences dessinées à la main (`js/levels.js`), avec une graine fixe : un même niveau est toujours identique.
@@ -62,7 +62,8 @@ nilo/
 │   ├── carte.js      Carte du monde 3D
 │   ├── models.js     Tous les modèles 3D (géométrie, aucun fichier)
 │   ├── gfx.js        Rendu, textures procédurales, lumière, reflets
-│   ├── audio.js      Musique et sons générés
+│   ├── audio.js      Lecture des musiques (file de rendu, boucles) et effets sonores
+│   ├── musique.js    Les 14 partitions et le synthétiseur
 │   ├── input.js      Clavier, manette, tactile
 │   ├── save.js       Sauvegarde
 │   ├── splash.js     Intro Super Essence Studio

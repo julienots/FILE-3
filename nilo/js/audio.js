@@ -1,41 +1,14 @@
 // Sons et musiques 100 % générés (aucun fichier audio).
 // Le contexte audio n'est créé qu'après un premier geste de l'utilisateur.
 
-const GAMMES = {
-  majeur: [0, 2, 4, 5, 7, 9, 11], mineur: [0, 2, 3, 5, 7, 8, 10], dorien: [0, 2, 3, 5, 7, 9, 10],
-  mixo: [0, 2, 4, 5, 7, 9, 10], lydien: [0, 2, 4, 6, 7, 9, 11], phrygien: [0, 1, 3, 5, 7, 8, 10], arabe: [0, 1, 4, 5, 7, 8, 11],
-};
+import { rendreMorceau, MORCEAUX } from './musique.js';
+
 const mtof = (n) => 440 * Math.pow(2, (n - 69) / 12);
-
-function rng(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-
-// Compose un morceau à partir d'une graine : 4 accords, mélodie A A' B A, basse et batterie.
-function composer(seed, gamme, racine, style) {
-  const r = rng(seed * 7919 + 17), g = GAMMES[gamme] || GAMMES.majeur;
-  const progs = [[0, 5, 3, 4], [0, 3, 4, 4], [0, 4, 5, 3], [0, 5, 1, 4], [0, 2, 3, 4]];
-  const prog = progs[Math.floor(r() * progs.length)];
-  const deg = (d, oct = 0) => racine + g[((d % 7) + 7) % 7] + 12 * (Math.floor(d / 7) + oct);
-  const rythmes = [[1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 0], [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0], [1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0], [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0]];
-  const phrase = (rv) => {
-    const out = []; let d = Math.floor(r() * 3) * 2;
-    for (let mes = 0; mes < 4; mes++) {
-      const ry = rythmes[(rv + mes) % rythmes.length], ch = prog[mes];
-      for (let s = 0; s < 16; s++) {
-        if (!ry[s]) { out.push(null); continue; }
-        if (s % 4 === 0) { const cibles = [ch, ch + 2, ch + 4]; d = cibles[Math.floor(r() * 3)] + 7; } else d += [-1, 1, 1, -2, 2, 0][Math.floor(r() * 6)];
-        out.push(deg(d, 0));
-      }
-    }
-    return out;
-  };
-  const A = phrase(0), A2 = A.slice(0, 48).concat(phrase(2).slice(48)), B = phrase(1);
-  return { prog, deg, melodie: [...A, ...A2, ...B, ...A], style };
-}
 
 export class Son {
   constructor(options) {
-    this.o = options; this.ctx = null; this.piste = null; this.voulu = null; this.pas = 0; this.prochain = 0;
-    this.vitesse = 1;
+    this.o = options; this.ctx = null; this.voulu = null; this.courant = null;
+    this.cache = new Map(); this.enCours = new Map(); this._vitesse = 1;
   }
 
   init() {
@@ -50,101 +23,107 @@ export class Son {
     this.maitre = c.createGain(); this.maitre.connect(this.lim);
     this.busM = c.createGain(); this.busM.connect(this.maitre);
     this.busE = c.createGain(); this.busE.connect(this.maitre);
-    // Petit écho doux pour la musique.
-    this.echo = c.createDelay(0.5); this.echo.delayTime.value = 0.27;
-    const fb = c.createGain(); fb.gain.value = 0.28; const ef = c.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 2200;
-    this.echoEnvoi = c.createGain(); this.echoEnvoi.gain.value = 0.22;
-    this.echoEnvoi.connect(this.echo); this.echo.connect(ef).connect(fb).connect(this.echo); ef.connect(this.busM);
     const n = c.sampleRate; this.bruit = c.createBuffer(1, n, n);
     const d = this.bruit.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     this.appliquerVolumes();
-    this.horloge = setInterval(() => this.planifier(), 25);
-    if (this.voulu) this.musique(...this.voulu);
+    if (this.voulu) { const v = this.voulu; this.voulu = null; this.musique(v); }
+    this.prechauffer(['titre', 'carte']);
   }
 
   appliquerVolumes() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
     this.maitre.gain.setTargetAtTime(this.o.muet ? 0 : 1, t, 0.05);
-    this.busM.gain.setTargetAtTime(this.o.volMusique * 0.55, t, 0.05);
+    this.busM.gain.setTargetAtTime(this.o.volMusique * 0.8, t, 0.05);
     this.busE.gain.setTargetAtTime(this.o.volEffets * 0.8, t, 0.05);
   }
   suspendre() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); }
   reprendre() { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }
 
   // ---------- musique ----------
-  musique(nom, seed = 1, gamme = 'majeur', racine = 60, tempo = 128) {
-    this.voulu = [nom, seed, gamme, racine, tempo];
-    if (!this.ctx) return;
-    const cle = this.voulu.join('|');
-    if (this.cle === cle) return;
-    this.cle = cle;
-    if (nom === null) { this.piste = null; return; }
-    this.piste = { nom, tempo, ...composer(seed, gamme, racine, nom) };
-    this.pas = 0; this.prochain = this.ctx.currentTime + 0.08;
+  // Chaque morceau est rendu une fois (en arrière-plan), puis joué en boucle parfaite.
+  // File de rendu : un seul morceau calculé à la fois, le plus urgent d'abord
+  // (3 = début du morceau demandé, 2 = sa version complète, 1 = préchargement).
+  obtenir(id, debut = false, prio = 1) {
+    const cle = debut ? id + '|debut' : id;
+    if (this.cache.has(cle)) { const b = this.cache.get(cle); this.cache.delete(cle); this.cache.set(cle, b); return Promise.resolve(b); }
+    if (!debut) return this.obtenir(id, true, prio).then(() => this.rendreComplet(id, prio));
+    return this.rendre(cle, id, true, prio);
   }
-  arreterMusique() { this.musique(null); }
-
-  planifier() {
-    if (!this.piste || !this.ctx || this.ctx.state !== 'running') return;
-    const c = this.ctx, p = this.piste;
-    const dpas = 60 / (p.tempo * this.vitesse) / 4;
-    if (this.prochain < c.currentTime - 0.5) this.prochain = c.currentTime + 0.05;
-    while (this.prochain < c.currentTime + 0.15) {
-      this.jouerPas(p, this.pas, this.prochain, dpas);
-      this.pas = (this.pas + 1) % p.melodie.length;
-      this.prochain += dpas;
-    }
+  rendreComplet(id, prio = 1) { return this.cache.has(id) ? Promise.resolve(this.cache.get(id)) : this.rendre(id, id, false, prio); }
+  rendre(cle, id, debut, prio) {
+    if (!this.file) { this.file = []; this.occupe = false; }
+    if (prio >= 3 && this.actif && this.actif.id !== id && this.actif.signal) this.actif.signal.annule = true;
+    if (this.enCours.has(cle)) { const j = this.file.find((x) => x.cle === cle); if (j) j.prio = Math.max(j.prio, prio); return this.enCours.get(cle); }
+    let fin; const p = new Promise((r) => { fin = r; });
+    this.file.push({ cle, id, debut, prio, fin });
+    this.enCours.set(cle, p);
+    this.pomper();
+    return p;
   }
-
-  jouerPas(p, i, t, d) {
-    const s = i % 16, mes = Math.floor(i / 16) % 4, ch = p.prog[mes];
-    const calme = p.style === 'carte' || p.style === 'eau' || p.style === 'titre';
-    const sombre = p.style === 'fort' || p.style === 'boss';
-    // Mélodie
-    const n = p.melodie[i];
-    if (n != null) {
-      const duree = d * (p.melodie[i + 1] == null ? 1.8 : 0.95);
-      this.note(n + (calme ? 0 : 0), t, duree, p.style === 'eau' ? 'sine' : 'triangle', calme ? 0.16 : 0.18, true);
-      if (!calme) this.note(n + 12, t, duree * 0.8, 'square', 0.025, true);
-    }
-    // Basse
-    const motifBasse = sombre ? [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1] : calme ? [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0] : [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0];
-    if (motifBasse[s]) this.note(p.deg(ch, -2) + (s === 6 || s === 14 ? 7 : 0), t, d * 1.6, 'triangle', 0.3);
-    // Accords
-    if (s % (calme ? 8 : 4) === (calme ? 0 : 2)) for (const k of [0, 2, 4]) this.note(p.deg(ch + k, -1), t, d * (calme ? 6 : 1.5), calme ? 'sine' : 'square', calme ? 0.045 : 0.03);
-    // Batterie
-    if (!calme || p.style === 'titre') {
-      if (s % 8 === 0) this.tambour(t, 'kick');
-      if (s % 8 === 4) this.tambour(t, 'caisse');
-      if (s % 2 === 0 && !calme) this.tambour(t, 'charley');
-    } else if (s % 8 === 4) this.tambour(t, 'charley');
+  pomper() {
+    if (this.occupe || !this.file.length) return;
+    this.file.sort((a, b) => b.prio - a.prio);
+    const j = this.file.shift(); this.occupe = true; j.signal = { annule: false }; this.actif = j;
+    rendreMorceau(j.id, j.debut, j.signal).then((b) => {
+      if (j.signal.annule) return 'annule';
+      this.cache.set(j.cle, b);
+      // Garde au plus 5 morceaux complets en mémoire (l'étoile et le morceau joué restent).
+      const complets = [...this.cache.keys()].filter((k) => !k.includes('|'));
+      for (const k of complets.slice()) { if (complets.length <= 5) break; if (k !== j.id && k !== 'etoile' && k !== (this.courant && this.courant.id)) { this.cache.delete(k); complets.splice(complets.indexOf(k), 1); } }
+      return b;
+    }).catch((e) => { console.warn('Musique', j.id, e); return null; }).then((b) => {
+      this.occupe = false; this.actif = null;
+      if (b === 'annule') { j.prio = 1; this.file.push(j); this.pomper(); return; }
+      this.enCours.delete(j.cle); j.fin(b); this.pomper();
+    });
   }
-
-  note(n, t, d, type, v, echo = false) {
-    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.frequency.value = mtof(n);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(v * 0.5, t + d * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.05);
-    o.connect(g); g.connect(this.busM); if (echo) g.connect(this.echoEnvoi);
-    o.start(t); o.stop(t + d + 0.1);
+  prechauffer(ids) {
+    if (typeof OfflineAudioContext === 'undefined') return;
+    for (const id of ids) if (MORCEAUX[id] && !this.cache.has(id)) this.obtenir(id, false, 1);
   }
-
-  tambour(t, type) {
-    const c = this.ctx;
-    if (type === 'kick') {
-      const o = c.createOscillator(), g = c.createGain();
-      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-      o.connect(g).connect(this.busM); o.start(t); o.stop(t + 0.2);
-    } else {
-      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-      s.buffer = this.bruit; f.type = type === 'caisse' ? 'bandpass' : 'highpass'; f.frequency.value = type === 'caisse' ? 1800 : 7000;
-      const v = type === 'caisse' ? 0.22 : 0.06, d = type === 'caisse' ? 0.14 : 0.04;
-      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-      s.connect(f).connect(g).connect(this.busM); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02);
-    }
+  musique(id) {
+    if (!MORCEAUX[id]) id = null;
+    this.voulu = id;
+    if (!this.ctx || typeof OfflineAudioContext === 'undefined') return;
+    if (this.courant && this.courant.id === id) return;
+    this.couper(0.6);
+    if (!id) return;
+    // Le morceau complet s'il est prêt, sinon son début (rendu bien plus vite) en attendant.
+    const complet = this.cache.has(id);
+    this.obtenir(id, !complet, 3).then((buf) => {
+      if (!buf || this.voulu !== id || (this.courant && this.courant.id === id)) return;
+      const c = this.ctx, src = c.createBufferSource(), g = c.createGain();
+      src.buffer = buf; src.loop = true; src.playbackRate.value = this._vitesse;
+      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(1, c.currentTime + 0.5);
+      src.connect(g).connect(this.busM);
+      const t0 = c.currentTime + 0.02; src.start(t0);
+      this.courant = { id, src, g, t0, partiel: !complet };
+      if (!complet) this.rendreComplet(id, 2).then((b) => this.relayer(id, b));
+    });
   }
+  // Remplace le début par le morceau complet exactement au moment où la boucle recommence.
+  relayer(id, buf) {
+    const cur = this.courant;
+    if (!buf || !cur || cur.id !== id || !cur.partiel) return;
+    const c = this.ctx, per = cur.src.buffer.duration / cur.src.playbackRate.value;
+    let bord = cur.t0 + Math.ceil((c.currentTime - cur.t0) / per) * per;
+    if (bord - c.currentTime < 0.08) bord += per;
+    const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.playbackRate.value = this._vitesse;
+    src.connect(cur.g); src.start(bord);
+    try { cur.src.stop(bord); } catch (e) { /* déjà arrêté */ }
+    this.courant = { id, src, g: cur.g, t0: bord, partiel: false };
+  }
+  couper(fondu = 0.4) {
+    if (!this.courant) return;
+    const { src, g } = this.courant, t = this.ctx.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + fondu);
+    try { src.stop(t + fondu + 0.05); } catch (e) { /* déjà arrêté */ }
+    this.courant = null;
+  }
+  arreterMusique() { this.voulu = null; this.couper(0.3); }
+  get vitesse() { return this._vitesse; }
+  set vitesse(v) { this._vitesse = v; if (this.courant) this.courant.src.playbackRate.setTargetAtTime(v, this.ctx.currentTime, 0.3); }
 
   // ---------- effets ----------
   bip(f1, f2, d, type = 'square', v = 0.2, delai = 0) {
