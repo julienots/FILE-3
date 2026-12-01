@@ -363,3 +363,105 @@ test('la cible aimantée pour une direction est connue (pour l\'afficher pendant
   assert.equal(m.assistTarget(c, 0.2, -1), e);
   assert.equal(m.assistTarget(c, 1, 0), null);
 });
+
+// ---------- Supers des Chefs ----------
+test('Super : refusé sans charge, se charge en touchant, se vide quand il part', () => {
+  const m = quiet(); park(m);
+  const c = m.chiefs[0], e = m.chiefs[1];
+  m.place(c, 0, 6); m.place(e, 0, 2);
+  assert.equal(m.fire(c, 0, -1, 'super'), false);
+  m.fire(c, 0, -1); step(m, 0.6);
+  assert.ok(c.superC > 0 && c.superC < 1, `charge ${c.superC}`);
+  c.superC = 1;
+  assert.ok(m.fire(c, 0, -1, 'super'));
+  assert.equal(c.superC, 0);
+});
+test('Super de Pompon : barrage de 6 pompons', () => {
+  const m = quiet(); park(m);
+  const c = m.chiefs[0]; c.superC = 1;
+  const n = m.projectiles.length;
+  m.fire(c, 0, -1, 'super');
+  assert.equal(m.projectiles.length - n, 6);
+});
+test('Super de Brikko : il fonce, frappe et repousse', () => {
+  const m = quiet({ chiefs: ['brikko', 'pompon'] }); park(m);
+  const c = m.chiefs[0], e = m.chiefs[1];
+  m.place(c, -3.5, 6); m.place(e, -3.5, 3);
+  c.superC = 1;
+  assert.ok(m.fire(c, 0, -1, 'super'));
+  step(m, 0.7);
+  assert.ok(c.z < 4.5, `avancé jusqu'à z=${c.z.toFixed(2)}`);
+  assert.ok(e.hp < e.maxHp, 'frappé');
+});
+test('Super de Ressort : la méga-bombe abîme aussi les tours', () => {
+  const m = quiet({ chiefs: ['ressort', 'pompon'] }); park(m);
+  const c = m.chiefs[0];
+  const tower = m.buildings.find((b) => b.team === 1 && b.kind === 'cube' && b.x < 0);
+  m.place(c, -5.5, -2.5); c.superC = 1;
+  const hp = tower.hp;
+  assert.ok(m.fire(c, 0, -6, 'super'));
+  step(m, 1.5);
+  assert.ok(hp - tower.hp >= 600, `dégâts à la tour : ${hp - tower.hp}`);
+});
+
+// ---------- Nouvelles cartes ----------
+test('Petite voiture : rapide et ne vise que les tours', () => {
+  const m = quiet(); park(m);
+  m.players[0].energy = 10; m.players[1].energy = 10;
+  m.playCard(1, 1, 0, -2);
+  m.players[0].hand[0] = 'voiture';
+  assert.ok(m.playCard(0, 0, 0, 4));
+  step(m, 1.1);
+  const car = m.units.find((u) => u.card === 'voiture'), bear = m.units.find((u) => u.card === 'nounours');
+  assert.ok(car.speed >= 4);
+  m.place(bear, 0, 2); bear.speed = 0;
+  step(m, 1.5);
+  assert.equal(bear.hp, bear.maxHp);
+  assert.ok(car.target && car.target.isBuilding);
+});
+test('Ballon d\'eau : vole et ne vise que les tours', () => {
+  const m = quiet(); park(m);
+  m.players[0].energy = 10; m.players[0].hand[0] = 'ballon';
+  assert.ok(m.playCard(0, 0, 0, 4));
+  step(m, 1.1);
+  const b = m.units[0];
+  assert.equal(b.flying, true); assert.equal(b.buildingsOnly, true);
+});
+test('Boîte à musique : les ennemis touchés avancent plus lentement', () => {
+  const run = (slow) => {
+    const m = quiet(); park(m);
+    m.players[1].energy = 10; assert.ok(m.playCard(1, 1, 0, -6));
+    step(m, 1.1);
+    const u = m.units[0]; m.place(u, 0, -6);
+    if (slow) { m.players[0].energy = 10; m.players[0].hand[0] = 'musique'; assert.ok(m.playCard(0, 0, 0, -6)); }
+    step(m, 2);
+    return Math.hypot(u.x, u.z + 6);
+  };
+  const normal = run(false), ralenti = run(true);
+  assert.ok(ralenti < normal * 0.7, `${ralenti.toFixed(2)} vs ${normal.toFixed(2)}`);
+});
+test('Dino en plastique : très gros tank', () => {
+  const m = quiet(); park(m);
+  m.players[0].energy = 10; m.players[0].hand[0] = 'dino';
+  assert.ok(m.playCard(0, 0, 0, 5));
+  assert.ok(m.units[0].maxHp >= 3000);
+});
+
+// ---------- Niveaux et difficulté ----------
+test('les niveaux de cartes renforcent vie et dégâts (+8 % par niveau)', () => {
+  const m = quiet({ levels: [{ nounours: 3 }, {}] }); park(m);
+  m.players[0].energy = 10; m.players[1].energy = 10;
+  m.playCard(0, 1, 0, 5); m.playCard(1, 1, 0, -5);
+  const [a, b] = m.units;
+  assert.equal(a.maxHp, Math.round(2600 * 1.16)); assert.equal(a.dmg, Math.round(170 * 1.16));
+  assert.equal(b.maxHp, 2600);
+});
+test('un bot habile bat un bot débutant la plupart du temps', () => {
+  let w = 0, d = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const m = createClash({ ai: [true, true], seed, botSkill: [1, 0] });
+    while (!m.ended) { m.update(1 / 30); m.drain(); }
+    if (m.winner === 0) w++; else if (m.winner === 1) d++;
+  }
+  assert.ok(w > d * 1.5, `habile ${w} / débutant ${d}`);
+});

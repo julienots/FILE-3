@@ -1,6 +1,7 @@
 // Simulation de Totem Clash : piles, cartes, unités, tours, Chefs, sorts, fin de match, bots. Aucun rendu.
 import { W, H, toWorld, toTile, createLevel } from './layout.js';
 import { CHIEFS, CARDS, BUILDINGS } from './data.js';
+import { LEVEL_BONUS } from './progression.js';
 
 const ASSIST = 20 * Math.PI / 180, MAX_E = 10, E_RATE = 1 / 2.8, START_E = 5, DEPLOY = 1, AGGRO = 6, CHIEF_RESPAWN = 5, DAWN = 60;
 const DEFAULT_DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapulte', 'bille', 'petard'];
@@ -8,7 +9,7 @@ const DEFAULT_DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapult
 export function createClash(opts = {}) {
   const {
     chiefs = ['pompon', 'brikko'], decks = [DEFAULT_DECK, DEFAULT_DECK], ai = [false, true],
-    seed = 1, duration = 180, shuffle = true, names = ['Toi', 'Bot'],
+    seed = 1, duration = 180, shuffle = true, names = ['Toi', 'Bot'], levels = [{}, {}], botSkill = [0.6, 0.6],
   } = opts;
   let s = Math.max(1, Math.floor(seed)) % 2147483647;
   const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -36,7 +37,7 @@ export function createClash(opts = {}) {
     return {
       id: 'chief' + t, team: t, heroId: chiefs[t], H: C, isChief: true, radius: C.radius, name: names[t],
       x: f.x, z: f.z, vx: 0, vz: 0, face: t === 0 ? Math.PI : 0, hp: C.hp, maxHp: C.hp, ammo: 3, fireCd: 0,
-      dead: false, respawnT: 0, invuln: 0, lastCombat: -99, input: { mx: 0, mz: 0 },
+      dead: false, respawnT: 0, invuln: 0, lastCombat: -99, input: { mx: 0, mz: 0 }, superC: 0, dash: null, slowT: 0, slowF: 1,
       ai: { think: 0, react: 0.6, target: null, strafe: 1, goal: null },
     };
   });
@@ -155,22 +156,25 @@ export function createClash(opts = {}) {
     const P = players[team], id = P.hand[i], card = CARDS[id];
     if (!card || P.energy < card.cost || !canPlace(team, id, x, z)) return false;
     P.energy -= card.cost; P.cards++;
+    const lv = 1 + LEVEL_BONUS * (((levels[team] || {})[id] || 1) - 1);
     P.hand[i] = P.queue.shift(); P.queue.push(id);
     if (card.kind === 'unit') {
       const offs = card.count === 3 ? [[0, -0.45], [-0.42, 0.25], [0.42, 0.25]] : [[0, 0]];
       for (const [ox, oz] of offs) {
         const U = card.unit;
         const u = { uid: ++uid, team, card: id, x: x + ox, z: z + (team === 0 ? oz : -oz), vx: 0, vz: 0, face: team === 0 ? Math.PI : 0,
-          hp: U.hp, maxHp: U.hp, dmg: U.dmg, rate: U.rate, range: U.range, speed: U.speed, radius: U.radius,
-          flying: !!U.flying, air: !!U.air, buildingsOnly: !!U.buildingsOnly, cd: 0.3, think: 0, target: null, deployT: DEPLOY, dead: false };
+          hp: Math.round(U.hp * lv), maxHp: Math.round(U.hp * lv), dmg: Math.round(U.dmg * lv), rate: U.rate, range: U.range, speed: U.speed, radius: U.radius,
+          flying: !!U.flying, air: !!U.air, buildingsOnly: !!U.buildingsOnly, cd: 0.3, think: 0, target: null, deployT: DEPLOY, dead: false, slowT: 0, slowF: 1 };
         if (!u.flying) resolve(u);
         units.push(u);
       }
     } else if (card.spell.type === 'blast') {
-      pending.push({ type: 'blast', team, x, z, t: card.spell.delay, ...card.spell });
+      pending.push({ type: 'blast', team, x, z, t: card.spell.delay, ...card.spell, dmg: Math.round(card.spell.dmg * lv), bdmg: Math.round(card.spell.bdmg * lv) });
+    } else if (card.spell.type === 'slow') {
+      pending.push({ ...card.spell, type: 'slow', team, x, z, t: card.spell.delay });
     } else if (card.spell.type === 'roll') {
       projectiles.push({ id: ++pid, kind: 'roll', team, x, z, y: 0.5, dx: 0, dz: team === 0 ? -1 : 1, speed: card.spell.speed, range: card.spell.length, traveled: 0,
-        r: card.spell.radius, dmg: card.spell.dmg, bdmg: card.spell.bdmg, hits: new Set(), owner: chiefList[team] });
+        r: card.spell.radius, dmg: Math.round(card.spell.dmg * lv), bdmg: Math.round(card.spell.bdmg * lv), hits: new Set(), owner: chiefList[team] });
     }
     events.push({ type: 'card', team, card: id, x, z });
     return true;
@@ -184,6 +188,10 @@ export function createClash(opts = {}) {
     const srcTeam = src ? src.team : -1;
     if (target.isBuilding && target.kind === 'totem' && srcTeam >= 0) m.totemDamage[srcTeam] += target.hp < 0 ? amount + target.hp : amount;
     if (target.isChief) target.lastCombat = m.clock;
+    if (src && src.isChief && cause !== 'super' && src.H.super && src.superC < 1) {
+      src.superC = Math.min(1, src.superC + amount / src.H.super.charge);
+      if (src.superC >= 1) events.push({ type: 'super-ready', src });
+    }
     events.push({ type: 'hit', target, src, dmg: amount, x: target.x, z: target.z, cause });
     if (target.hp <= 0) kill(target, src);
     return true;
@@ -223,7 +231,8 @@ export function createClash(opts = {}) {
   }
 
   // ---------- Chefs ----------
-  function fire(c, dx = 0, dz = 0) {
+  function fire(c, dx = 0, dz = 0, kind = 'attack') {
+    if (kind === 'super') return fireSuper(c, dx, dz);
     if (m.ended || c.dead || c.ammo < 1 || c.fireCd > 0) return false;
     const A = c.H.attack, range = c.H.range;
     let len = Math.hypot(dx, dz);
@@ -250,6 +259,35 @@ export function createClash(opts = {}) {
       projectiles.push({ ...base, id: ++pid, kind: 'lob', sx: c.x, sz: c.z, tx: c.x + ux * d, tz: c.z + uz * d, dx: ux, dz: uz, t: 0, T: 0.45 + d * 0.05, arc: 1.6 + d * 0.12, dmg: A.dmg, radius: A.radius });
     }
     events.push({ type: 'shot', src: c, kind: A.type, x: c.x, z: c.z });
+    return true;
+  }
+  function fireSuper(c, dx, dz) {
+    if (m.ended || c.dead || c.superC < 1 || c.dash) return false;
+    const S = c.H.super, range = S.range || c.H.range * 1.15;
+    let len = Math.hypot(dx, dz);
+    if (!(len > 1e-6)) {
+      const t = autoTarget(c) || acquire({ ...c, isChief: false, air: true }, 0);
+      if (t) { dx = t.x - c.x; dz = t.z - c.z; } else { dx = Math.sin(c.face); dz = Math.cos(c.face); }
+      len = Math.hypot(dx, dz) || 1;
+    } else if (S.type !== 'charge') {
+      const best = assistTarget(c, dx, dz);
+      if (best) { dx = best.x - c.x; dz = best.z - c.z; len = Math.hypot(dx, dz); }
+    }
+    const ux = dx / len, uz = dz / len;
+    c.superC = 0; c.face = Math.atan2(ux, uz); c.lastCombat = m.clock;
+    const base = { team: c.team, owner: c, hits: new Set(), traveled: 0, y: 0.7, x: c.x + ux * 0.4, z: c.z + uz * 0.4, isSuper: true };
+    if (S.type === 'barrage') {
+      for (let i = 0; i < S.count; i++) {
+        const a = Math.atan2(ux, uz) + (i / (S.count - 1) - 0.5) * S.spread;
+        projectiles.push({ ...base, id: ++pid, hits: new Set(), kind: 'bolt', dx: Math.sin(a), dz: Math.cos(a), speed: S.speed, range, dmg: S.dmg, r: 0.32 });
+      }
+    } else if (S.type === 'charge') {
+      c.dash = { dx: ux, dz: uz, t: S.range / 12, speed: 12, hit: new Set(), dmg: S.dmg };
+    } else {
+      const d = Math.max(1, Math.min(len, range));
+      projectiles.push({ ...base, id: ++pid, kind: 'lob', big: true, sx: c.x, sz: c.z, tx: c.x + ux * d, tz: c.z + uz * d, dx: ux, dz: uz, t: 0, T: 0.55 + d * 0.05, arc: 2.4 + d * 0.15, dmg: S.dmg, bdmg: S.bdmg, radius: S.radius });
+    }
+    events.push({ type: 'super', src: c, kind: S.type, x: c.x, z: c.z });
     return true;
   }
   // la cible que toucherait un appui court (affichée sous l'ennemi)
@@ -290,8 +328,8 @@ export function createClash(opts = {}) {
         p.t += dt; const k = Math.min(1, p.t / p.T);
         p.x = p.sx + (p.tx - p.sx) * k; p.z = p.sz + (p.tz - p.sz) * k; p.y = 0.6 + p.arc * 4 * k * (1 - k);
         if (k >= 1) {
-          events.push({ type: 'boom', x: p.tx, z: p.tz, r: p.radius, team: p.team });
-          for (const e of hittables(p.team)) if (!e.flying && dist(e, { x: p.tx, z: p.tz }) <= p.radius + e.radius * 0.6) damage(e, chiefDmg(e, p.dmg), p.owner);
+          events.push({ type: 'boom', x: p.tx, z: p.tz, r: p.radius, team: p.team, big: !!p.big });
+          for (const e of hittables(p.team)) if (!e.flying && dist(e, { x: p.tx, z: p.tz }) <= p.radius + e.radius * 0.6) damage(e, e.isBuilding && p.bdmg ? p.bdmg : chiefDmg(e, p.dmg), p.owner, p.isSuper ? 'super' : undefined);
           alive = false;
         }
       } else if (p.kind === 'tower') {
@@ -316,7 +354,7 @@ export function createClash(opts = {}) {
             if (dist(e, p) < e.radius + p.r) {
               p.hits.add(e);
               if (p.kind === 'roll') damage(e, e.isBuilding ? p.bdmg : p.dmg, p.owner, 'roll');
-              else { damage(e, chiefDmg(e, p.dmg), p.owner); alive = false; break; }
+              else { damage(e, chiefDmg(e, p.dmg), p.owner, p.isSuper ? 'super' : undefined); alive = false; break; }
             }
           }
           if (alive && p.traveled >= p.range) { events.push({ type: 'fizzle', x: p.x, z: p.z, kind: p.kind }); alive = false; }
@@ -345,6 +383,7 @@ export function createClash(opts = {}) {
     }
     const T = A.target;
     let mx = 0, mz = 0;
+    if (T && !T.dead && c.superC >= 1 && botSkill[c.team] >= 0.3 && edge(c, T) <= (c.H.super.range || c.H.range) * 0.85) fireSuper(c, T.x - c.x, T.z - c.z);
     if (c.hp < c.maxHp * 0.3) { const f = front(c.team); const g = { x: f.x, z: f.z }; const n = nextStep(c.x, c.z, g); if (n) { const d = Math.hypot(n.x - c.x, n.z - c.z) || 1; mx = (n.x - c.x) / d; mz = (n.z - c.z) / d; } }
     else if (T && !T.dead) {
       const d = edge(c, T), pref = c.H.range * 0.75;
@@ -359,7 +398,7 @@ export function createClash(opts = {}) {
       if (A.react <= 0 && c.ammo >= 1 && d <= c.H.range * 0.95 && (lob || los(c.x, c.z, T.x, T.z))) {
         const err = (rand() - 0.5) * 0.35, ax = T.x - c.x, az = T.z - c.z;
         fire(c, ax * Math.cos(err) - az * Math.sin(err), ax * Math.sin(err) + az * Math.cos(err));
-        A.react = 0.7 + rand() * 0.7;
+        A.react = (0.7 + rand() * 0.7) * (1.7 - botSkill[c.team]);
       }
     }
     const l = Math.hypot(mx, mz); c.input.mx = l > 1 ? mx / l : mx; c.input.mz = l > 1 ? mz / l : mz;
@@ -370,7 +409,8 @@ export function createClash(opts = {}) {
     const S = cardAIState[team];
     S.t -= dt;
     if (S.t > 0) return;
-    S.t = 0.6 + rand() * 0.8;
+    const sk = botSkill[team];
+    S.t = (0.6 + rand() * 0.8) * (1.9 - sk * 1.1);
     const P = players[team], sgn = team === 0 ? 1 : -1;
     const enemies = units.filter((u) => u.team !== team && u.deployT <= 0);
     const threats = enemies.filter((u) => mySide(team, u.z));
@@ -385,6 +425,7 @@ export function createClash(opts = {}) {
       const n = enemies.filter((v) => dist(u, v) < 2.2).length;
       if (n >= 3 && play((c) => c.kind === 'spell' && c.spell.type === 'blast', u.x, u.z)) return;
     }
+    if (threats.length && rand() > 0.35 + sk * 0.65) return; // un bot débutant réagit en retard
     if (threats.length) {
       const t = threats.reduce((a, b) => (Math.abs(a.z) > Math.abs(b.z) ? a : b));
       const x = Math.max(-6.5, Math.min(6.5, t.x)), z = team === 0 ? Math.max(1.5, Math.min(12, t.z + 2)) : Math.min(-1.5, Math.max(-12, t.z - 2));
@@ -417,6 +458,11 @@ export function createClash(opts = {}) {
       const p = pending[i]; p.t -= dt;
       if (p.t > 0) continue;
       pending.splice(i, 1);
+      if (p.type === 'slow') {
+        events.push({ type: 'slow', x: p.x, z: p.z, r: p.radius, team: p.team });
+        for (const e of [...units, ...chiefList]) if (e.team !== p.team && !e.dead && dist(e, p) <= p.radius + e.radius) { e.slowT = p.duration; e.slowF = p.factor; }
+        continue;
+      }
       events.push({ type: 'blast', x: p.x, z: p.z, r: p.radius, team: p.team });
       for (const e of hittables(p.team)) if (dist(e, p) <= p.radius + e.radius) damage(e, e.isBuilding ? p.bdmg : p.dmg, chiefList[p.team], 'blast');
     }
@@ -429,10 +475,23 @@ export function createClash(opts = {}) {
         if (c.respawnT <= 0) { const f = front(c.team); Object.assign(c, { x: f.x, z: f.z, hp: c.maxHp, dead: false, ammo: 3, invuln: 1.5 }); events.push({ type: 'spawn', target: c }); }
         continue;
       }
-      c.ammo = Math.min(3, c.ammo + dt / c.H.reload);
+      if (c.slowT > 0) c.slowT -= dt;
+      const sf = c.slowT > 0 ? c.slowF : 1;
+      c.ammo = Math.min(3, c.ammo + (dt * sf) / c.H.reload);
       const px = c.x, pz = c.z;
-      if (m.ai[c.team]) chiefAI(c, dt);
-      if (c.input.mx || c.input.mz) { move(c, c.input.mx * c.H.speed * dt, c.input.mz * c.H.speed * dt); if (c.fireCd <= 0) c.face = Math.atan2(c.input.mx, c.input.mz); }
+      if (c.dash) {
+        const d = c.dash, st = d.speed * dt;
+        move(c, d.dx * st, d.dz * st);
+        for (const e of [...units, ...chiefList]) {
+          if (e.team === c.team || e.dead || e.deployT > 0 || d.hit.has(e) || e.flying) continue;
+          if (dist(c, e) < c.radius + e.radius + 0.2) { d.hit.add(e); if (damage(e, d.dmg, c, 'super') && !e.dead) move(e, d.dx * 1.4, d.dz * 1.4); }
+        }
+        d.t -= dt;
+        if (d.t <= 0) c.dash = null;
+      } else {
+        if (m.ai[c.team]) chiefAI(c, dt);
+        if (c.input.mx || c.input.mz) { move(c, c.input.mx * c.H.speed * sf * dt, c.input.mz * c.H.speed * sf * dt); if (c.fireCd <= 0) c.face = Math.atan2(c.input.mx, c.input.mz); }
+      }
       if (m.clock - c.lastCombat > 3 && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * 0.08 * dt);
       c.vx = (c.x - px) / dt; c.vz = (c.z - pz) / dt;
     }
@@ -441,7 +500,9 @@ export function createClash(opts = {}) {
     for (const u of units.slice()) {
       if (u.dead) continue;
       if (u.deployT > 0) { u.deployT -= dt; if (u.deployT <= 0) events.push({ type: 'land', target: u }); continue; }
-      u.cd -= dt; u.think -= dt;
+      if (u.slowT > 0) u.slowT -= dt;
+      const uf = u.slowT > 0 ? u.slowF : 1;
+      u.cd -= dt * uf; u.think -= dt;
       const px = u.x, pz = u.z;
       if (u.target && (u.target.dead || (!u.target.isBuilding && edge(u, u.target) > AGGRO + 1))) u.target = null;
       if (!u.target || u.think <= 0) { u.think = 0.25; const t = acquire(u, AGGRO); if (t) u.target = t; }
@@ -450,7 +511,7 @@ export function createClash(opts = {}) {
         if (edge(u, T) <= u.range) {
           u.face = Math.atan2(T.x - u.x, T.z - u.z);
           if (u.cd <= 0) { u.cd = u.rate; events.push({ type: 'attack', src: u, target: T }); damage(T, u.dmg, u); }
-        } else if (u.speed > 0) steer(u, T, dt);
+        } else if (u.speed > 0) steer(u, T, dt * uf);
       }
       u.vx = (u.x - px) / dt; u.vz = (u.z - pz) / dt;
     }
