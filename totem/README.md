@@ -22,19 +22,31 @@ python3 -m http.server 8766          # depuis la racine du dépôt
 - **Ton Chef** : joystick pour bouger, bouton orange pour tirer (appui court = visée auto). K.O. → retour en 5 s.
 - **Gagner** : faire tomber le Totem adverse. Sinon, à 3:00, le plus de tours détruites gagne, puis les dégâts au Totem.
 
-## Les Chefs
+## Les Chefs et leur Super
 
-| Chef | Clan | Style |
-|---|---|---|
-| Capitaine Pompon | Peluches | lapin en peluche, lance-pompons à moyenne portée |
-| Brikko | Briques | golem de briques, coup large de près |
-| Ressort | Coffre à jouets | diable à ressort, bombes par-dessus les obstacles |
+Le Super se charge en touchant l'ennemi (bouton étoile, glisser pour viser, appui court = visée auto).
 
-## Les cartes
+| Chef | Clan | Style | Super | Débloqué |
+|---|---|---|---|---|
+| Capitaine Pompon | Peluches | lapin en peluche, tir moyen | Barrage de pompons (salve de 6) | dès le départ |
+| Brikko | Briques | golem de briques, coup large | Coup de bélier (charge qui repousse) | 60 trophées |
+| Ressort | Coffre à jouets | diable à ressort, bombes | Boîte surprise (méga-bombe, abîme les tours) | 150 trophées |
 
-Pions ×3 (3) · Nounours (5, tank) · Toupie (3, rapide) · Avion de papier (4, volant) · Robot à clé (4, tire aussi sur les volants) ·
-Catapulte (5, ne vise que les tours) · Bille (3, roule sur une ligne) · Pétard (4, dégâts de zone).
+## Les cartes (12, deck de 8)
+
+Base : Pions ×3 (3) · Nounours (5, tank) · Toupie (3, rapide) · Avion de papier (4, volant) · Robot à clé (4, tire sur les volants) ·
+Catapulte (5, vise les tours) · Bille (3, roule sur une ligne) · Pétard (4, zone).
+À débloquer : Petite voiture (2, fonce sur les tours, 30 trophées) · Boîte à musique (3, ralentit, 90) ·
+Ballon d'eau (4, volant, vise les tours, 120) · Dino en plastique (6, gros tank, 200).
 La mêlée ne touche pas les volants.
+
+## Progression
+
+- **Trophées** : +30 victoire, +5 égalité, −15 défaite. La route des trophées débloque Chefs et cartes.
+- **Or** : 60 / 30 / 15 + 10 par tour détruite. Il sert à **améliorer les cartes** (niveaux 1 à 5, +8 % de vie et de dégâts par niveau).
+- **Coffre à jouets** : s'ouvre en fin de partie avec les récompenses et les nouveautés débloquées.
+- **Bot** : son niveau de cartes et son habileté montent avec tes trophées.
+- **Tutoriel** : trois bulles d'aide au tout premier duel.
 
 ## Commandes ordinateur
 
@@ -51,7 +63,7 @@ touches 1 à 4 puis clic pour poser une carte, glisser-déposer aussi possible.
 ## Tests
 
 ```bash
-cd totem && npm test                   # 30 tests de la simulation (Node 22)
+cd totem && npm test                   # 54 tests : simulation, progression, miroir parfait des deux camps (Node 22)
 python3 -m http.server 8766 &          # depuis la racine, puis :
 node totem/test/navigateur.cjs         # bout en bout dans Chromium : cartes, Chef, pause, partie complète
 ```

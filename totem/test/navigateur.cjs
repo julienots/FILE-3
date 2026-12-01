@@ -14,11 +14,27 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + msg); if (!c) p
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }); watch(page);
   await page.goto(BASE + '/index.html'); await page.waitForTimeout(2500);
   ok(await page.evaluate(() => [...document.querySelectorAll('#lobby-avatar')].length === 1 && document.getElementById('lore').textContent.includes('veilleuse')), 'menu affiché avec le lore');
+  // écran Deck : impossible de repartir avec 7 cartes, retour possible à 8
+  await page.click('#btn-chiefs'); await page.waitForTimeout(400);
+  await page.click('#deck-row .tcard:nth-child(1)'); await page.waitForTimeout(150);
+  await page.click('#btn-back'); await page.waitForTimeout(150);
+  ok(await page.evaluate(() => window.__totem.state === 'select' && document.getElementById('deck-count').textContent === '7/8'), 'Deck : impossible de repartir avec 7 cartes');
+  await page.click('#collection .tcard:not(.locked)'); await page.waitForTimeout(150);
+  await page.click('#btn-back'); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => window.__totem.state === 'lobby'), 'Deck : retour au menu avec 8 cartes');
   await page.mouse.click(640, 300); // premier geste : le son démarre
   ok(await waitFor(page, () => window.__totem.music().current === 'veilleuse', 20000), 'la musique du menu « La Veilleuse » joue');
   await page.click('#btn-play');
   ok(await waitFor(page, () => window.__totem.input.enabled), 'le compte à rebours se termine');
   ok(await waitFor(page, () => window.__totem.music().current === 'tapis', 10000), 'la musique de duel « Bataille sur le tapis » joue');
+  ok(await page.evaluate(() => !document.getElementById('coach').hidden), 'premier duel : la bulle du tutoriel s\'affiche');
+  // Super : charge pleine puis appui sur le bouton étoile
+  await page.evaluate(() => { const m = window.__totem.match; m.chiefs[0].superC = 1; });
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(() => document.getElementById('joySuper').classList.contains('ready')), 'le bouton Super brille quand il est chargé');
+  const sbx = await (await page.$('#joySuper')).boundingBox();
+  await page.mouse.click(sbx.x + sbx.width / 2, sbx.y + sbx.height / 2); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => window.__totem.match.chiefs[0].superC === 0), 'appuyer sur le bouton étoile lance le Super');
   await page.evaluate(() => { window.__totem.match.players[0].energy = 10; });
   // glisser-déposer réel de la 1re carte sur son côté du tapis
   const card = await page.$('#hand .tcard:nth-child(1)');
@@ -102,7 +118,10 @@ const ok = (c, msg) => { console.log((c ? 'OK   ' : 'ÉCHEC ') + msg); if (!c) p
   }
   ok(await pa.evaluate(() => window.__totem.state === 'end'), 'le duel va au bout et l\'écran de fin s\'affiche');
   await pa.waitForTimeout(800);
+  await pa.waitForTimeout(1200);
   await pa.screenshot({ path: SHOTS + '/shots/n-end.png' });
+  ok(await pa.evaluate(() => document.getElementById('chest').classList.contains('open') && document.getElementById('rewards').classList.contains('out')), 'fin : le coffre s\'ouvre et montre les récompenses');
+  ok(await pa.evaluate(() => /^\+\d+$/.test(document.getElementById('end-gold').textContent)), 'fin : de l\'or est gagné');
   console.log('résultat', JSON.stringify(await pa.evaluate(() => ({ w: window.__totem.match.winner, d: window.__totem.match.destroyed, t: Math.round(window.__totem.match.timeLeft) }))));
   await pa.click('#btn-again');
   ok(await waitFor(pa, () => window.__totem.state === 'match' && window.__totem.match.timeLeft === 60, 5000), 'REJOUER relance un duel propre');
