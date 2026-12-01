@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="0" fill="#12333F"/>
+  <g transform="translate(56 56) scale(3.333)">
+    <circle cx="60" cy="60" r="56" fill="#12333F"/>
+    <circle cx="60" cy="60" r="50" fill="#EED9AE"/>
+    <clipPath id="c"><circle cx="60" cy="60" r="50"/></clipPath>
+    <g clip-path="url(#c)">
+      <path d="M0 70 Q15 58 30 70 T60 70 T90 70 T120 70 V120 H0Z" fill="#12333F"/>
+      <path d="M14 70 Q25 61 36 68" stroke="#9FD3C7" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="M60 18 C78 30 82 50 60 62 C38 50 42 30 60 18Z" fill="#E8674A" stroke="#1E1B18" stroke-width="4"/>
+    <circle cx="60" cy="42" r="9" fill="#EED9AE" stroke="#1E1B18" stroke-width="3"/>
+    <circle cx="57" cy="39" r="3" fill="#fff"/>
+    <circle cx="60" cy="60" r="56" fill="none" stroke="#1E1B18" stroke-width="5"/>
+  </g>
+</svg>

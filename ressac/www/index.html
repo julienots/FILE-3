@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#12333F">
+<title>Ressac</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 1. Intro Super Essence Studio (logo officiel, jamais redessiné) -->
+<section id="studio" class="ecran" aria-label="Super Essence Studio">
+  <div class="logo">
+    <img class="mot" id="logo-mot" alt="SuperEssence">
+    <img class="point" id="logo-point" alt="">
+    <span class="anneau"></span>
+    <span class="reflet" id="logo-reflet"></span>
+  </div>
+  <div class="studio-txt">STUDIO</div>
+</section>
+
+<!-- 2. Chargement de Ressac -->
+<section id="chargement" class="ecran cache" aria-live="polite">
+  <svg class="embleme" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-embleme"/></svg>
+  <h1 class="titre">Ressac<small>LA GUERRE DES MARÉES</small></h1>
+  <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="rempli" id="rempli"></div></div>
+  <div class="pct" id="pct">0 %</div>
+  <button class="bouton principal go" id="go">Toucher pour jouer</button>
+  <p class="astuce" id="astuce"></p>
+</section>
+
+<!-- 3. Menu -->
+<section id="menu" class="ecran cache">
+  <div class="menu-haut">
+    <svg class="embleme petit" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-embleme"/></svg>
+    <h1 class="titre">Ressac</h1>
+    <p class="sous-titre">Deux clans, cinq perles, une mer qui monte.</p>
+  </div>
+  <div class="menu-boutons">
+    <button class="bouton principal cache" id="b-reprendre">Reprendre la partie</button>
+    <button class="bouton principal" id="b-solo">Affronter le Récif</button>
+    <button class="bouton" id="b-duel">Duel à deux</button>
+    <button class="bouton" id="b-regles">Règles</button>
+    <button class="bouton" id="b-legende">Légende</button>
+    <button class="bouton discret" id="b-options">Options</button>
+  </div>
+  <p class="score-menu" id="score-menu"></p>
+</section>
+
+<!-- 4. Choix de la partie contre l'IA -->
+<section id="config" class="ecran cache">
+  <h2 class="titre-page">Affronter le Récif</h2>
+  <div class="groupe">
+    <p class="etiquette">Difficulté</p>
+    <div class="choix" id="choix-niveau">
+      <button class="pastille" data-v="facile">Mousse</button>
+      <button class="pastille" data-v="moyen">Matelot</button>
+      <button class="pastille" data-v="difficile">Amiral</button>
+    </div>
+    <p class="aide" id="aide-niveau"></p>
+  </div>
+  <div class="groupe">
+    <p class="etiquette">Ton clan</p>
+    <div class="choix" id="choix-camp">
+      <button class="pastille corail" data-v="1">Corailleurs<small>jouent en premier</small></button>
+      <button class="pastille brume" data-v="-1">Brumiers<small>jouent en second</small></button>
+    </div>
+  </div>
+  <button class="bouton principal" id="b-lancer">Prendre la mer</button>
+  <button class="bouton discret" data-retour>Retour</button>
+</section>
+
+<!-- 5. Partie -->
+<section id="partie" class="ecran cache">
+  <header class="bandeau haut" id="bandeau-haut"></header>
+  <div class="maree" id="maree">
+    <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><use href="#i-vague"/></svg>
+    <span id="maree-txt"></span>
+    <div class="maree-jauge"><div id="maree-jauge"></div></div>
+  </div>
+  <div class="plateau-zone">
+    <div class="plateau" id="plateau"></div>
+  </div>
+  <p class="consigne" id="consigne"></p>
+  <header class="bandeau bas" id="bandeau-bas"></header>
+  <nav class="actions">
+    <button class="bouton icone" id="b-menu-partie" aria-label="Pause"><svg viewBox="0 0 24 24"><use href="#i-pause"/></svg></button>
+    <button class="bouton vague" id="b-vague"><svg viewBox="0 0 24 24" class="ico"><use href="#i-vague"/></svg><span>Vague</span></button>
+    <button class="bouton icone" id="b-annuler" aria-label="Annuler le dernier coup"><svg viewBox="0 0 24 24"><use href="#i-annuler"/></svg></button>
+  </nav>
+</section>
+
+<!-- 6. Règles -->
+<section id="regles" class="ecran cache defile">
+  <div class="page">
+    <h2 class="titre-page">Règles</h2>
+    <div id="regles-contenu"></div>
+    <button class="bouton principal" data-retour>J'ai compris</button>
+  </div>
+</section>
+
+<!-- 7. Légende -->
+<section id="legende" class="ecran cache defile">
+  <div class="page recit">
+    <h2 class="titre-page">La légende du Ressac</h2>
+    <p>Avant les mondes, la Veilleuse laissa tomber une goutte d'Essence. Elle ne tomba pas sur la terre : elle tomba dans la mer. Là où elle toucha l'eau, un récif poussa, et sur ce récif, un archipel. On l'appela <b>Ressac</b>, parce que la mer y revient toujours.</p>
+    <p>Deux clans s'y installèrent. Les <b class="t-corail">Corailleurs</b> bâtissent avec le corail vivant : leurs maisons poussent d'une saison à l'autre, chaudes comme une braise. Les <b class="t-brume">Brumiers</b> naviguent dans le brouillard du matin et lisent les courants comme on lit une lettre.</p>
+    <p>Sous le sable dorment cinq <b>Perles de marée</b>. Chacune garde la voix de la mer. Celui qui la tient peut, une seule fois, lever une vague et repousser ce qui se trouve devant lui.</p>
+    <p>Chaque clan suit son <b>Capitaine</b>, qui porte la Conque, la coquille où l'on garde le nom de tous les ancêtres. Perdre la Conque, c'est perdre le droit de rester sur l'archipel.</p>
+    <p>Mais la mer monte. Deux fois par saison, la grande marée avale un anneau du récif et emporte ceux qui n'ont pas su reculer. Quand l'eau redescend, il ne reste qu'un clan sur le sable.</p>
+    <p class="citation">« Au Ressac, la mer reprend toujours ce qu'on lui laisse. »</p>
+    <button class="bouton principal" data-retour>Retour</button>
+  </div>
+</section>
+
+<!-- 8. Options -->
+<section id="options" class="ecran cache">
+  <h2 class="titre-page">Options</h2>
+  <div class="groupe options">
+    <label class="interrupteur"><span>Effets sonores</span><input type="checkbox" id="o-son"><i></i></label>
+    <label class="interrupteur"><span>Bruit de la mer</span><input type="checkbox" id="o-ambiance"><i></i></label>
+    <label class="interrupteur"><span>Vibrations</span><input type="checkbox" id="o-vibre"><i></i></label>
+    <label class="interrupteur"><span>Montrer les coups possibles</span><input type="checkbox" id="o-aide"><i></i></label>
+  </div>
+  <button class="bouton" id="b-intro">Revoir l'intro du studio</button>
+  <button class="bouton discret" id="b-confid">Confidentialité</button>
+  <button class="bouton principal" data-retour>Retour</button>
+  <p class="version">Ressac 1.0.0 · Super Essence Studio</p>
+</section>
+
+<section id="confidentialite" class="ecran cache defile">
+  <div class="page recit">
+    <h2 class="titre-page">Confidentialité</h2>
+    <p>Ressac fonctionne entièrement sur ton téléphone, sans connexion. Le jeu ne collecte, n'envoie et ne partage aucune donnée personnelle.</p>
+    <p>Seuls tes réglages, tes scores et la partie en cours sont enregistrés sur ton appareil. Désinstaller le jeu les efface.</p>
+    <p>Permission utilisée : vibration, uniquement pendant le jeu.</p>
+    <button class="bouton principal" data-retour>Retour</button>
+  </div>
+</section>
+
+<!-- Fenêtres -->
+<div id="voile" class="voile cache">
+  <div class="fenetre" id="fenetre" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="annonce" class="annonce" aria-live="assertive"></div>
+
+<!-- Icônes dessinées pour Ressac -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-embleme" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="56" fill="#12333F"/>
+      <circle cx="60" cy="60" r="50" fill="#EED9AE"/>
+      <path d="M10 70 Q25 58 40 70 T70 70 T100 70 T130 70 V120 H10Z" fill="#12333F" opacity=".9"/>
+      <path d="M14 70 Q25 61 36 68" stroke="#9FD3C7" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M60 18 C78 30 82 50 60 62 C38 50 42 30 60 18Z" fill="#E8674A" stroke="#1E1B18" stroke-width="4"/>
+      <circle cx="60" cy="42" r="9" fill="#EED9AE" stroke="#1E1B18" stroke-width="3"/>
+      <circle cx="57" cy="39" r="3" fill="#fff"/>
+      <circle cx="60" cy="60" r="56" fill="none" stroke="#1E1B18" stroke-width="5"/>
+    </symbol>
+    <symbol id="i-vague" viewBox="0 0 24 24">
+      <path d="M2 15c3-5 7-7 10-4 2 2 4 1 5-1 1 4-2 7-6 6-3-1-5 0-6 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M2 20c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-annuler" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4.5 12H15a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></symbol>
+    <symbol id="i-conque" viewBox="0 0 24 24">
+      <path d="M12 3c4 2 7 6 6 11-1 4-4 6-6 7-2-1-5-3-6-7-1-5 2-9 6-11z" fill="currentColor"/>
+      <path d="M12 6v13M8.5 9.5c1.5 1 5.5 1 7 0M7.6 13.5c2 1.2 6.8 1.2 8.8 0" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-perle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#FBF5E6" stroke="#1E1B18" stroke-width="2.2"/><circle cx="9.5" cy="9.5" r="2.4" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
