@@ -3,144 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contre-Chute — maquette</title>
+<title>Contre-Chute — maquette v2</title>
 <style>
-@font-face{font-family:Baloo;src:url(../../jeu/fonts/baloo2-800.woff2) format("woff2");font-weight:800}
-@font-face{font-family:Nunito;src:url(../../jeu/fonts/nunito.woff2) format("woff2")}
-:root{--deep:#0E2A2F;--moss:#4F8A5B;--ember:#E8823A;--bone:#EFE4CC;--danger:#C23B2A;--ink:#061416}
+@font-face{font-family:Cinzel;src:url(../fonts/cinzel-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Barlow;src:url(../fonts/barlow-condensed-500.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Barlow;src:url(../fonts/barlow-condensed-700.woff2) format("woff2");font-weight:700}
+:root{--night:#0B1416;--stone:#3A4646;--flame:#E07A2F;--bone:#D8CFC0;--rust:#9E2B1F}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#1a1a1a;font-family:Nunito,system-ui,sans-serif;color:var(--bone);display:flex;gap:28px;padding:28px;flex-wrap:wrap;justify-content:center}
-.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--deep);
-  box-shadow:0 0 0 10px #000,0 20px 50px rgba(0,0,0,.6)}
-.cap{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:13px;color:#999}
+body{background:#111;font-family:Barlow,sans-serif;color:var(--bone);display:flex;gap:28px;padding:28px;flex-wrap:wrap;justify-content:center}
 .wrap{position:relative}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--night);box-shadow:0 0 0 10px #000,0 20px 50px rgba(0,0,0,.6)}
+.phone>svg{position:absolute;inset:0}
+.cap{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:14px;color:#888}
 .safe{position:absolute;inset:47px 0 34px 0}
-h1,.big{font-family:Baloo,sans-serif;font-weight:800}
-.btn{font-family:Baloo,sans-serif;font-size:22px;color:var(--ink);background:var(--ember);border-radius:18px;height:60px;
-  display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #9c4f1c,0 9px 0 rgba(0,0,0,.35)}
-.btn.alt{background:var(--bone);box-shadow:0 5px 0 #a99d82,0 9px 0 rgba(0,0,0,.35)}
-.rings{position:absolute;inset:0;background:
-  repeating-radial-gradient(circle at 50% 120%,transparent 0 38px,rgba(239,228,204,.05) 38px 41px)}
-.fog{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(194,59,42,.55))}
-/* écran titre */
-.t-title{position:absolute;top:120px;left:0;right:0;text-align:center}
-.t-title h1{font-size:64px;line-height:.9;color:var(--bone);text-shadow:0 4px 0 var(--ink),0 8px 0 rgba(0,0,0,.3)}
-.t-title p{margin-top:14px;font-size:14px;letter-spacing:.3em;color:var(--moss);font-weight:800}
-.t-drop{position:absolute;top:330px;left:50%;transform:translateX(-50%)}
-.t-menu{position:absolute;left:32px;right:32px;bottom:60px;display:flex;flex-direction:column;gap:18px}
-.t-stats{display:flex;justify-content:space-between;font-size:13px;color:#b9b19f}
-/* écran jeu */
-.hud{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
-.pill{background:rgba(6,20,22,.75);border:2px solid #2b4a4f;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:800}
-.pill b{font-family:Baloo,sans-serif;color:var(--ember);font-size:18px}
-.pause{width:48px;height:48px;border-radius:14px;background:rgba(6,20,22,.75);border:2px solid #2b4a4f;display:flex;gap:6px;align-items:center;justify-content:center}
-.pause i{width:6px;height:18px;background:var(--bone);border-radius:3px}
-.alt-bar{position:absolute;right:10px;top:90px;bottom:120px;width:8px;border-radius:4px;background:#173a40}
-.alt-bar i{position:absolute;left:-4px;width:16px;height:16px;border-radius:50%;background:var(--ember);bottom:38%;box-shadow:0 0 10px var(--ember)}
-.alt-bar s{position:absolute;left:-3px;width:14px;height:4px;background:var(--moss);bottom:31%}
-.hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:13px;color:#b9b19f}
-/* menu anneaux */
-.m-head{position:absolute;top:16px;left:20px;right:20px;display:flex;align-items:center;gap:14px}
-.back{width:48px;height:48px;border-radius:14px;background:#173a40;display:flex;align-items:center;justify-content:center;font-size:24px}
-.m-head h1{font-size:30px}
-.list{position:absolute;top:84px;left:20px;right:20px;display:flex;flex-direction:column;gap:8px}
-.ring{display:flex;align-items:center;gap:14px;background:#123338;border:2px solid #1f454b;border-radius:18px;padding:9px 14px;box-shadow:0 4px 0 var(--ink)}
-.ring .n{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Baloo;font-size:20px;background:var(--moss);color:var(--ink)}
-.ring.lock{opacity:.45}.ring.lock .n{background:#2b4a4f;color:var(--bone)}
-.ring.cur{border-color:var(--ember)}.ring.cur .n{background:var(--ember)}
-.ring h3{font-family:Baloo;font-size:18px;line-height:1}
-.ring p{font-size:12px;color:#b9b19f;margin-top:3px}
-.ring .r{margin-left:auto;text-align:right;font-size:12px;color:#b9b19f}
-.ring .r b{display:block;color:var(--bone);font-size:15px}
-.modes{position:absolute;left:20px;right:20px;bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.modes .btn{font-size:17px;height:56px}
-.danger{background:var(--danger)!important;color:var(--bone)!important;box-shadow:0 5px 0 #7a2219,0 9px 0 rgba(0,0,0,.35)!important}
+.btn{height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;letter-spacing:.18em;text-transform:uppercase;
+  border:1px solid rgba(216,207,192,.35);background:rgba(11,20,22,.7);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.btn.main{background:var(--flame);color:#140c06;border:0}
+.btn.rust{background:var(--rust);border:0}
+/* titre */
+.t-title{position:absolute;top:96px;left:0;right:0;text-align:center}
+.t-title h1{font-family:Cinzel;font-size:46px;letter-spacing:.06em;line-height:1;text-shadow:0 2px 0 #000,0 0 30px rgba(224,122,47,.25)}
+.t-title p{margin-top:12px;font-size:15px;letter-spacing:.42em;color:#8d958f;font-weight:500}
+.t-menu{position:absolute;left:36px;right:36px;bottom:54px;display:flex;flex-direction:column;gap:14px}
+.t-stats{display:flex;justify-content:space-between;font-size:14px;color:#7f8782;letter-spacing:.08em;margin-top:6px}
+/* jeu */
+.hud{position:absolute;top:10px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;text-shadow:0 1px 3px #000}
+.hud .alt{font-family:Cinzel;font-size:30px;line-height:1}
+.hud .alt small{display:block;font-family:Barlow;font-size:13px;letter-spacing:.25em;color:#8d958f;margin-top:4px}
+.hud .falls{text-align:right;font-size:13px;letter-spacing:.2em;color:#8d958f}
+.hud .falls b{display:block;font-size:24px;color:var(--rust);letter-spacing:0}
+.pause{width:48px;height:48px;border:1px solid rgba(216,207,192,.35);display:flex;gap:7px;align-items:center;justify-content:center;margin-left:14px}
+.pause i{width:4px;height:16px;background:var(--bone)}
+.hint{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:14px;letter-spacing:.12em;color:#a59c8e}
+/* strates */
+.m-head{position:absolute;top:14px;left:20px;right:20px;display:flex;align-items:center;gap:16px}
+.back{width:48px;height:48px;border:1px solid rgba(216,207,192,.35);display:flex;align-items:center;justify-content:center;font-size:26px}
+.m-head h1{font-family:Cinzel;font-size:26px;letter-spacing:.05em}
+.list{position:absolute;top:80px;left:20px;right:20px}
+.st{display:flex;align-items:center;gap:14px;padding:11px 4px;border-bottom:1px solid rgba(216,207,192,.12)}
+.st .n{width:40px;font-family:Cinzel;font-size:20px;color:#8d958f;text-align:center}
+.st h3{font-weight:700;font-size:19px;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.st p{font-size:14px;color:#8d958f}
+.st .r{margin-left:auto;text-align:right;font-size:13px;color:#8d958f}
+.st .r b{display:block;color:var(--bone);font-size:16px}
+.st.cur{background:linear-gradient(90deg,rgba(224,122,47,.16),transparent);border-left:3px solid var(--flame)}
+.st.cur .n{color:var(--flame)}
+.st.lock{opacity:.38}
+.modes{position:absolute;left:20px;right:20px;bottom:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes .btn{font-size:16px;letter-spacing:.12em}
 </style>
 </head>
 <body>
 
-<!-- Écran 1 : titre -->
-<div class="wrap"><div class="phone">
-  <div class="rings"></div>
+<!-- 1. Titre : le gouffre vu d'en bas -->
+<div class="wrap"><div class="phone"><svg id="s1" width="390" height="844"></svg>
   <div class="safe">
-    <div class="t-title"><h1>Contre<br>-Chute</h1><p>600 MÈTRES · AUCUNE PITIÉ</p></div>
-    <svg class="t-drop" width="150" height="190" viewBox="0 0 150 190">
-      <ellipse cx="75" cy="180" rx="44" ry="8" fill="#061416" opacity=".6"/>
-      <circle cx="75" cy="110" r="70" fill="#E8823A" opacity=".12"/>
-      <path d="M75 20 C95 60 120 85 120 118 a45 45 0 0 1-90 0 C30 85 55 60 75 20Z" fill="#E8823A" stroke="#7a3a12" stroke-width="7"/>
-      <path d="M75 70 C85 90 95 100 95 118 a20 20 0 0 1-40 0 C55 100 65 90 75 70Z" fill="#FFC27A"/>
-      <circle cx="61" cy="118" r="7" fill="#061416"/><circle cx="89" cy="118" r="7" fill="#061416"/>
-      <circle cx="63" cy="115" r="2.5" fill="#EFE4CC"/><circle cx="91" cy="115" r="2.5" fill="#EFE4CC"/>
-    </svg>
-    <div class="t-menu">
-      <div class="btn">Remonter</div>
-      <div class="btn alt">Chute du jour</div>
-      <div class="t-stats"><span>Record : 214 m</span><span>Chutes : 1 287</span><span>Réglages</span></div>
-    </div>
-  </div>
-</div><div class="cap">1. Écran titre</div></div>
+    <div class="t-title"><h1>CONTRE-CHUTE</h1><p>LE GOUFFRE DE VARDANE</p></div>
+    <div class="t-menu"><div class="btn main">Remonter</div><div class="btn">Tronçon du jour</div>
+      <div class="t-stats"><span>RECORD 214 M</span><span>1 287 CHUTES</span><span>RÉGLAGES</span></div></div>
+  </div></div><div class="cap">1. Écran titre</div></div>
 
-<!-- Écran 2 : jeu -->
-<div class="wrap"><div class="phone">
-  <svg width="390" height="844" style="position:absolute;inset:0">
-    <defs><radialGradient id="glow"><stop offset="0" stop-color="#E8823A" stop-opacity=".45"/><stop offset="1" stop-color="#E8823A" stop-opacity="0"/></radialGradient></defs>
-    <!-- plan du fond : parois -->
-    <rect width="390" height="844" fill="#0E2A2F"/>
-    <g fill="#0a2125"><path d="M0 0h70v844H0z"/><path d="M320 0h70v844h-70z"/>
-      <circle cx="60" cy="200" r="40"/><circle cx="335" cy="420" r="50"/><circle cx="55" cy="640" r="45"/></g>
-    <g fill="none" stroke="#EFE4CC" stroke-opacity=".06" stroke-width="3"><circle cx="195" cy="300" r="60"/><circle cx="195" cy="300" r="95"/><circle cx="195" cy="300" r="130"/></g>
-    <!-- plan de jeu : parois latérales -->
-    <path d="M0 0h40v844H0z" fill="#1c3f44"/><path d="M350 0h40v844h-40z" fill="#1c3f44"/>
-    <path d="M40 0v844" stroke="#061416" stroke-width="6"/><path d="M350 0v844" stroke="#061416" stroke-width="6"/>
-    <!-- plateformes -->
-    <g stroke="#061416" stroke-width="5">
-      <rect x="40" y="690" width="140" height="26" rx="10" fill="#4F8A5B"/>
-      <rect x="230" y="560" width="80" height="22" rx="9" fill="#4F8A5B"/>
-      <rect x="90" y="420" width="64" height="20" rx="8" fill="#8a7b5e" stroke-dasharray="10 6"/>
-      <rect x="250" y="270" width="100" height="22" rx="9" fill="#4F8A5B"/>
-      <rect x="40" y="150" width="70" height="22" rx="9" fill="#4F8A5B"/>
-    </g>
-    <path d="M240 582l10 14 10-14 10 14 10-14 10 14 10-14" fill="#C23B2A" stroke="#061416" stroke-width="3"/>
-    <!-- braise / foyer -->
-    <g transform="translate(290 238)"><path d="M0 22l-12 10h24z" fill="#3a2a20"/><path d="M0-4c8 10 10 16 6 24h-12c-4-8-2-14 6-24z" fill="#E8823A"/></g>
-    <!-- goutte + visée -->
-    <circle cx="110" cy="660" r="90" fill="url(#glow)"/>
-    <path d="M110 640 Q150 560 190 520" fill="none" stroke="#EFE4CC" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
-    <path d="M110 632c10 14 18 22 18 32a18 18 0 0 1-36 0c0-10 8-18 18-32z" fill="#E8823A" stroke="#7a3a12" stroke-width="4"/>
-    <circle cx="104" cy="666" r="3" fill="#061416"/><circle cx="116" cy="666" r="3" fill="#061416"/>
-    <!-- doigt : lance-pierre -->
-    <circle cx="200" cy="790" r="34" fill="none" stroke="#EFE4CC" stroke-opacity=".35" stroke-width="3"/>
-    <line x1="200" y1="790" x2="150" y2="840" stroke="#EFE4CC" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="150" cy="840" r="14" fill="#EFE4CC" fill-opacity=".5"/>
-    <!-- premier plan : racines -->
-    <path d="M390 90c-40 30-60 20-80 60s-10 60-30 80" fill="none" stroke="#06181a" stroke-width="14" stroke-linecap="round"/>
-  </svg>
-  <div class="fog"></div>
+<!-- 2. En jeu : vraie perspective -->
+<div class="wrap"><div class="phone"><svg id="s2" width="390" height="844"></svg>
   <div class="safe">
-    <div class="hud"><div class="pill">Anneau 3 · <b>212 m</b></div><div class="pill">Chutes <b>48</b></div><div class="pause"><i></i><i></i></div></div>
-    <div class="alt-bar"><s></s><i></i></div>
-    <div class="hint">Glisse vers l'arrière, lâche pour bondir</div>
-  </div>
-</div><div class="cap">2. En jeu (anneau du vent)</div></div>
+    <div class="hud"><div class="alt">212 m<small>STRATE III · LE TIRAGE</small></div>
+      <div style="display:flex"><div class="falls">CHUTES<b>48</b></div><div class="pause"><i></i><i></i></div></div></div>
+    <div class="hint">TIRE VERS L'ARRIÈRE · LÂCHE POUR BONDIR</div>
+  </div></div><div class="cap">2. En jeu (strate du vent)</div></div>
 
-<!-- Écran 3 : anneaux et modes -->
-<div class="wrap"><div class="phone">
-  <div class="rings" style="opacity:.6"></div>
+<!-- 3. Strates et modes -->
+<div class="wrap"><div class="phone"><svg id="s3" width="390" height="844"></svg>
   <div class="safe">
-    <div class="m-head"><div class="back">‹</div><h1>Le Puits</h1></div>
+    <div class="m-head"><div class="back">‹</div><h1>LES STRATES</h1></div>
     <div class="list">
-      <div class="ring"><div class="n">1</div><div><h3>La Margelle</h3><p>Viser, bondir, s'accrocher</p></div><div class="r"><b>0:41</b>3 chutes</div></div>
-      <div class="ring"><div class="n">2</div><div><h3>Pierres molles</h3><p>Les parois s'effritent</p></div><div class="r"><b>4:12</b>61 chutes</div></div>
-      <div class="ring cur"><div class="n">3</div><div><h3>Le Souffle</h3><p>Vent latéral par rafales</p></div><div class="r"><b>en cours</b>48 chutes</div></div>
-      <div class="ring lock"><div class="n">4</div><div><h3>Givre</h3><p>On glisse, on ne s'arrête plus</p></div></div>
-      <div class="ring lock"><div class="n">5</div><div><h3>Contre-courant</h3><p>Les bonds s'inversent</p></div></div>
-      <div class="ring lock"><div class="n">6</div><div><h3>Le Métronome</h3><p>Plateformes au rythme</p></div></div>
-      <div class="ring lock"><div class="n">7</div><div><h3>L'Oubli monte</h3><p>La brume te pourchasse</p></div></div>
-      <div class="ring lock"><div class="n">8</div><div><h3>La Mèche</h3><p>Tout à la fois</p></div></div>
+      <div class="st"><div class="n">I</div><div><h3>La Fosse</h3><p>Viser, bondir, s'agripper</p></div><div class="r"><b>0:41</b>3 chutes</div></div>
+      <div class="st"><div class="n">II</div><div><h3>Les Étais</h3><p>Le bois pourri cède</p></div><div class="r"><b>4:12</b>61 chutes</div></div>
+      <div class="st cur"><div class="n">III</div><div><h3>Le Tirage</h3><p>Courants d'air latéraux</p></div><div class="r"><b>en cours</b>48 chutes</div></div>
+      <div class="st lock"><div class="n">IV</div><div><h3>La Glacière</h3><p>On glisse sans s'arrêter</p></div></div>
+      <div class="st lock"><div class="n">V</div><div><h3>Les Pompes</h3><p>Des jets renvoient les bonds</p></div></div>
+      <div class="st lock"><div class="n">VI</div><div><h3>Les Engrenages</h3><p>Plateformes en rythme</p></div></div>
+      <div class="st lock"><div class="n">VII</div><div><h3>La Suie</h3><p>Le gaz monte et te pourchasse</p></div></div>
+      <div class="st lock"><div class="n">VIII</div><div><h3>Le Phare</h3><p>Tout à la fois</p></div></div>
     </div>
-    <div class="modes"><div class="btn alt">Fantôme</div><div class="btn danger">Sans Braise</div></div>
-  </div>
-</div><div class="cap">3. Anneaux et modes</div></div>
+    <div class="modes"><div class="btn">Fantôme</div><div class="btn rust">Sans lanterne</div></div>
+  </div></div><div class="cap">3. Strates et modes</div></div>
 
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(svg,tag,a){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function mix(h,k,t=[224,122,47],w=0){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255];
+  return'rgb('+c.map((v,i)=>Math.round(Math.min(255,v*k+t[i]*w))).join(',')+')'}
+function defs(svg){svg.innerHTML=`<defs>
+<radialGradient id="glow${svg.id}"><stop offset="0" stop-color="#E07A2F" stop-opacity=".5"/><stop offset=".4" stop-color="#E07A2F" stop-opacity=".12"/><stop offset="1" stop-color="#E07A2F" stop-opacity="0"/></radialGradient>
+<linearGradient id="soot${svg.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".6" stop-color="#1a0806" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity=".95"/></linearGradient>
+<linearGradient id="fade${svg.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1416"/><stop offset=".35" stop-color="#0B1416" stop-opacity="0"/></linearGradient></defs>`}
+// Silhouette de l'allumeur (capuche, manteau, lanterne)
+function climber(svg,x,y,s,pose){const g=el(svg,'g',{transform:`translate(${x} ${y}) scale(${s})`});
+  g.innerHTML=`<path d="M0-46c7 0 11 6 11 13 0 4-2 7-3 9l8 22c2 6-1 9-5 9l2 21h-5l-3-17-3 17h-5l1-21c-5 0-8-3-6-9l7-22c-2-2-3-5-3-9 0-7 4-13 11-13z" fill="#05090a"/>
+  <path d="M-4-36c2-3 7-3 9 0" stroke="#E07A2F" stroke-opacity=".35" stroke-width="1.5" fill="none"/>
+  <path d="M10 4l5 2v9h-8v-9z" fill="#E07A2F"/><circle cx="11" cy="10" r="10" fill="#E07A2F" opacity=".25"/>`;return g}
+
+/* ---------- Écran 2 : scène projetée en perspective ---------- */
+(function(){const s=document.getElementById('s2');defs(s);
+const cam={x:0,y:7.2,z:10},f=470,cx=195,cy=400,L={x:-1.2,y:2.6};
+const P=(x,y,z)=>[cx+f*(x-cam.x)/(cam.z-z),cy-f*(y-cam.y)/(cam.z-z)];
+const poly=(pts,fill,extra={})=>el(s,'polygon',Object.assign({points:pts.map(p=>P(...p).join(',')).join(' '),fill},extra));
+const lit=(x,y)=>Math.max(0,1.25-Math.hypot(x-L.x,y-L.y)/6.5);
+el(s,'rect',{width:390,height:844,fill:'#0B1416'});
+// paroi du fond : assises de pierre
+const ZB=-4;poly([[-5,-6,ZB],[5,-6,ZB],[5,26,ZB],[-5,26,ZB]],'#121d1f');
+for(let y=-6;y<26;y+=1.1){const a=P(-5,y,ZB),b=P(5,y,ZB);el(s,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#0a1214','stroke-width':2});
+  for(let x=-5+(Math.round(y*10)%2?.6:0);x<5;x+=1.4){const c=P(x,y,ZB),d=P(x,y+1.1,ZB);el(s,'line',{x1:c[0],y1:c[1],x2:d[0],y2:d[1],stroke:'#0a1214','stroke-width':1.5})}}
+// parois latérales (faces internes visibles grâce à la perspective)
+[[-3.9,1],[3.9,-1]].forEach(([X])=>{for(let y=-6;y<26;y+=1.1){const k=mix('#3A4646',.55+lit(X,y)*.6,undefined,lit(X,y)*.25);
+  poly([[X,y,ZB],[X,y,1.6],[X,y+1.1,1.6],[X,y+1.1,ZB]],k,{stroke:'#0a1214','stroke-width':1.5})}});
+// boîte 3D : faces visibles selon la position de la caméra
+function box(x0,x1,y0,y1,z0,z1,col,rot){const l=lit((x0+x1)/2,(y0+y1)/2),c=k=>mix(col,k*(.45+l*.8),undefined,l*.35*k);
+  if(y1<cam.y)poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],c(1.25));
+  if(x0>cam.x)poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]],c(.6));
+  if(x1<cam.x)poly([[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0]],c(.6));
+  poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],c(.9),{stroke:'#05090a','stroke-width':1.5,'stroke-dasharray':rot?'6 5':'none'})}
+// échafaudage du fond (plan intermédiaire)
+for(let y=-2;y<24;y+=3.2){box(-3.9,3.9,y,y+.18,-3,-2.7,'#2b2a24')}
+box(-2.6,-2.3,-6,26,-3,-2.6,'#2b2a24');box(2.2,2.5,-6,26,-3,-2.6,'#2b2a24');
+// plan de jeu
+box(-3.9,-0.6,1,1.6,-1,1,'#3A4646');                // corniche de départ
+box(1.2,2.8,4.6,5,-.8,.8,'#4a3a2a');                 // poutre
+for(let x=1.3;x<2.75;x+=.24){poly([[x,4.6,.8],[x+.24,4.6,.8],[x+.12,4.15,.8]],'#9E2B1F',{stroke:'#05090a','stroke-width':1})} // pics sous la poutre
+box(-2.6,-1.4,8,8.35,-.7,.7,'#4a3a2a',true);         // étai pourri
+box(1.6,3.9,11.2,11.7,-1,1,'#3A4646');               // palier de la lanterne
+box(-3.9,-2.2,14.6,15,-1,1,'#3A4646');
+// lanterne relais (losange)
+(()=>{const [x,y]=P(2.9,12.3,0);el(s,'circle',{cx:x,cy:y,r:30,fill:'url(#glows2)'});
+  el(s,'path',{d:`M${x} ${y-14}l8 12-8 12-8-12z`,fill:'#1a1210',stroke:'#E07A2F','stroke-width':2})})();
+// rafales de vent
+for(const[y,o]of[[6.5,.25],[7.3,.15],[9.8,.2]]){const a=P(-3.6,y,0),b=P(3.6,y,0);
+  el(s,'path',{d:`M${a[0]} ${a[1]}q60-10 120 0t120 0`,stroke:'#D8CFC0','stroke-opacity':o,'stroke-width':1.5,fill:'none','stroke-dasharray':'30 14'})}
+// allumeur + visée
+const [px,py]=P(L.x,1.6,0);el(s,'circle',{cx:px,cy:py-20,r:150,fill:'url(#glows2)'});
+el(s,'path',{d:`M${px+6} ${py-30}q40-90 95-120`,stroke:'#D8CFC0','stroke-width':3,fill:'none','stroke-dasharray':'2 11','stroke-linecap':'round'});
+climber(s,px,py-25,.92);
+// suie qui monte
+el(s,'rect',{x:0,y:600,width:390,height:244,fill:'url(#soots2)'});
+// premier plan : chaîne et poutre qui passent devant la caméra
+for(let i=0;i<16;i++){const [x,y]=P(1.2,-1+i*.9,6.5);el(s,'ellipse',{cx:x,cy:y,rx:9,ry:20,fill:'none',stroke:'#05090a','stroke-width':7})}
+poly([[-6,13.2,6],[1.5,15.8,6],[1.5,16.8,6],[-6,14.2,6]],'#05090a');
+el(s,'rect',{width:390,height:844,fill:'url(#fades2)'});
+// geste du doigt
+el(s,'circle',{cx:250,cy:740,r:30,fill:'none',stroke:'#D8CFC0','stroke-opacity':.3,'stroke-width':2});
+el(s,'line',{x1:250,y1:740,x2:205,y2:792,stroke:'#D8CFC0','stroke-opacity':.4,'stroke-width':3});
+el(s,'circle',{cx:205,cy:792,r:12,fill:'#D8CFC0','fill-opacity':.4})})();
+
+/* ---------- Écran 1 : puits vu en contre-plongée ---------- */
+(function(){const s=document.getElementById('s1');defs(s);el(s,'rect',{width:390,height:844,fill:'#0B1416'});
+const vx=195,vy=250;
+el(s,'circle',{cx:vx,cy:vy,r:700,fill:'url(#glows1)',opacity:.35});
+for(let i=16;i>=0;i--){const t=Math.pow(i/16,1.6),rx=18+t*420,ry=8+t*150,y=vy+t*520;
+  el(s,'ellipse',{cx:vx,cy:y,rx,ry,fill:'none',stroke:mix('#3A4646',.35+(1-t)*.5,undefined,(1-t)*.3),'stroke-width':2+t*16})}
+el(s,'circle',{cx:vx,cy:vy,r:70,fill:'url(#glows1)'});el(s,'path',{d:`M${vx} ${vy-9}l6 9-6 9-6-9z`,fill:'#E07A2F'});
+for(const[a,b]of[[[-40,430],[430,380]],[[260,200],[420,170]]])
+  el(s,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#05090a','stroke-width':12});
+el(s,'circle',{cx:195,cy:520,r:110,fill:'url(#glows1)'});climber(s,195,535,1.5);
+el(s,'rect',{x:0,y:520,width:390,height:324,fill:'url(#soots1)'})})();
+
+/* ---------- Écran 3 : fond ---------- */
+(function(){const s=document.getElementById('s3');defs(s);el(s,'rect',{width:390,height:844,fill:'#0B1416'});
+for(let y=0;y<844;y+=34)el(s,'line',{x1:0,y1:y,x2:390,y2:y,stroke:'#0f1b1d','stroke-width':2})})();
+</script>
 </body>
 </html>
