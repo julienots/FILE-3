@@ -18,6 +18,7 @@
         <div class="avatar" id="lobby-avatar"></div>
         <div><div class="ol name">Toi</div><div class="trophies"><span class="cup"></span><b class="ol" id="trophies">0</b></div></div>
       </div>
+      <div class="chip gold-chip"><span class="coin"></span><b class="ol" id="gold">0</b></div>
       <button class="btn round" id="btn-settings" aria-label="Réglages"><span class="gear"></span></button>
     </header>
     <div class="logo">
@@ -29,7 +30,8 @@
       <div class="ol chief-name" id="lobby-name">CAPITAINE POMPON</div>
       <div class="ol chief-role" id="lobby-role">Lapin en peluche</div>
     </div>
-    <button class="btn btn-blue side" id="btn-chiefs"><span class="ol">CHEFS</span></button>
+    <button class="btn btn-blue side" id="btn-chiefs"><span class="ol">DECK</span><span class="badge ol" id="deck-badge" hidden>!</span></button>
+    <div class="road" id="road"><div class="road-lbl ol" id="road-lbl">Route des trophées</div><div class="road-bar"><i id="road-fill"></i></div><div class="road-next" id="road-next"></div></div>
     <div class="play-zone">
       <div class="mode-card">
         <div class="ol mode-title">DUEL DU TAPIS</div>
@@ -42,15 +44,25 @@
   <section id="select" class="screen" hidden>
     <header class="select-head">
       <button class="btn round btn-back" id="btn-back" aria-label="Retour"><span class="arrow"></span></button>
-      <div class="ol select-title">CHOISIS TON CHEF</div>
+      <div class="ol select-title">TON DECK</div>
+      <div class="chip gold-chip"><span class="coin"></span><b class="ol" id="gold2">0</b></div>
     </header>
-    <div class="cards-select" id="chief-cards"></div>
-    <div class="deck-row" id="deck-row"></div>
+    <div class="deck-screen">
+      <div class="col-chiefs"><div class="ol sub-title">Chef</div><div id="chief-cards" class="chief-list"></div></div>
+      <div class="col-cards">
+        <div class="ol sub-title">Deck <span id="deck-count">8/8</span> · touche une carte pour l'ajouter ou la retirer</div>
+        <div class="deck-slots" id="deck-row"></div>
+        <div class="ol sub-title">Collection</div>
+        <div class="collection" id="collection"></div>
+      </div>
+    </div>
+    <div class="card-info" id="card-info" hidden></div>
   </section>
 
   <section id="hud" hidden>
     <div id="zone">
       <div class="joy move" id="joyL"><div class="knob"></div></div>
+      <div class="joy sup" id="joySuper"><div class="fill" id="superFill"></div><div class="knob"><span class="star"></span></div><div class="sup-lbl ol" id="sup-lbl">SUPER</div></div>
       <div class="joy atk" id="joyA"><div class="ammo"><i></i><i></i><i></i></div><div class="ring"></div><div class="knob"><span class="crosshair"></span></div></div>
     </div>
     <div class="topinfo">
@@ -67,6 +79,7 @@
     <div class="respawn ol" id="respawn" hidden>Ton Chef revient dans 5</div>
     <div class="hint" id="hint">Glisse une carte sur ton côté du tapis · Joystick : ton Chef · Bouton orange : tirer</div>
     <div class="drag-ghost" id="drag-ghost" hidden></div>
+    <div class="coach" id="coach" hidden><div class="coach-txt ol" id="coach-txt"></div><div class="coach-arrow"></div></div>
   </section>
 
   <div id="plates"></div>
@@ -97,7 +110,11 @@
     <div class="end-banner ol" id="end-title">VICTOIRE !</div>
     <div class="end-stars"><span id="end-s0" class="ol">0</span><span class="star-ico big"></span><span class="ol">–</span><span class="star-ico big red"></span><span id="end-s1" class="ol">0</span></div>
     <div class="end-line ol" id="end-line"></div>
-    <div class="end-trophies"><span class="cup"></span><b class="ol" id="end-trophies">+30</b></div>
+    <div class="chest-zone" id="chest-zone">
+      <div class="chest" id="chest"><div class="chest-lid"></div><div class="chest-body"><span class="lock"></span></div></div>
+      <div class="rewards" id="rewards"><div class="rw"><span class="cup"></span><b class="ol" id="end-trophies">+30</b></div><div class="rw"><span class="coin"></span><b class="ol" id="end-gold">+60</b></div></div>
+      <div class="unlock ol" id="unlock" hidden></div>
+    </div>
     <div class="end-buttons">
       <button class="btn btn-blue" id="btn-lobby"><span class="ol">MENU</span></button>
       <button class="btn btn-yellow" id="btn-again"><span class="ol">REJOUER</span></button>

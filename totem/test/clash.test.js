@@ -401,7 +401,7 @@ test('Super de Ressort : la méga-bombe abîme aussi les tours', () => {
   const hp = tower.hp;
   assert.ok(m.fire(c, 0, -6, 'super'));
   step(m, 1.5);
-  assert.ok(hp - tower.hp >= 600, `dégâts à la tour : ${hp - tower.hp}`);
+  assert.ok(hp - tower.hp >= CHIEFS.ressort.super.bdmg, `dégâts à la tour : ${hp - tower.hp}`);
 });
 
 // ---------- Nouvelles cartes ----------
@@ -464,4 +464,17 @@ test('un bot habile bat un bot débutant la plupart du temps', () => {
     if (m.winner === 0) w++; else if (m.winner === 1) d++;
   }
   assert.ok(w > d * 1.5, `habile ${w} / débutant ${d}`);
+});
+
+test('résolution simultanée : deux camps en miroir restent en miroir (hasard figé)', () => {
+  for (const ch of ['pompon', 'brikko', 'ressort']) {
+    const m = createClash({ chiefs: [ch, ch], ai: [true, true], seed: 1, rng: () => 0.37 });
+    for (let i = 0; i < 30 * 8; i++) {
+      m.update(1 / 30); m.drain();
+      const [a, b] = m.chiefs;
+      if (a.dead !== b.dead) assert.fail(`${ch} : un seul Chef est tombé à t=${m.clock.toFixed(2)}`);
+      if (!a.dead) assert.ok(Math.abs(a.x + b.x) < 1e-6 && Math.abs(a.z + b.z) < 1e-6, `${ch} t=${m.clock.toFixed(2)} : (${a.x.toFixed(3)},${a.z.toFixed(3)}) vs (${b.x.toFixed(3)},${b.z.toFixed(3)})`);
+      assert.equal(m.units.filter((u) => u.team === 0).length, m.units.filter((u) => u.team === 1).length, `${ch} : autant d'unités`);
+    }
+  }
 });

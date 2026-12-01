@@ -302,3 +302,73 @@ html, body { background: var(--night); }
 .joy.atk .ammo i { width: 22px; height: 10px; border: 2.5px solid var(--o); border-radius: 5px; background: linear-gradient(90deg, #ffb13a calc(var(--f, 1) * 100%), #3b2a3f 0); box-shadow: 0 2px 0 var(--o); }
 .joy.atk.empty .knob { filter: grayscale(.8) brightness(.75); }
 .joy.atk .knob { transition: filter .15s; }
+
+/* ================= Progression, deck, Super, coffre, tutoriel ================= */
+.coin { display: inline-block; width: 20px; height: 20px; border-radius: 50%; vertical-align: -4px; margin-right: 4px; background: radial-gradient(circle at 35% 30%, #fff3a0, #ffd84a 45%, #e09a00); border: 2px solid var(--o); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+.gold-chip { padding: 6px 12px; font-size: 18px; margin-left: 8px; margin-right: auto; }
+.btn .badge { position: absolute; top: -10px; right: -10px; width: 26px; height: 26px; border-radius: 50%; background: #ff3b4e; border: 3px solid var(--o); display: grid; place-items: center; font-size: 15px; animation: pulse .5s infinite alternate; }
+.btn.disabled { filter: grayscale(.8) brightness(.8); }
+.road { position: absolute; left: calc(18px + var(--sl)); bottom: calc(18px + var(--sb)); width: min(270px, 34vw); pointer-events: auto; background: rgba(20,24,69,.7); border: 2px solid rgba(255,255,255,.18); border-radius: 14px; padding: 8px 10px; }
+.road-lbl { font-size: 13px; margin-bottom: 5px; }
+.road-bar { height: 12px; border: 2.5px solid var(--o); border-radius: 7px; background: #2a1d3f; overflow: hidden; }
+.road-bar i { display: block; height: 100%; background: linear-gradient(#fff3a0, #ffd84a 55%, #f0a800); }
+.road-next { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; }
+.road-next img { width: 34px; height: 34px; object-fit: contain; }
+@media (max-height: 480px) and (orientation: landscape) { .road { display: none; } }
+
+.deck-screen { position: absolute; top: calc(64px + var(--st)); bottom: calc(8px + var(--sb)); left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); gap: 14px; pointer-events: auto; overflow: hidden; }
+.sub-title { font-size: 15px; margin: 2px 0 6px; }
+#deck-count.warn { color: #ff6b78; animation: pulse .15s 4 alternate; }
+.chief-list { display: flex; flex-direction: column; gap: 8px; }
+.chief-card { flex: none; display: grid; grid-template-columns: 54px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; padding: 6px 8px; text-align: left; }
+.chief-card img { grid-row: 1 / 4; width: 54px; height: 54px; object-fit: contain; }
+.chief-card .cn { font-size: 15px; } .chief-card .cl { font-size: 11.5px; } .chief-card .cs { font: 700 11px system-ui, sans-serif; color: #fff; text-shadow: 0 1px 0 var(--o); }
+.chief-card.locked { filter: grayscale(.85) brightness(.7); }
+.col-cards { overflow-y: auto; padding-right: 4px; }
+.deck-slots, .collection { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.deck-slots .tcard, .collection .tcard { width: 72px; height: 92px; cursor: pointer; }
+.tcard.empty { border-style: dashed; background: rgba(255,255,255,.08); box-shadow: none; }
+.tcard.empty::before, .tcard.empty::after { display: none; }
+.tcard.locked { filter: grayscale(1) brightness(.6); }
+.tcard .lvl { position: absolute; right: 3px; top: 3px; z-index: 2; font-size: 10px; background: rgba(27,31,59,.75); border-radius: 6px; padding: 1px 4px; }
+.card-info { position: absolute; right: calc(14px + var(--sr)); bottom: calc(12px + var(--sb)); width: min(300px, 44vw); pointer-events: auto; background: linear-gradient(#5a63c8, #2e3590); border: 3px solid var(--o); border-radius: 16px; padding: 10px 12px; box-shadow: 0 5px 0 var(--o); display: grid; gap: 6px; animation: pop .25s; }
+.ci-title { font-size: 17px; } .ci-desc { font: 700 12.5px/1.35 system-ui, sans-serif; text-shadow: 0 1px 0 var(--o); } .ci-max { color: #ffd84a; }
+.up-btn { font-size: 17px; padding: 8px 14px; }
+@media (max-height: 480px) { .deck-slots .tcard, .collection .tcard { width: 58px; height: 74px; } .deck-screen { top: calc(54px + var(--st)); grid-template-columns: minmax(0, 180px) minmax(0, 1fr); } .chief-card img { width: 42px; height: 42px; } .chief-card { grid-template-columns: 42px 1fr; } }
+
+/* bouton Super */
+.joy.sup { width: 82px; height: 82px; right: calc(176px + var(--sr)); bottom: calc(26px + var(--sb)); }
+.joy.sup .knob { width: 60px; height: 60px; }
+.joy.sup .sup-lbl { position: absolute; left: 50%; bottom: -18px; translate: -50% 0; font-size: 10px; white-space: nowrap; }
+.joy.sup.pop { animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+@media (max-width: 760px) and (orientation: landscape) { .joy.sup { right: 140px; width: 70px; height: 70px; } .joy.sup .knob { width: 50px; height: 50px; } }
+
+/* coffre de récompense */
+.chest-zone { display: grid; justify-items: center; gap: 6px; }
+.chest { position: relative; width: 120px; height: 96px; }
+.chest-body { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; border: 4px solid var(--o); border-radius: 10px; background: linear-gradient(#b46cff, #7a3ad6); box-shadow: inset 0 -8px 0 rgba(0,0,0,.2), 0 6px 0 var(--o); }
+.chest-body .lock { position: absolute; left: 50%; top: 10px; translate: -50% 0; width: 22px; height: 26px; border-radius: 6px; background: linear-gradient(#fff3a0, #ffd84a); border: 3px solid var(--o); }
+.chest-lid { position: absolute; left: -4px; right: -4px; top: 6px; height: 34px; border: 4px solid var(--o); border-radius: 14px 14px 6px 6px; background: linear-gradient(#d39bff, #9a5ae6); transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.3,1.6,.5,1); z-index: 1; }
+.chest.gold .chest-body { background: linear-gradient(#ffd84a, #e09a00); } .chest.gold .chest-lid { background: linear-gradient(#fff3a0, #ffc21a); }
+.chest.bounce { animation: chestBounce .5s cubic-bezier(.3,1.8,.5,1); }
+.chest.open .chest-lid { transform: translateY(-22px) rotate(-28deg); }
+.chest.open::after { content: ''; position: absolute; left: 50%; top: 30px; width: 160px; height: 160px; translate: -50% -50%; background: radial-gradient(circle, rgba(255,243,160,.9), transparent 65%); z-index: -1; animation: pop .4s; }
+@keyframes chestBounce { 0% { transform: scale(1); } 40% { transform: scale(1.18, .82); } 70% { transform: scale(.92, 1.1) translateY(-14px); } 100% { transform: scale(1); } }
+.rewards { display: flex; gap: 18px; font-size: 28px; opacity: 0; transform: translateY(20px) scale(.6); transition: all .45s cubic-bezier(.2,1.6,.4,1); }
+.rewards.out { opacity: 1; transform: none; }
+.unlock { font-size: 20px; color: #5effa0; opacity: 0; transform: scale(.4); transition: all .5s cubic-bezier(.2,1.6,.4,1) .2s; }
+.unlock.out { opacity: 1; transform: none; }
+@media (max-height: 460px) { .chest { transform: scale(.75); height: 76px; } .rewards { font-size: 22px; } }
+
+/* bulle du tutoriel */
+.coach { position: absolute; max-width: 280px; pointer-events: none; background: #fff8e8; color: var(--o); border: 3px solid var(--o); border-radius: 16px; padding: 10px 14px; box-shadow: 0 5px 0 var(--o); animation: pop .35s cubic-bezier(.2,1.6,.4,1), bob 1.2s ease-in-out .35s infinite; }
+.coach .coach-txt { color: #fff; font-size: 16px; line-height: 1.2; }
+.coach-arrow { position: absolute; width: 18px; height: 18px; background: #fff8e8; border-right: 3px solid var(--o); border-bottom: 3px solid var(--o); bottom: -11px; left: 50%; translate: -50% 0; rotate: 45deg; }
+.coach { background: linear-gradient(#ff8cc0, #ff5fa2); } .coach-arrow { background: #ff5fa2; }
+.coach[data-at="hand"] { left: 50%; bottom: calc(150px + var(--sb)); translate: -50% 0; }
+.coach[data-at="atk"] { right: calc(20px + var(--sr)); bottom: calc(170px + var(--sb)); }
+.coach[data-at="atk"] .coach-arrow { left: 80%; }
+.coach[data-at="sup"] { right: calc(120px + var(--sr)); bottom: calc(150px + var(--sb)); }
+.coach[data-at="sup"] .coach-arrow { left: 70%; }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@media (max-height: 480px) { .coach[data-at="hand"] { bottom: 112px; } .coach[data-at="atk"], .coach[data-at="sup"] { bottom: 128px; } .coach { max-width: 230px; padding: 7px 10px; } .coach .coach-txt { font-size: 13px; } }

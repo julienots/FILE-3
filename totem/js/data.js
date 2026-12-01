@@ -5,21 +5,21 @@ export const CHIEFS = {
     desc: "Le plus vieux doudou de la chambre. Il a perdu une oreille au lavage et n'a jamais perdu une bataille.",
     hp: 3400, speed: 3.0, range: 6.5, reload: 1.2, radius: 0.45, scale: 1,
     attack: { type: 'bolt', speed: 16, dmg: 520 }, stats: { vie: 3, degats: 3, portee: 4 },
-    super: { type: 'barrage', name: 'Barrage de pompons', count: 6, spread: 0.4, speed: 17, dmg: 420, charge: 2600 },
+    super: { type: 'barrage', name: 'Barrage de pompons', count: 6, spread: 0.4, speed: 17, dmg: 320, charge: 5200 },
   },
   brikko: {
     name: 'BRIKKO', clan: 'Briques', role: 'Golem de briques · coup large', color: '#ff6a5a', accent: '#c93a35',
     desc: "Monté un mercredi pluvieux avec trois boîtes mélangées. Il lui manque une pièce, il cherche toujours laquelle.",
     hp: 4800, speed: 2.7, range: 3.4, reload: 1.3, radius: 0.5, scale: 1.1,
     attack: { type: 'spread', pellets: 5, spread: 0.6, speed: 11, dmg: 170 }, stats: { vie: 5, degats: 4, portee: 1 },
-    super: { type: 'charge', name: 'Coup de bélier', dmg: 1000, range: 5, charge: 2200 },
+    super: { type: 'charge', name: 'Coup de bélier', dmg: 1000, range: 5, charge: 4400 },
   },
   ressort: {
     name: 'RESSORT', clan: 'Coffre à jouets', role: 'Diable à ressort · bombes', color: '#b46cff', accent: '#7a3ad6',
     desc: "Il sort de sa boîte au pire moment, en riant. Personne ne sait qui remonte sa manivelle la nuit.",
     hp: 3600, speed: 2.9, range: 6, reload: 1.5, radius: 0.45, scale: 1,
     attack: { type: 'lob', dmg: 480, radius: 1.3 }, stats: { vie: 3, degats: 5, portee: 3 },
-    super: { type: 'bigbomb', name: 'Boîte surprise', dmg: 1300, bdmg: 700, radius: 2.4, range: 7, charge: 2400 },
+    super: { type: 'bigbomb', name: 'Boîte surprise', dmg: 1300, bdmg: 450, radius: 2.4, range: 7, charge: 4800 },
   },
 };
 export const CHIEF_IDS = Object.keys(CHIEFS);
@@ -53,6 +53,6 @@ export const CARDS = {
 export const CARD_IDS = Object.keys(CARDS);
 export const BASE_DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapulte', 'bille', 'petard'];
 export const BUILDINGS = {
-  cube: { hp: 2000, range: 6, dmg: 75, rate: 0.9, radius: 1.0 },
-  totem: { hp: 3200, range: 6.5, dmg: 95, rate: 1.0, radius: 1.5 },
+  cube: { hp: 2300, range: 6, dmg: 80, rate: 0.9, radius: 1.0 },
+  totem: { hp: 3800, range: 6.5, dmg: 100, rate: 1.0, radius: 1.5 },
 };

@@ -9,10 +9,10 @@ const DEFAULT_DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapult
 export function createClash(opts = {}) {
   const {
     chiefs = ['pompon', 'brikko'], decks = [DEFAULT_DECK, DEFAULT_DECK], ai = [false, true],
-    seed = 1, duration = 180, shuffle = true, names = ['Toi', 'Bot'], levels = [{}, {}], botSkill = [0.6, 0.6],
+    seed = 1, duration = 180, shuffle = true, names = ['Toi', 'Bot'], levels = [{}, {}], botSkill = [0.6, 0.6], rng = null,
   } = opts;
   let s = Math.max(1, Math.floor(seed)) % 2147483647;
-  const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const rand = rng || (() => (s = (s * 16807) % 2147483647) / 2147483647);
   const level = createLevel();
   const events = [];
   const units = [], projectiles = [], pending = [];
@@ -52,16 +52,24 @@ export function createClash(opts = {}) {
   };
 
   // ---------- géométrie ----------
+  // collisions cercle / cases : les poussées de toutes les cases touchées sont additionnées puis appliquées
+  // (résultat indépendant de l'ordre de parcours, donc identique pour deux camps en miroir)
   function resolve(e) {
-    const r = e.radius, { c: c0, r: r0 } = toTile(e.x, e.z);
-    for (let k = 0; k < 2; k++) for (let rr = r0 - 1; rr <= r0 + 1; rr++) for (let cc = c0 - 1; cc <= c0 + 1; cc++) {
-      if (!level.blocksGround(cc, rr)) continue;
-      const { x: tx, z: tz } = toWorld(cc, rr);
-      const nx = Math.max(tx - 0.5, Math.min(e.x, tx + 0.5)), nz = Math.max(tz - 0.5, Math.min(e.z, tz + 0.5));
-      const dx = e.x - nx, dz = e.z - nz, d = Math.hypot(dx, dz);
-      if (d >= r) continue;
-      if (d > 1e-6) { e.x += (dx / d) * (r - d); e.z += (dz / d) * (r - d); }
-      else { const ox = e.x - tx, oz = e.z - tz; if (Math.abs(ox) > Math.abs(oz)) e.x = tx + Math.sign(ox || 1) * (0.5 + r); else e.z = tz + Math.sign(oz || 1) * (0.5 + r); }
+    const r = e.radius;
+    for (let k = 0; k < 2; k++) {
+      const { c: c0, r: r0 } = toTile(e.x, e.z);
+      let px = 0, pz = 0;
+      for (let rr = r0 - 1; rr <= r0 + 1; rr++) for (let cc = c0 - 1; cc <= c0 + 1; cc++) {
+        if (!level.blocksGround(cc, rr)) continue;
+        const { x: tx, z: tz } = toWorld(cc, rr);
+        const nx = Math.max(tx - 0.5, Math.min(e.x, tx + 0.5)), nz = Math.max(tz - 0.5, Math.min(e.z, tz + 0.5));
+        const dx = e.x - nx, dz = e.z - nz, d = Math.hypot(dx, dz);
+        if (d >= r) continue;
+        if (d > 1e-6) { px += (dx / d) * (r - d); pz += (dz / d) * (r - d); }
+        else { const ox = e.x - tx, oz = e.z - tz; if (Math.abs(ox) > Math.abs(oz)) px += tx + Math.sign(ox || 1) * (0.5 + r) - e.x; else pz += tz + Math.sign(oz || 1) * (0.5 + r) - e.z; }
+      }
+      if (!px && !pz) break;
+      e.x += px; e.z += pz;
     }
   }
   function move(e, dx, dz) {
@@ -130,6 +138,16 @@ export function createClash(opts = {}) {
       if (!bk || key2[0] < bk[0] || (key2[0] === bk[0] && (key2[1] < bk[1] - 1e-9 || (Math.abs(key2[1] - bk[1]) <= 1e-9 && key2[2] < bk[2])))) { bk = key2; best = w; }
     }
     return best;
+  }
+  // déplacement voulu vers la cible (calculé sans bouger : appliqué après les décisions de tous)
+  function steerVec(e, target, dt) {
+    let tx = target.x, tz = target.z;
+    if (!e.flying) { const n = nextStep(e.x, e.z, target); if (!n) return null; tx = n.x; tz = n.z; }
+    const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz);
+    if (d < 1e-4) return null;
+    const st = Math.min(d, e.speed * dt);
+    e.face = Math.atan2(dx, dz);
+    return [(dx / d) * st, (dz / d) * st];
   }
   function steer(e, target, dt) {
     let tx = target.x, tz = target.z;
@@ -218,14 +236,16 @@ export function createClash(opts = {}) {
   const canHit = (a, e) => !e.dead && !(e.deployT > 0) && e.team !== a.team && (a.buildingsOnly ? e.isBuilding : true) && (e.flying ? (a.air || a.isBuilding || a.isChief) : true);
   function acquire(a, aggro) {
     let best = null, bd = Infinity;
-    const consider = (e, bonus = 0) => { if (!canHit(a, e)) return; const d = edge(a, e) + bonus; if (d < bd) { bd = d; best = e; } };
+    // égalité de distance : chaque camp prend la cible à sa droite (règle identique pour les deux camps en miroir)
+    const right = (e) => (a.team === 0 ? e.x : -e.x);
+    const consider = (e, bonus = 0) => { if (!canHit(a, e)) return; const d = edge(a, e) + bonus; if (d < bd - 1e-9 || (Math.abs(d - bd) <= 1e-9 && best && right(e) > right(best))) { bd = d; best = e; } };
     if (!a.buildingsOnly) {
       for (const e of units) if (edge(a, e) <= aggro) consider(e);
       for (const c of chiefList) if (edge(a, c) <= aggro) consider(c, 0.3);
     }
     if (!best && !a.isBuilding) {
       // sinon : le bâtiment ennemi le plus proche (les tours avant le Totem)
-      for (const b of buildings) if (b.team !== a.team && !b.dead) consider(b, b.kind === 'totem' && buildings.some((x) => x.team === b.team && x.kind === 'cube' && !x.dead && Math.sign(x.x) === Math.sign(a.x || 0.0001)) ? 50 : 0);
+      for (const b of buildings) if (b.team !== a.team && !b.dead) consider(b, b.kind === 'totem' && buildings.some((x) => x.team === b.team && x.kind === 'cube' && !x.dead && Math.sign(x.x) === Math.sign(a.x || (a.team === 0 ? -1e-4 : 1e-4))) ? 50 : 0);
     }
     return best;
   }
@@ -318,7 +338,7 @@ export function createClash(opts = {}) {
   }
   m.assistTarget = assistTarget;
   const hittables = (team) => [...units.filter((u) => u.team !== team && !(u.deployT > 0)), ...chiefList.filter((c) => c.team !== team && !c.dead), ...buildings.filter((b) => b.team !== team && !b.dead)];
-  const chiefDmg = (e, d) => (e.isBuilding ? d * 0.5 : d);
+  const chiefDmg = (e, d) => (e.isBuilding ? d * 0.35 : d);
 
   function updateProjectiles(dt) {
     for (let i = projectiles.length - 1; i >= 0; i--) {
@@ -467,14 +487,19 @@ export function createClash(opts = {}) {
       for (const e of hittables(p.team)) if (dist(e, p) <= p.radius + e.radius) damage(e, e.isBuilding ? p.bdmg : p.dmg, chiefList[p.team], 'blast');
     }
 
-    // Chefs
+    // Chefs — résolution simultanée : 1) minuteurs, 2) toutes les IA décident sur la même image, 3) déplacements
     for (const c of chiefList) {
       c.fireCd = Math.max(0, c.fireCd - dt); c.invuln = Math.max(0, c.invuln - dt);
       if (c.dead) {
         c.respawnT -= dt;
         if (c.respawnT <= 0) { const f = front(c.team); Object.assign(c, { x: f.x, z: f.z, hp: c.maxHp, dead: false, ammo: 3, invuln: 1.5 }); events.push({ type: 'spawn', target: c }); }
-        continue;
+        c._skip = true; continue;
       }
+      c._skip = false;
+    }
+    for (const c of chiefList) if (!c._skip && !c.dead && !c.dash && m.ai[c.team]) chiefAI(c, dt);
+    for (const c of chiefList) {
+      if (c._skip || c.dead) continue;
       if (c.slowT > 0) c.slowT -= dt;
       const sf = c.slowT > 0 ? c.slowF : 1;
       c.ammo = Math.min(3, c.ammo + (dt * sf) / c.H.reload);
@@ -488,31 +513,36 @@ export function createClash(opts = {}) {
         }
         d.t -= dt;
         if (d.t <= 0) c.dash = null;
-      } else {
-        if (m.ai[c.team]) chiefAI(c, dt);
-        if (c.input.mx || c.input.mz) { move(c, c.input.mx * c.H.speed * sf * dt, c.input.mz * c.H.speed * sf * dt); if (c.fireCd <= 0) c.face = Math.atan2(c.input.mx, c.input.mz); }
+      } else if (c.input.mx || c.input.mz) {
+        move(c, c.input.mx * c.H.speed * sf * dt, c.input.mz * c.H.speed * sf * dt);
+        if (c.fireCd <= 0) c.face = Math.atan2(c.input.mx, c.input.mz);
       }
       if (m.clock - c.lastCombat > 3 && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * 0.08 * dt);
       c.vx = (c.x - px) / dt; c.vz = (c.z - pz) / dt;
     }
 
-    // Unités
-    for (const u of units.slice()) {
+    // Unités — résolution simultanée : 1) chaque unité décide (cible, attaque ou pas) sur la même image, 2) attaques, 3) déplacements
+    const strikes = [];
+    for (const u of units) {
+      u._mv = null;
       if (u.dead) continue;
       if (u.deployT > 0) { u.deployT -= dt; if (u.deployT <= 0) events.push({ type: 'land', target: u }); continue; }
       if (u.slowT > 0) u.slowT -= dt;
       const uf = u.slowT > 0 ? u.slowF : 1;
       u.cd -= dt * uf; u.think -= dt;
-      const px = u.x, pz = u.z;
       if (u.target && (u.target.dead || (!u.target.isBuilding && edge(u, u.target) > AGGRO + 1))) u.target = null;
       if (!u.target || u.think <= 0) { u.think = 0.25; const t = acquire(u, AGGRO); if (t) u.target = t; }
       const T = u.target;
-      if (T) {
-        if (edge(u, T) <= u.range) {
-          u.face = Math.atan2(T.x - u.x, T.z - u.z);
-          if (u.cd <= 0) { u.cd = u.rate; events.push({ type: 'attack', src: u, target: T }); damage(T, u.dmg, u); }
-        } else if (u.speed > 0) steer(u, T, dt * uf);
-      }
+      if (!T) continue;
+      if (edge(u, T) <= u.range) {
+        u.face = Math.atan2(T.x - u.x, T.z - u.z);
+        if (u.cd <= 0) { u.cd = u.rate; strikes.push([u, T]); }
+      } else if (u.speed > 0) u._mv = steerVec(u, T, dt * uf);
+    }
+    for (const [u, T] of strikes) { events.push({ type: 'attack', src: u, target: T }); damage(T, u.dmg, u); }
+    for (const u of units) {
+      const px = u.x, pz = u.z;
+      if (u._mv) { move(u, u._mv[0], u._mv[1]); u._mv = null; }
       u.vx = (u.x - px) / dt; u.vz = (u.z - pz) / dt;
     }
     // séparation douce (même couche : sol avec sol, volants avec volants)

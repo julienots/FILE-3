@@ -205,9 +205,42 @@ export function buildUnit(card, team) {
     add(body, CYL, woodD, [0.25, 0.55, -0.35], [0.02, 0.5, 0.02], null, 0.01);
     add(body, BOX, tc, [0.34, 0.72, -0.35], [0.18, 0.12, 0.01], null, 0.01);
   }
-  const ring = teamRing(team, card === 'nounours' || card === 'catapulte' ? 0.62 : card === 'pions' ? 0.34 : 0.5);
+  else if (card === 'voiture') {
+    // petite voiture à friction
+    add(body, BOX, tc, [0, 0.3, 0], [0.62, 0.28, 0.95], null, 0.03);
+    add(body, BOX, tc, [0, 0.52, -0.08], [0.5, 0.22, 0.48], null, 0.03);
+    add(body, BOX, 0xbfe9ff, [0, 0.53, 0.17], [0.44, 0.16, 0.02], null, 0);
+    add(body, BOX, 0xffd84a, [0, 0.34, 0.48], [0.5, 0.08, 0.02], null, 0);
+    for (const sx of [-1, 1]) {
+      add(body, SPHERE, 0xfff6c0, [sx * 0.2, 0.33, 0.48], [0.07, 0.06, 0.03], null, 0, { emissive: 0x665522 });
+      for (const sz of [-0.3, 0.3]) { add(body, CYL, 0x23253f, [sx * 0.33, 0.17, sz], [0.16, 0.1, 0.16], [0, 0, Math.PI / 2], 0.02, { spec: 0.4 }); add(body, CYL, 0xd9dde8, [sx * 0.39, 0.17, sz], [0.07, 0.02, 0.07], [0, 0, Math.PI / 2], 0); }
+    }
+    add(body, BOX, 0xffffff, [0, 0.64, -0.08], [0.06, 0.02, 0.4], null, 0);
+  } else if (card === 'ballon') {
+    const col = team === 0 ? 0x7fd6ff : 0xff8fa0;
+    add(body, SPHERE, col, [0, 0, 0], [0.42, 0.48, 0.42], null, 0.035, { spec: 0.9, rim: 0.6 });
+    add(body, CONE, col, [0, -0.5, 0], [0.08, 0.1, 0.08], [Math.PI, 0, 0], 0.015);
+    add(body, CYL, 0xffffff, [0.02, -0.85, 0], [0.012, 0.6, 0.012], [0, 0, 0.05], 0);
+    add(body, SPHERE, 0xffffff, [-0.14, 0.18, 0.3], [0.08, 0.12, 0.04], [0, 0, 0.4], 0);
+    eyes(body, 0.05, 0.38, 0.12, 0.06);
+    body.position.y = 2.1;
+  } else if (card === 'dino') {
+    const g = 0x5ee06a, belly = 0xcff59a;
+    add(body, SPHERE, g, [0, 0.7, -0.05], [0.55, 0.55, 0.7], null, 0.035, { spec: 0.5 });
+    add(body, SPHERE, belly, [0, 0.6, 0.25], [0.38, 0.4, 0.4], null, 0.02);
+    for (const sx of [-1, 1]) { add(body, SPHERE, g, [sx * 0.3, 0.2, 0.05], [0.2, 0.22, 0.26], null, 0.03); add(body, SPHERE, g, [sx * 0.4, 0.75, 0.42], [0.09, 0.15, 0.09], [0.6, 0, 0], 0.02); }
+    add(body, SPHERE, g, [0, 0.62, -0.75], [0.22, 0.22, 0.5], [-0.3, 0, 0], 0.03);
+    add(body, SPHERE, g, [0, 0.45, -1.15], [0.12, 0.12, 0.3], [-0.5, 0, 0], 0.025);
+    add(body, SPHERE, g, [0, 1.25, 0.25], [0.36, 0.32, 0.45], null, 0.035, { spec: 0.5 });
+    add(body, SPHERE, belly, [0, 1.12, 0.6], [0.26, 0.12, 0.18], null, 0.02);
+    for (let i = 0; i < 4; i++) add(body, CONE, 0xffd84a, [0, 1.25 - i * 0.18 + (i ? -0.15 : 0.32), -0.1 - i * 0.28], [0.1, 0.22, 0.06], [-0.3 - i * 0.2, 0, 0], 0.02);
+    eyes(body, 1.36, 0.55, 0.16, 0.075);
+    for (const sx of [-1, 1]) add(body, CONE, 0xffffff, [sx * 0.12, 1.02, 0.7], [0.03, 0.08, 0.03], [Math.PI, 0, 0], 0);
+    add(body, TORUS, tc, [0, 0.98, 0.15], [0.3, 0.3, 0.3], [Math.PI / 2, 0, 0], 0.015, { spec: 0.6 });
+  }
+  const ring = teamRing(team, card === 'nounours' || card === 'catapulte' || card === 'dino' ? 0.66 : card === 'pions' ? 0.34 : 0.5);
   if (card === 'avion') { ring.material.opacity = 0.5; }
-  root.add(ring, blobShadow(card === 'nounours' || card === 'catapulte' ? 0.75 : card === 'pions' ? 0.38 : 0.58, card === 'avion' ? 0.25 : 0.42));
+  root.add(ring, blobShadow(card === 'nounours' || card === 'catapulte' || card === 'dino' ? 0.8 : card === 'pions' ? 0.38 : 0.58, card === 'avion' || card === 'ballon' ? 0.25 : 0.42));
   return finish(root, body, mk, { spin, prop, ring });
 }
 

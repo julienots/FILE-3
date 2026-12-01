@@ -1,7 +1,8 @@
 // Totem Clash — démarrage, menus, rendu du duel (la logique vit dans clash.js).
 import * as THREE from '../vendor/three.module.js';
 import { plastic, outline, SPHERE } from './toon.js';
-import { CHIEFS, CHIEF_IDS, CARDS } from './data.js';
+import { CHIEFS, CHIEF_IDS, CARDS, CARD_IDS } from './data.js';
+import { unlockedAt, nextUnlock, reward, upgradeCost, MAX_LEVEL, LEVEL_BONUS, validDeck, botProfile, migrate } from './progression.js';
 import { createLevel } from './layout.js';
 import { createClash } from './clash.js';
 import { buildRoom } from './room.js';
@@ -14,13 +15,12 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const AUTO = params.has('auto'); // test : ton camp est joué par un bot
 const DUREE = Math.max(20, Math.min(600, Number(params.get('duree')) || 180)); // test : durée du duel en secondes
-const DECK = ['pions', 'nounours', 'toupie', 'avion', 'robot', 'catapulte', 'bille', 'petard'];
 const CLAN_NAMES = ['Peluches', 'Briques'];
 
 // ---------- Sauvegarde ----------
-const save = { trophies: 0, chief: 'pompon', music: true, sfx: true };
-try { Object.assign(save, JSON.parse(localStorage.getItem('totem-clash') || '{}')); } catch (_) {}
-if (!CHIEFS[save.chief]) save.chief = 'pompon';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('totem-clash') || '{}'); } catch (_) {}
+const save = migrate(saved);
 const persist = () => { try { localStorage.setItem('totem-clash', JSON.stringify(save)); } catch (_) {} };
 setAudio('music', save.music); setAudio('sfx', save.sfx);
 
@@ -39,6 +39,12 @@ function spellModel(id) {
   if (id === 'bille') {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.55, 28, 20), plastic(0x4fb8ff, { spec: 0.9, rim: 0.6 })); b.position.y = 0.55; outline(b, 0.04); g.add(b);
     const sw = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.1, 10, 28), plastic(0xffffff, { spec: 0.9 })); sw.position.y = 0.55; sw.rotation.set(0.6, 0.3, 0); g.add(sw);
+  } else if (id === 'musique') {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.65), plastic(0xff8cc0, { spec: 0 })); box.position.y = 0.3; outline(box, 0.04); g.add(box);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.67), plastic(0xffd84a, { spec: 0 })); lid.position.set(0, 0.75, -0.2); lid.rotation.x = -0.9; outline(lid, 0.03); g.add(lid);
+    const bal = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 14), plastic(0xffffff)); bal.position.set(0, 0.75, 0); g.add(bal);
+    const crank = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.3, 8), plastic(0xffd84a)); crank.rotation.z = Math.PI / 2; crank.position.set(0.58, 0.32, 0); g.add(crank);
+    for (const [x, y] of [[-0.35, 1.05], [0.3, 1.2]]) { const n = new THREE.Mesh(SPHERE, plastic(0x4fb8ff)); n.scale.set(0.09, 0.07, 0.07); n.position.set(x, y, 0.2); outline(n, 0.02); g.add(n); }
   } else {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.95, 20), plastic(0xff4f5e, { spec: 0.7 })); c.position.y = 0.5; c.rotation.z = 0.25; outline(c, 0.04); g.add(c);
     for (const y of [0.25, 0.75]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.1, 20), plastic(0xffd84a)); b.position.set(-0.06 + (y - 0.5) * -0.25, y, 0); b.rotation.z = 0.25; g.add(b); }
@@ -64,9 +70,10 @@ function renderArt() {
     r.render(s, cam); ART[key] = r.domElement.toDataURL('image/png'); s.remove(obj);
   };
   try {
-    for (const id of DECK) {
+    for (const id of CARD_IDS) {
       const o = CARDS[id].kind === 'spell' ? spellModel(id) : buildUnit(id, 0).root;
       if (id === 'avion') o.children[0].position.y = 0.4;
+      if (id === 'ballon') o.children[0].position.y = 0.6;
       if (id === 'pions') { const g = new THREE.Group(); [[-0.3, 0], [0.3, 0], [0, -0.45]].forEach(([x, z]) => { const u = buildUnit('pions', 0).root; u.position.set(x, 0, z); g.add(u); }); shoot(id, g); continue; }
       o.rotation.y = 0.5; shoot(id, o);
     }
@@ -75,11 +82,11 @@ function renderArt() {
   r.dispose(); r.forceContextLoss();
 }
 
-function cardEl(id, mini = false) {
+function cardEl(id, mini = false, showLevel = false) {
   const C = CARDS[id];
   const el = document.createElement('div');
   el.className = 'tcard' + (C.kind === 'spell' ? ' spell' : '') + (mini ? ' mini' : '');
-  el.innerHTML = `<img alt=""><div class="cost ol"></div><div class="nm ol"></div>`;
+  el.innerHTML = `<img alt=""><div class="cost ol"></div><div class="nm ol"></div>` + (showLevel ? `<div class="lvl ol">Niv. ${save.levels[id] || 1}</div>` : '');
   if (ART[id]) el.querySelector('img').src = ART[id];
   el.querySelector('.cost').textContent = C.cost;
   el.querySelector('.nm').textContent = C.name;
@@ -125,25 +132,85 @@ function fade(fn) {
   fading = true; fadeEl.classList.add('on');
   setTimeout(() => { try { fn(); } finally { fadeEl.classList.remove('on'); setTimeout(() => { fading = false; }, 300); } }, 300);
 }
-const updateTrophies = () => { $('trophies').textContent = save.trophies; };
+function updateTrophies() {
+  $('trophies').textContent = save.trophies;
+  $('gold').textContent = save.gold; $('gold2').textContent = save.gold;
+  const nx = nextUnlock(save.trophies);
+  const prev = [0, 30, 60, 90, 120, 150, 200].filter((t) => t <= save.trophies).pop();
+  if (nx) {
+    $('road-fill').style.width = Math.max(4, ((save.trophies - prev) / (nx.at - prev)) * 100).toFixed(0) + '%';
+    $('road-lbl').textContent = `Prochain à ${nx.at} trophées`;
+    const n = $('road-next'); n.innerHTML = '';
+    const img = document.createElement('img'); img.src = ART[nx.kind === 'chief' ? 'chief-' + nx.id : nx.id] || ''; img.alt = '';
+    const t = document.createElement('span'); t.className = 'ol'; t.textContent = nx.kind === 'chief' ? CHIEFS[nx.id].name : CARDS[nx.id].name;
+    n.append(img, t);
+  } else { $('road-fill').style.width = '100%'; $('road-lbl').textContent = 'Route des trophées terminée !'; $('road-next').innerHTML = ''; }
+  // pastille si une amélioration est payable
+  $('deck-badge').hidden = !save.deck.some((id) => (save.levels[id] || 1) < MAX_LEVEL && upgradeCost(save.levels[id] || 1) <= save.gold);
+}
 
 function buildChiefCards() {
+  const un = unlockedAt(save.trophies);
   const wrap = $('chief-cards'); wrap.innerHTML = '';
   for (const id of CHIEF_IDS) {
-    const C = CHIEFS[id];
+    const C = CHIEFS[id], locked = !un.chiefs.includes(id);
     const el = document.createElement('button');
-    el.className = 'chief-card' + (id === save.chief ? ' sel' : '');
+    el.className = 'chief-card' + (id === save.chief ? ' sel' : '') + (locked ? ' locked' : '');
     el.style.setProperty('--c1', C.color); el.style.setProperty('--c2', C.accent);
-    el.innerHTML = `<div class="ol cn"></div><div class="ol cl"></div><div class="cd"></div>` +
-      [['Vie', C.stats.vie], ['Dégâts', C.stats.degats], ['Portée', C.stats.portee]].map(([k, v]) => `<div class="stat"><span class="ol">${k}</span><span class="bar"><i style="width:${v * 20}%"></i></span></div>`).join('');
+    el.innerHTML = `<img alt=""><div class="ol cn"></div><div class="ol cl"></div><div class="cs"></div>`;
+    el.querySelector('img').src = ART['chief-' + id] || '';
     el.querySelector('.cn').textContent = C.name;
-    el.querySelector('.cl').textContent = `${C.clan} · ${C.role}`;
-    el.querySelector('.cd').textContent = C.desc;
-    el.addEventListener('click', () => { sfx.select(); save.chief = id; persist(); setLobbyChief(id); wrap.querySelectorAll('.chief-card').forEach((c) => c.classList.toggle('sel', c === el)); });
+    el.querySelector('.cl').textContent = locked ? `Débloqué à ${[60, 150][['brikko', 'ressort'].indexOf(id)]} trophées` : `${C.role}`;
+    el.querySelector('.cs').textContent = `Super : ${C.super.name}`;
+    el.addEventListener('click', () => {
+      if (locked) { sfx.click(); return; }
+      sfx.select(); save.chief = id; persist(); setLobbyChief(id); buildChiefCards();
+    });
     wrap.appendChild(el);
   }
   const row = $('deck-row'); row.innerHTML = '';
-  for (const id of DECK) row.appendChild(cardEl(id, true));
+  for (const id of save.deck) { const c = cardEl(id, false, true); c.addEventListener('click', () => toggleDeck(id)); row.appendChild(c); }
+  for (let i = save.deck.length; i < 8; i++) { const e = document.createElement('div'); e.className = 'tcard empty'; row.appendChild(e); }
+  $('deck-count').textContent = `${save.deck.length}/8`;
+  const col = $('collection'); col.innerHTML = '';
+  for (const id of CARD_IDS) {
+    if (save.deck.includes(id)) continue;
+    const c = cardEl(id, false, true);
+    if (!un.cards.includes(id)) { c.classList.add('locked'); const at = { voiture: 30, musique: 90, ballon: 120, dino: 200 }[id]; c.querySelector('.lvl').textContent = `${at} tr.`; }
+    c.addEventListener('click', () => toggleDeck(id));
+    col.appendChild(c);
+  }
+  $('gold2').textContent = save.gold;
+  $('btn-back').classList.toggle('disabled', save.deck.length !== 8);
+}
+function toggleDeck(id) {
+  const un = unlockedAt(save.trophies);
+  if (!un.cards.includes(id)) { sfx.click(); showCardInfo(id); return; }
+  if (save.deck.includes(id)) { save.deck = save.deck.filter((x) => x !== id); sfx.click(); }
+  else if (save.deck.length < 8) { save.deck.push(id); sfx.select(); }
+  else { showCardInfo(id); return; }
+  if (validDeck(save.deck, un.cards)) persist();
+  buildChiefCards(); showCardInfo(id);
+}
+function showCardInfo(id) {
+  const C = CARDS[id], lv = save.levels[id] || 1, cost = upgradeCost(lv), box = $('card-info');
+  const un = unlockedAt(save.trophies).cards.includes(id);
+  box.hidden = false; box.innerHTML = '';
+  const t = document.createElement('div'); t.className = 'ol ci-title'; t.textContent = `${C.name} · niveau ${lv}`;
+  const d = document.createElement('div'); d.className = 'ci-desc';
+  const u = C.unit; const k = 1 + LEVEL_BONUS * (lv - 1);
+  d.textContent = C.desc + (u ? ` Vie ${Math.round(u.hp * k)} · dégâts ${Math.round(u.dmg * k)}${u.flying ? ' · volant' : ''}${u.buildingsOnly ? ' · vise les tours' : ''}.` : '');
+  box.append(t, d);
+  if (un && lv < MAX_LEVEL) {
+    const b = document.createElement('button'); b.className = 'btn btn-yellow up-btn';
+    b.innerHTML = `<span class="ol">AMÉLIORER</span> <span class="coin"></span><b class="ol"></b>`; b.querySelector('b').textContent = cost;
+    if (cost > save.gold) b.classList.add('disabled');
+    b.addEventListener('click', () => {
+      if (save.gold < cost) { sfx.click(); return; }
+      save.gold -= cost; save.levels[id] = lv + 1; persist(); sfx.superReady(); buildChiefCards(); showCardInfo(id); updateTrophies();
+    });
+    box.append(b);
+  } else if (un) { const m = document.createElement('div'); m.className = 'ol ci-max'; m.textContent = 'Niveau maximum !'; box.append(m); }
 }
 function toggleLabel(btn, label, on) { btn.classList.toggle('off', !on); btn.querySelector('span').textContent = `${label} : ${on ? 'oui' : 'non'}`; }
 function refreshToggles() { const s = audioSettings(); for (const i of ['tg-music', 'tg-music2']) toggleLabel($(i), 'Musique', s.music); for (const i of ['tg-sfx', 'tg-sfx2']) toggleLabel($(i), 'Sons', s.sfx); }
@@ -153,7 +220,10 @@ function bindToggle(id, key) { $(id).addEventListener('click', () => { initAudio
 
 $('btn-play').addEventListener('click', () => { sfx.click(); fade(startMatch); });
 $('btn-chiefs').addEventListener('click', () => { sfx.click(); state = 'select'; buildChiefCards(); show('select'); });
-$('btn-back').addEventListener('click', () => { sfx.click(); state = 'lobby'; show('lobby'); });
+$('btn-back').addEventListener('click', () => {
+  if (save.deck.length !== 8) { sfx.click(); $('deck-count').classList.add('warn'); setTimeout(() => $('deck-count').classList.remove('warn'), 600); return; }
+  sfx.click(); persist(); $('card-info').hidden = true; state = 'lobby'; updateTrophies(); show('lobby');
+});
 $('btn-settings').addEventListener('click', () => { sfx.click(); refreshToggles(); show('lobby', 'settings'); });
 $('btn-close-settings').addEventListener('click', () => { sfx.click(); show('lobby'); });
 $('btn-pause').addEventListener('click', () => { sfx.click(); pause(true); });
@@ -167,7 +237,7 @@ canvas.addEventListener('pointerdown', () => { if (state === 'lobby' || state ==
 
 // ---------- Duel ----------
 let M = null, paused = false;
-const input = createInput({ zone: $('zone'), joyL: $('joyL'), joyA: $('joyA'), joySuper: null, onFire });
+const input = createInput({ zone: $('zone'), joyL: $('joyL'), joyA: $('joyA'), joySuper: $('joySuper'), onFire });
 
 function disposeScene(scene) {
   scene.traverse((o) => {
@@ -180,7 +250,13 @@ function disposeScene(scene) {
 function startMatch() {
   if (M) cleanup();
   const enemyChief = CHIEF_IDS.filter((c) => c !== save.chief)[Math.floor(Math.random() * 2)];
-  const sim = createClash({ chiefs: [save.chief, enemyChief], ai: [AUTO, true], seed: (Math.random() * 1e9) | 0, duration: DUREE, names: ['Toi', 'Bot ' + CHIEFS[enemyChief].name.split(' ').pop()] });
+  const prof = botProfile(save.trophies);
+  const pool = unlockedAt(save.trophies + 60).cards;
+  const botDeck = pool.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]).slice(0, 8);
+  const botLevels = Object.fromEntries(pool.map((c) => [c, prof.level]));
+  const deck = validDeck(save.deck, unlockedAt(save.trophies).cards) ? save.deck : unlockedAt(0).cards;
+  const sim = createClash({ chiefs: [save.chief, enemyChief], ai: [AUTO, true], seed: (Math.random() * 1e9) | 0, duration: DUREE,
+    decks: [deck, botDeck], levels: [save.levels, botLevels], botSkill: [0.6, prof.skill], names: ['Toi', 'Bot ' + CHIEFS[enemyChief].name.split(' ').pop()] });
   const scene = new THREE.Scene();
   const room = buildRoom(scene, sim.level);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 150);
@@ -204,6 +280,10 @@ function startMatch() {
   $('timer').classList.remove('dawn');
   buildHand(true);
   playMusic('tapis');
+  M.coach = save.tuto || AUTO ? null : { step: 0, t: 0 };
+  $('coach').hidden = true;
+  if (M.coach) $('hint').style.opacity = '0';
+  $('sup-lbl').textContent = CHIEFS[save.chief].super.name.toUpperCase();
 }
 
 function cleanup() {
@@ -305,7 +385,8 @@ function animateBody(view, e, dt, time, scale = 1) {
   const br = Math.sin(time * 2.6 + (e.uid || 0)) * 0.025;
   body.scale.set(scale * (1 + view.kick * 0.1), scale * (1 + br - view.kick * 0.1), scale * (1 + view.kick * 0.1));
   view.flash = Math.max(0, view.flash - dt * 7);
-  for (const m of view.v.mats) m.emissive.setRGB(view.flash, view.flash, view.flash);
+  const sl = e.slowT > 0 ? 0.25 : 0;
+  for (const m of view.v.mats) m.emissive.setRGB(view.flash, view.flash + sl * 0.5, view.flash + sl);
 }
 
 function updateViews(dt, time) {
@@ -314,6 +395,7 @@ function updateViews(dt, time) {
     const c = cv.e;
     cv.v.root.visible = !c.dead; cv.p.el.hidden = c.dead;
     if (c.dead) continue;
+    if (c.dash) M.fx.emit(c.x, 0.4, c.z, { count: 3, color: [0xffd84a, 0xff6a5a, 0xffffff], size: 0.4, life: 0.4, speed: 1, vy: 0.5, gravity: 0 });
     cv.v.root.position.set(c.x, 0, c.z);
     animateBody(cv, c, dt, time, c.H.scale);
     cv.bubble.visible = c.invuln > 0;
@@ -472,8 +554,10 @@ function updateAim(dt, time) {
     }
   }
   // cible : aimantée pendant la visée, sinon celle d'un appui court
+  const isSup = input.aim.active && input.aim.kind === 'super';
+  if (isSup && c.superC < 1) show = false;
   let target = null;
-  if (input.enabled && !c.dead && !AUTO) target = show ? M.sim.assistTarget(c, dx, dz) : M.sim.autoTarget(c);
+  if (input.enabled && !c.dead && !AUTO && !(isSup && c.H.super.type === 'charge')) target = show ? M.sim.assistTarget(c, dx, dz) : M.sim.autoTarget(c);
   if (target && show) { dx = target.x - c.x; dz = target.z - c.z; const l = Math.hypot(dx, dz) || 1; if (c.H.attack.type === 'lob') mag = Math.min(1, l / c.H.range); dx /= l; dz /= l; }
   A.lock.visible = !!target;
   if (target) {
@@ -484,8 +568,9 @@ function updateAim(dt, time) {
   }
   A.g.visible = show;
   if (!show) return;
-  const spec = c.H.attack, range = c.H.range;
-  A.mat.color.set(target ? 0xffd84a : 0xffffff);
+  const spec = isSup ? { ...c.H.super, type: { barrage: 'spread', charge: 'bolt', bigbomb: 'lob' }[c.H.super.type], spread: c.H.super.spread } : c.H.attack;
+  const range = isSup ? (c.H.super.range || c.H.range * 1.15) : c.H.range;
+  A.mat.color.set(isSup ? 0xffd84a : target ? 0xffd84a : 0xffffff);
   A.mat.opacity = input.aim.active ? 0.5 : 0.28;
   A.g.position.set(c.x, 0.06, c.z); A.g.rotation.y = Math.atan2(dx, dz);
   A.rect.visible = A.wedge.visible = A.circle.visible = A.dots.visible = false;
@@ -503,7 +588,7 @@ function groundAt(x, y) {
   return ray.ray.intersectPlane(ground, hitP) ? hitP.clone() : null;
 }
 function onFire(kind, vec, source) {
-  if (state !== 'match' || !M || paused || !input.enabled || AUTO || kind !== 'attack') return;
+  if (state !== 'match' || !M || paused || !input.enabled || AUTO) return;
   const c = M.sim.chiefs[0];
   if (c.dead) return;
   let dx = 0, dz = 0;
@@ -512,9 +597,12 @@ function onFire(kind, vec, source) {
     if (p) { dx = p.x - c.x; dz = p.z - c.z; if (Math.hypot(dx, dz) < 0.3) dx = dz = 0; }
   } else if (vec) {
     const len = Math.hypot(vec.x, vec.z);
-    if (len > 1e-3) { const w = screenToWorld(vec.x / len, vec.z / len), d = c.H.range * Math.max(0.15, len); dx = w.x * d; dz = w.z * d; }
+    const rg = kind === 'super' ? (c.H.super.range || c.H.range * 1.15) : c.H.range;
+    if (len > 1e-3) { const w = screenToWorld(vec.x / len, vec.z / len), d = rg * Math.max(0.15, len); dx = w.x * d; dz = w.z * d; }
   }
+  if (kind === 'super') { if (!M.sim.fire(c, dx, dz, 'super')) { sfx.click(); M.fx.text(c.x, 1.8, c.z, 'Super pas prêt', 'hurt'); } return; }
   if (!M.sim.fire(c, dx, dz) && c.ammo < 1) { sfx.click(); M.fx.text(c.x, 1.8, c.z, 'Recharge…', 'hurt'); }
+  if (M.coach && M.coach.step === 1) coachNext();
 }
 
 // ----- main de cartes : glisser-déposer ou toucher puis toucher le tapis -----
@@ -689,6 +777,24 @@ function handleEvents() {
         fx.ring(e.target.x, e.target.z, 1.5, TEAM[e.target.team], 0.5);
         if (e.target === me) sfx.spawn();
         break;
+      case 'super': {
+        const c = e.src, cv = M.chiefs[c.team]; cv.kick = 1; cv.flash = 0.8;
+        fx.ring(c.x, c.z, 2.6, 0xffd84a, 0.45); fx.ring(c.x, c.z, 1.4, 0xffffff, 0.3);
+        fx.emit(c.x, 1, c.z, { count: 30, color: [0xffd84a, 0xffffff, TEAM[c.team]], size: 0.36, life: 0.6, speed: 6, vy: 3, gravity: 3 });
+        fx.text(c.x, 2.4, c.z, CHIEFS[c.heroId].super.name.toUpperCase() + ' !', 'big');
+        sfx.superReady(); sfx.shot(e.kind === 'charge' ? 'charge' : e.kind === 'bigbomb' ? 'bigbomb' : 'pierce', 1);
+        addShake(0.25);
+        if (c === me && M.coach && M.coach.step === 2) coachNext();
+        break;
+      }
+      case 'super-ready':
+        if (e.src === me) { sfx.superReady(); fx.text(me.x, 2.2, me.z, 'SUPER PRÊT !', 'big'); $('joySuper').classList.add('pop'); setTimeout(() => $('joySuper').classList.remove('pop'), 600); }
+        break;
+      case 'slow':
+        fx.ring(e.x, e.z, e.r * 1.1, 0x7fd6ff, 0.6); fx.ring(e.x, e.z, e.r * 0.7, 0xffffff, 0.5);
+        fx.emit(e.x, 1.4, e.z, { count: 26, color: [0x7fd6ff, 0xffffff, 0xff8cc0], size: 0.34, life: 1.6, speed: 2, vy: 1.2, gravity: -0.4, spread: e.r });
+        sfx.superReady();
+        break;
       case 'end': onEnd(e.winner); break;
     }
   }
@@ -720,9 +826,30 @@ function updateHud(dt) {
   const c0 = sim.chiefs[0], pips = $('joyA').querySelectorAll('.ammo i');
   pips.forEach((pp, i) => pp.style.setProperty('--f', Math.max(0, Math.min(1, c0.ammo - i)).toFixed(2)));
   $('joyA').classList.toggle('empty', c0.ammo < 1 || c0.dead);
+  $('joySuper').style.setProperty('--p', c0.superC.toFixed(3));
+  $('joySuper').classList.toggle('ready', c0.superC >= 1 && !c0.dead);
+  if (M.coach) updateCoach(dt);
   const r = $('respawn'), c = sim.chiefs[0];
   if (c.dead && !sim.ended) { r.hidden = false; r.textContent = `Ton Chef revient dans ${Math.ceil(c.respawnT)}`; } else r.hidden = true;
   if (M.hintT > 0) { M.hintT -= dt; if (M.hintT <= 0) $('hint').style.opacity = '0'; }
+}
+
+// ----- tutoriel du premier duel : trois bulles d'aide qui avancent quand tu fais l'action -----
+const COACH = [
+  { txt: 'Glisse une carte sur TON côté du tapis pour appeler des renforts !', at: 'hand' },
+  { txt: 'Bouge ton Chef avec le joystick, et tire avec le bouton orange !', at: 'atk' },
+  { txt: "Touche l'ennemi pour remplir l'étoile, puis lance ton SUPER !", at: 'sup' },
+];
+function coachNext() { if (!M || !M.coach) return; M.coach.step++; M.coach.t = 0; if (M.coach.step >= COACH.length) { M.coach = null; $('coach').hidden = true; save.tuto = true; persist(); } }
+function updateCoach(dt) {
+  const C = M.coach, el = $('coach');
+  if (!input.enabled || M.sim.ended) { el.hidden = true; return; }
+  C.t += dt;
+  const step = COACH[C.step];
+  el.hidden = false; el.dataset.at = step.at;
+  if ($('coach-txt').textContent !== step.txt) $('coach-txt').textContent = step.txt;
+  if (C.step === 0 && M.sim.players[0].cards > 0) coachNext();
+  if (C.step === 2 && C.t > 4 && M.sim.chiefs[0].superC < 1) M.sim.chiefs[0].superC = Math.max(M.sim.chiefs[0].superC, Math.min(1, C.t / 12));
 }
 
 function onEnd(winner) {
@@ -732,9 +859,15 @@ function onEnd(winner) {
   M.result = res;
   banner(res === 'win' ? 'VICTOIRE !' : res === 'lose' ? 'DÉFAITE' : 'ÉGALITÉ', res === 'lose' ? '#ff7a86' : res === 'draw' ? '#ffffff' : '');
   if (!sting(res === 'win' ? 'victoire' : 'defaite')) { if (res === 'win') sfx.win(); else sfx.lose(); }
-  const delta = res === 'win' ? 30 : res === 'draw' ? 5 : -15;
-  M.trophyDelta = Math.max(-save.trophies, delta);
-  save.trophies += M.trophyDelta; persist();
+  const before = unlockedAt(save.trophies);
+  const rw = reward(res, M.sim.destroyed[0]);
+  M.trophyDelta = Math.max(-save.trophies, rw.trophies);
+  M.goldDelta = rw.gold;
+  save.trophies += M.trophyDelta; save.gold += rw.gold; save.best = Math.max(save.best || 0, save.trophies);
+  const after = unlockedAt(save.trophies);
+  M.unlocked = [...after.chiefs.filter((c) => !before.chiefs.includes(c)).map((c) => CHIEFS[c].name), ...after.cards.filter((c) => !before.cards.includes(c)).map((c) => CARDS[c].name)];
+  if (!AUTO) save.tuto = true;
+  persist();
 }
 function showEnd() {
   $('banner').hidden = true;
@@ -751,6 +884,16 @@ function showEnd() {
     draw: "L'aube se lève, personne n'a cédé.",
   }[sim.endReason] || '';
   $('end-trophies').textContent = (M.trophyDelta >= 0 ? '+' : '') + M.trophyDelta;
+  $('end-gold').textContent = '+' + M.goldDelta;
+  const un = $('unlock');
+  un.hidden = !M.unlocked.length;
+  if (M.unlocked.length) un.textContent = 'Nouveau : ' + M.unlocked.join(', ') + ' !';
+  // le coffre à jouets saute, s'ouvre, et les récompenses en sortent
+  const chest = $('chest'), rws = $('rewards');
+  chest.className = 'chest' + (result === 'win' ? ' gold' : '');
+  rws.classList.remove('out'); un.classList.remove('out');
+  setTimeout(() => { chest.classList.add('bounce'); sfx.crate(); }, 350);
+  setTimeout(() => { chest.classList.add('open'); rws.classList.add('out'); sfx.superReady(); if (M.unlocked.length) { un.classList.add('out'); setTimeout(() => sfx.win(), 300); } }, 1100);
   state = 'end';
   show('hud', 'end');
   if (result === 'win') for (let i = 0; i < 4; i++) setTimeout(() => M && M.fx.emit((Math.random() - 0.5) * 8, 4, (Math.random() - 0.5) * 8, { count: 30, color: [0xffd84a, 0x4fb8ff, 0xff5fa2, 0xffffff], size: 0.22, life: 1.4, speed: 4, vy: 6, gravity: 7 }), i * 250);
