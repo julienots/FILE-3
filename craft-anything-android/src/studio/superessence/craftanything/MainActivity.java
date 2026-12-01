@@ -102,8 +102,9 @@ public class MainActivity extends Activity {
         }
 
         @Override
-        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-            Uri u = req.getUrl();
+        @SuppressWarnings("deprecation")
+        public boolean shouldOverrideUrlLoading(WebView v, String url) {
+            Uri u = Uri.parse(url);
             if (HOTE.equals(u.getHost())) return false;
             ouvrirDehors(u);
             return true;

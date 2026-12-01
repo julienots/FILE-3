@@ -24,10 +24,12 @@ mkdir -p "$SORTIE/classes" "$SORTIE/assets/www" "$SORTIE/dex"
 
 echo "2/7 Copie de l'appli web et des licences dans l'APK"
 cp -R "$SRC/dist/web/." "$SORTIE/assets/www/"
+rm -f "$SORTIE/assets/www/.trunk-lock"
 cp "$SRC/LICENSE-MIT" "$SRC/LICENSE-APACHE" "$SRC/NOTICE" "$SORTIE/assets/www/"
 
 echo "3/7 Compilation Java"
-javac -nowarn --release 8 -cp "$ANDROID_JAR" -d "$SORTIE/classes" $(find "$ICI/src" -name '*.java') 2>&1 | grep -v "^warning\|^Note\|bootstrap" || true
+javac -nowarn --release 8 -cp "$ANDROID_JAR" -d "$SORTIE/classes" $(find "$ICI/src" -name '*.java') 2>&1 | grep -v "^warning\|^Note\|bootstrap\|^Picked up" || true
+[ -n "$(find "$SORTIE/classes" -name '*.class')" ] || { echo "Échec de la compilation Java" >&2; exit 1; }
 
 echo "4/7 Conversion en bytecode Android (dex)"
 dalvik-exchange --dex --min-sdk-version=24 --output="$SORTIE/dex/classes.dex" "$SORTIE/classes"
