@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Contre-Chute : remonte 600 mètres de gouffre, un bond après l'autre. Plateforme 2.5D très difficile.">
+<title>Contre-Chute</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/icone-192.png">
+<link rel="preload" href="fonts/cinzel-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="jeu"></canvas>
+<canvas id="calque"></canvas>
+<div id="toucher"></div>
+
+<!-- 1. Intro Super Essence Studio (logo officiel, jamais redessiné) -->
+<section id="intro" class="ecran" aria-label="Super Essence Studio">
+  <div class="logo">
+    <img id="intro-mot" class="mot" alt="SuperEssence">
+    <img id="intro-point" class="point" alt="">
+    <span class="anneau"></span>
+    <span id="intro-reflet" class="reflet"></span>
+  </div>
+  <div class="studio">STUDIO</div>
+</section>
+
+<!-- 2. Chargement propre au jeu -->
+<section id="chargement" class="ecran cache" aria-live="polite">
+  <svg class="embleme" viewBox="0 0 120 160" aria-hidden="true">
+    <path d="M60 10 L60 34" stroke="#3A4646" stroke-width="5"/>
+    <path d="M42 36 h36 l-6 10 h-24z" fill="#3A4646"/>
+    <path d="M60 50 L92 96 L60 142 L28 96 Z" fill="#140e0a" stroke="#3A4646" stroke-width="6"/>
+    <path class="flamme" d="M60 70 C70 86 76 96 72 110 C69 120 51 120 48 110 C44 96 50 86 60 70Z" fill="#E07A2F"/>
+    <path d="M60 92 C64 100 66 104 64 110 C62 114 58 114 56 110 C54 104 56 100 60 92Z" fill="#ffc48a"/>
+  </svg>
+  <h1 class="titre-jeu" data-t="titre">CONTRE-CHUTE</h1>
+  <p class="sous" data-t="sousTitre">LE GOUFFRE DE VARDANE</p>
+  <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="remplissage"></div></div>
+  <div id="pct" class="pct">0 %</div>
+  <button id="jouer" class="btn principal cache" data-t="toucher">Toucher pour jouer</button>
+  <p id="lore" class="lore"></p>
+</section>
+
+<!-- 3. Menu titre -->
+<section id="titre" class="ecran menu cache">
+  <div class="haut-titre">
+    <h1 class="titre-jeu" data-t="titre">CONTRE-CHUTE</h1>
+    <p class="sous" data-t="sousTitre">LE GOUFFRE DE VARDANE</p>
+  </div>
+  <div class="boutons">
+    <button id="b-continuer" class="btn principal"></button>
+    <button id="b-nouvelle" class="btn" data-t="nouvelle">Nouvelle ascension</button>
+    <button id="b-jour" class="btn" data-t="jour">Tronçon du jour</button>
+    <div class="ligne2">
+      <button id="b-sans" class="btn rouille" data-t="sans">Sans lanterne</button>
+      <button id="b-strates" class="btn" data-t="strates">Les strates</button>
+    </div>
+    <div class="stats-titre"><span id="s-record"></span><span id="s-chutes"></span><button id="b-reglages" class="lien" data-t="reglages">Réglages</button></div>
+  </div>
+</section>
+
+<!-- 4. Interface en jeu -->
+<section id="hud" class="cache">
+  <div class="hud-haut">
+    <div class="alt"><span id="h-alt">0 m</span><small id="h-strate"></small></div>
+    <div class="hud-droite">
+      <div id="h-temps" class="h-temps cache"></div>
+      <div class="chutes"><span data-t="chutes">CHUTES</span><b id="h-chutes">0</b></div>
+      <button id="b-pause" class="carre" aria-label="Pause"><i></i><i></i></button>
+    </div>
+  </div>
+  <div id="h-suie" class="h-suie cache"></div>
+  <div id="h-aide" class="h-aide"></div>
+  <div id="h-toast" class="h-toast"></div>
+  <div id="h-flottants"></div>
+  <button id="b-revenir" class="btn petit cache"></button>
+</section>
+
+<!-- 5. Pause -->
+<section id="pause" class="ecran voile cache">
+  <h2 data-t="pause">Pause</h2>
+  <div class="boutons">
+    <button id="b-reprendre" class="btn principal" data-t="reprendre">Reprendre</button>
+    <button id="b-p-reglages" class="btn" data-t="reglages">Réglages</button>
+    <button id="b-abandon" class="btn cache" data-t="abandon">Abandonner</button>
+    <button id="b-menu" class="btn" data-t="menu">Menu principal</button>
+  </div>
+</section>
+
+<!-- 6. Réglages -->
+<section id="reglages" class="ecran voile defile cache">
+  <div class="entete"><button class="carre retour" data-retour aria-label="Retour">‹</button><h2 data-t="reglages">Réglages</h2></div>
+  <div class="liste-reglages">
+    <label><span data-t="rMusique">Musique</span><input type="range" min="0" max="1" step="0.05" id="r-musique"></label>
+    <label><span data-t="rEffets">Effets</span><input type="range" min="0" max="1" step="0.05" id="r-effets"></label>
+    <label class="bascule"><span data-t="rMuet">Couper le son</span><input type="checkbox" id="r-muet"></label>
+    <label><span data-t="rSens">Sensibilité de la visée</span><input type="range" min="0.6" max="1.6" step="0.05" id="r-sens"></label>
+    <label class="bascule"><span data-t="rVib">Vibrations</span><input type="checkbox" id="r-vib"></label>
+    <label class="bascule"><span data-t="rFantome">Afficher le fantôme</span><input type="checkbox" id="r-fantome"></label>
+    <label class="bascule"><span data-t="rTraj">Trajectoire longue (aide)</span><input type="checkbox" id="r-traj"></label>
+    <label class="bascule"><span data-t="rMouv">Mouvement réduit</span><input type="checkbox" id="r-mouv"></label>
+    <label class="bascule"><span data-t="rQualite">Haute qualité</span><input type="checkbox" id="r-qualite"></label>
+    <label class="bascule"><span data-t="rGaucher">Pause à gauche</span><input type="checkbox" id="r-gaucher"></label>
+    <label><span data-t="rLangue">Langue</span><select id="r-langue"><option value="fr">Français</option><option value="en">English</option></select></label>
+    <button id="b-effacer" class="btn rouille" data-t="rEffacer">Effacer la progression</button>
+    <a class="lien" href="confidentialite.html" target="_blank" rel="noopener" data-t="confidentialite">Confidentialité</a>
+  </div>
+</section>
+
+<!-- 7. Strates -->
+<section id="ecran-strates" class="ecran voile defile cache">
+  <div class="entete"><button class="carre retour" data-retour aria-label="Retour">‹</button><h2 data-t="strates">Les strates</h2></div>
+  <div id="liste-strates" class="liste-strates"></div>
+</section>
+
+<!-- 8. Tronçon du jour / Sans lanterne : écran de départ -->
+<section id="depart" class="ecran voile cache">
+  <h2 id="d-titre"></h2>
+  <p id="d-texte" class="texte"></p>
+  <p id="d-info" class="info"></p>
+  <div class="boutons">
+    <button id="d-partir" class="btn principal" data-t="partir">Partir</button>
+    <button class="btn" data-retour data-t="annuler">Annuler</button>
+  </div>
+</section>
+
+<!-- 9. Fin -->
+<section id="fin" class="ecran voile cache">
+  <h2 id="f-titre"></h2>
+  <p id="f-texte" class="texte"></p>
+  <table id="f-stats" class="stats"></table>
+  <div class="boutons"><button id="f-ok" class="btn principal" data-t="menu">Menu principal</button></div>
+</section>
+
+<!-- 10. Confirmation -->
+<section id="confirmer" class="ecran voile cache">
+  <p id="c-texte" class="texte"></p>
+  <div class="boutons"><button id="c-oui" class="btn rouille" data-t="oui">Oui</button><button id="c-non" class="btn" data-t="non">Non</button></div>
+</section>
+
+<div id="contexte" class="contexte cache" data-t="contexte"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
