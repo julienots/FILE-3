@@ -3,3 +3,5 @@ node_modules/
 *.log
 android/build/
 android/cle/
+craft-anything-android/build/
+craft-anything-android/cle/
