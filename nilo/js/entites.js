@@ -5,11 +5,21 @@ import { C } from './niveau.js';
 
 const G = 40;
 
-class Ent {
+// Les petites pièces (yeux, reflets, antennes) ne projettent pas d'ombre : deux fois moins de dessins.
+export function ombresUtiles(racine, seuil = 0.2) {
+  racine.traverse((o) => {
+    if (!o.isMesh) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    const s = o.scale, r = o.geometry.boundingSphere.radius * Math.max(s.x, s.y, s.z);
+    o.castShadow = r > seuil; o.receiveShadow = false;
+  });
+}
+
+export class Ent {
   constructor(niv, x, y, w, h) {
     Object.assign(this, { niv, x, y, w, h, vx: 0, vy: 0, mort: false, t: R(0, 10), sol: false, actif: false });
   }
-  ajouter(m) { this.mesh = m; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.niv.scene.add(m); this.sync(); return this; }
+  ajouter(m) { this.mesh = m; ombresUtiles(m); this.niv.scene.add(m); this.sync(); return this; }
   sync() { if (this.mesh) this.mesh.position.set(this.x, this.y, 0); }
   retirer() { this.mort = true; if (this.mesh) this.niv.scene.remove(this.mesh); const i = this.niv.plateformes.indexOf(this); if (i >= 0) this.niv.plateformes.splice(i, 1); }
   visible(cam) { return Math.abs(this.x - cam.x) < 17; }

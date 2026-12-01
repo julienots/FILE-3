@@ -2,6 +2,7 @@
 import { THREE, M, MS, mesh, S, TEX, texMat, rbox, ambiance, R, semer } from './gfx.js';
 import * as MOD from './models.js';
 import { HAUTEUR, FORTERESSE } from './levels.js';
+import { TEMPS, onduler, fusionner, Particules, heureDuNiveau, appliquerHeure, Ambiance, premierPlan } from './rendu.js';
 
 export const C = { VIDE: 0, SOL: 1, DUR: 2, BRIQUE: 3, BLOC: 4, VIDEBLOC: 5, FISSURE: 6, TUYAU: 7, SEMI: 8, PICS: 9, RONCES: 10, CACHE: 11, GLACE: 12, CANON: 13 };
 const SOLIDES = new Set([C.SOL, C.DUR, C.BRIQUE, C.BLOC, C.VIDEBLOC, C.FISSURE, C.TUYAU, C.PICS, C.GLACE, C.CANON]);
@@ -24,8 +25,14 @@ export class Niveau {
     this.temps = 0;
     this.th = data.fort ? { ...data.monde, ...FORTERESSE, theme: 'forteresse' } : data.monde;
     if (data.eau) this.th = { ...this.th, ciel: ['#1f7fb0', '#5fc0d8'], brume: [24, 75], soleil: '#bff0ff', lumiere: 2.1 };
+    this.heure = heureDuNiveau(data); this.nuit = this.heure === 'nuit';
+    this.th = appliquerHeure(this.th, this.heure);
     this.scene = new THREE.Scene();
     this.amb = ambiance(rd, this.scene, this.th);
+    if (qualite !== 'haute') this.amb.soleil.shadow.mapSize.set(1024, 1024);
+    Object.assign(this.amb.soleil.shadow.camera, { left: -13, right: 13, top: 10, bottom: -10 }); this.amb.soleil.shadow.camera.updateProjectionMatrix();
+    MOD.matGraine.emissiveIntensity = this.nuit ? 1.1 : 0.35;
+    MOD.MAT.blocGoutte.emissive.set(this.nuit ? '#ff7a2a' : '#000000'); MOD.MAT.blocGoutte.emissiveIntensity = this.nuit ? 0.35 : 0;
     this.cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.5, 400);
     this.camPos = new THREE.Vector3(8, 6, 19);
     semer(7 + data.m * 13 + data.n * 3);
@@ -34,6 +41,8 @@ export class Niveau {
     this.construireBlocs();
     this.construireFond();
     this.creerParticules();
+    this.premierPlan = premierPlan(this, this.th);
+    this.ambiance = new Ambiance(this, this.th.theme, this.nuit);
   }
 
   // ------------------------------------------------------------------
@@ -128,7 +137,7 @@ export class Niveau {
     const touffes = th.theme === 'usine' || th.theme === 'forteresse' ? 0 : Math.min(this.qualite === 'basse' ? 1500 : 6000, this.hauts.length * (this.qualite === 'basse' ? 8 : 22));
     if (touffes) {
       const geo = new THREE.ConeGeometry(0.035, 0.3, 3); geo.translate(0, 0.15, 0);
-      const im = new THREE.InstancedMesh(geo, M('#ffffff', { roughness: 0.8 }), touffes), col = new THREE.Color(), base = new THREE.Color(th.herbe[0]);
+      const im = new THREE.InstancedMesh(geo, onduler(M('#ffffff', { roughness: 0.8 }), 0.09, true), touffes), col = new THREE.Color(), base = new THREE.Color(th.herbe[0]);
       const hsl = {}; base.getHSL(hsl);
       for (let i = 0; i < touffes; i++) {
         const [x, y] = this.hauts[Math.floor(R(0, this.hauts.length))];
@@ -141,13 +150,14 @@ export class Niveau {
 
     // Plates-formes traversables, pics, ronces, tuyaux, murs fissurés.
     this.objRonces = new Map(); this.objFissures = new Map();
+    const statique = new THREE.Group(); sc.add(statique);
     const semiMat = th.theme === 'ciel' ? M('#ffffff', { roughness: 0.9, emissive: '#ffffff', emissiveIntensity: 0.15 })
       : th.theme === 'foret' ? M('#c93f6b', { roughness: 0.35, clearcoat: 0.6 }) : M('#c9a05a', { roughness: 0.5, clearcoat: 0.4 });
     const semiGeo = th.theme === 'ciel' ? new THREE.SphereGeometry(0.62, 14, 10) : rbox(1, 0.34, 1.8, 0.12);
     for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) {
       const v = this.get(x, y);
-      if (v === C.SEMI) { const m = mesh(semiGeo, semiMat, x + 0.5, y + 0.82, 0); if (th.theme === 'ciel') m.scale.set(0.95, 0.4, 1.4); m.castShadow = m.receiveShadow = true; sc.add(m); }
-      if (v === C.PICS) { const p = MOD.creerPics(1); p.position.set(x, y, 0); sc.add(p); }
+      if (v === C.SEMI) { const m = mesh(semiGeo, semiMat, x + 0.5, y + 0.82, 0); if (th.theme === 'ciel') m.scale.set(0.95, 0.4, 1.4); m.castShadow = m.receiveShadow = true; statique.add(m); }
+      if (v === C.PICS) { const p = MOD.creerPics(1); p.position.set(x, y, 0); statique.add(p); }
       if (v === C.RONCES) { const r = MOD.creerRonces(1); r.position.set(x, y, 0); sc.add(r); this.objRonces.set(x + ',' + y, r); }
       if (v === C.FISSURE) {
         const f = new THREE.Group(); f.position.set(x + 0.5, y + 0.5, 0);
@@ -157,8 +167,9 @@ export class Niveau {
       }
     }
     for (const t of this.tuyaux) {
-      const g = MOD.creerTuyau(t.haut - t.bas, this.th.theme); g.position.set(t.x, t.bas, 0); g.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); sc.add(g);
+      const g = MOD.creerTuyau(t.haut - t.bas, this.th.theme); g.position.set(t.x, t.bas, 0); statique.add(g);
     }
+    this.statique = fusionner(statique, sc, { ombre: this.qualite !== 'basse', recoit: true });
 
     // Graines (instanciées).
     this.instGraines = new THREE.InstancedMesh(MOD.geoGraine, MOD.matGraine, Math.max(1, this.graines.size + 60));
@@ -205,7 +216,7 @@ export class Niveau {
     for (let y = 0; y < this.H; y++) for (let x = 0; x < this.W; x++) {
       const v = this.get(x, y);
       if (v === C.BRIQUE) { d.position.set(x + 0.5, y + 0.5, 0); d.updateMatrix(); this.instBriques.setMatrixAt(i, d.matrix); this.idxBrique.set(x + ',' + y, i++); }
-      if (v === C.BLOC) { const b = MOD.creerBlocGoutte(); b.position.set(x + 0.5, y + 0.5, 0); b.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); sc.add(b); this.blocs.set(x + ',' + y, b); }
+      if (v === C.BLOC) { const b = MOD.creerBlocGoutte(); b.position.set(x + 0.5, y + 0.5, 0); b.children[0].castShadow = b.children[0].receiveShadow = true; sc.add(b); this.blocs.set(x + ',' + y, b); }
     }
     this.instBriques.count = i; this.instBriques.castShadow = this.instBriques.receiveShadow = true;
     sc.add(this.instBriques);
@@ -256,28 +267,18 @@ export class Niveau {
     for (let i = 0; i < W / 14 + 4; i++) { const c = MOD.colline(R(7, 13), th.colline); c.position.set(R(-30, W + 30), -5, R(-26, -48)); fonds.add(c); }
     for (let i = 0; i < W / 22 + 4; i++) { const m = MOD.montagne(R(12, 20), R(16, 28), th.montagne, th.theme !== 'dunes' && th.theme !== 'usine'); m.position.set(R(-60, W + 60), -2, R(-80, -110)); fonds.add(m); }
     if (th.theme !== 'forteresse' && !this.data.eau) for (let i = 0; i < W / 18 + 3; i++) { const n = MOD.nuage(); n.position.set(R(-20, W + 20), R(11, 17), R(-25, -45)); n.userData.vent = R(0.2, 0.6); fonds.add(n); }
-    fonds.traverse((o) => { if (o.isMesh) { o.receiveShadow = false; o.castShadow = o.position.z > -9 && this.qualite === 'haute' ? false : false; } });
-    // Les premiers plans projettent des ombres sur le sol (seulement en haute qualité).
+    // Les nuages, engrenages et torches bougent : ils restent à part. Tout le reste est fusionné.
+    fonds.children.forEach((o) => { const c = o.children[0] || o; if (o.userData.vent || (c.userData && c.userData.tourne) || o.children.some((k) => k.isLight)) o.userData.anime = true; });
+    fonds.traverse((o) => { if (o.isMesh && o.material.userData && o.material.userData.feuille) onduler(o.material, 0.06, false, 1.2); });
     sc.add(fonds); this.fonds = fonds;
+    this.fondFusionne = fusionner(fonds, sc, { troncon: 60 });
   }
 
   // ------------------------------------------------------------------
   // Particules (pool) : éclats, poussière, étincelles, bulles.
   // ------------------------------------------------------------------
-  creerParticules() {
-    this.pool = [];
-    const geo = new THREE.BoxGeometry(0.18, 0.18, 0.18), geoS = new THREE.SphereGeometry(0.12, 8, 6);
-    for (let i = 0; i < 140; i++) {
-      const m = new THREE.Mesh(i % 2 ? geo : geoS, MS('#ffffff')); m.visible = false; this.scene.add(m);
-      this.pool.push({ m, vie: 0 });
-    }
-  }
-  particule(x, y, z, vx, vy, couleur, vie = 0.6, taille = 1, grav = 18, emissif = 0) {
-    const p = this.pool.find((q) => q.vie <= 0); if (!p) return;
-    p.m.visible = true; p.m.position.set(x, y, z); p.m.scale.setScalar(taille);
-    p.m.material.color.set(couleur); p.m.material.emissive.set(emissif ? couleur : '#000000'); p.m.material.emissiveIntensity = emissif;
-    Object.assign(p, { vx, vy, vz: R(-1.5, 1.5), vie, vie0: vie, grav, t0: taille });
-  }
+  creerParticules() { this.parts = new Particules(this.scene, this.qualite === 'basse' ? 140 : 240); }
+  particule(x, y, z, vx, vy, couleur, vie = 0.6, taille = 1, grav = 18, emissif = 0) { this.parts.ajouter(x, y, z, vx, vy, couleur, vie, taille, grav, emissif); }
   eclats(x, y, couleur, n = 8, force = 7) { for (let i = 0; i < n; i++) this.particule(x + R(-0.3, 0.3), y + R(-0.3, 0.3), R(-0.5, 0.5), R(-force, force) * 0.5, R(force * 0.6, force * 1.3), couleur, R(0.6, 1)); }
   poussiere(x, y, n = 5) { for (let i = 0; i < n; i++) this.particule(x + R(-0.3, 0.3), y + 0.1, R(-0.6, 0.6), R(-2, 2), R(0.5, 2), '#e8dcc8', 0.45, 1.3, -1); }
   etincelles(x, y, couleur = '#ffd84a', n = 6) { for (let i = 0; i < n; i++) this.particule(x, y, 0.3, R(-4, 4), R(-1, 5), couleur, 0.5, 0.7, 6, 2); }
@@ -418,15 +419,9 @@ export class Niveau {
       } else if (a.o && a.t > 0.22) a.fini = true;
     }
     this.anims = this.anims.filter((a) => !a.fini);
-    // Particules
-    for (const p of this.pool) {
-      if (p.vie <= 0) continue;
-      p.vie -= dt; p.vy -= p.grav * dt;
-      p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
-      p.m.rotation.x += dt * 6; p.m.rotation.y += dt * 4;
-      p.m.scale.setScalar(p.t0 * Math.max(0.05, p.vie / p.vie0));
-      if (p.vie <= 0) p.m.visible = false;
-    }
+    this.parts.update(dt);
+    TEMPS.value = t;
+    this.ambiance.update(dt, this.camPos, cible);
     // Décor vivant
     for (const o of this.fonds.children) {
       const c = o.children[0] || o;

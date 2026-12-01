@@ -1,10 +1,10 @@
 // Fonctionnement hors ligne : tout le jeu est mis en cache à l'installation.
-const CACHE = 'nilo-v1.3.0';
+const CACHE = 'nilo-v1.4.0';
 const FICHIERS = [
   './', './index.html', './css/style.css', './manifest.webmanifest', './confidentialite.html',
   './fonts/baloo2-800.woff2', './fonts/nunito.woff2', './vendor/three.module.js',
   './js/main.js', './js/config.js', './js/save.js', './js/splash.js', './js/audio.js', './js/input.js', './js/gfx.js',
-  './js/models.js', './js/levels.js', './js/niveau.js', './js/entites.js', './js/joueur.js', './js/carte.js', './js/comete.js', './js/musique.js',
+  './js/models.js', './js/levels.js', './js/niveau.js', './js/entites.js', './js/joueur.js', './js/carte.js', './js/comete.js', './js/musique.js', './js/rendu.js', './js/evenements.js', './js/pouvoirs2.js', './vendor/BufferGeometryUtils.js',
   './icons/icone-192.png', './icons/icone-512.png',
 ];
 self.addEventListener('install', (e) => {

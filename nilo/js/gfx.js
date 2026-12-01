@@ -1,5 +1,6 @@
 // Rendu commun : moteur Three.js, textures procédurales, matériaux, ciel et reflets.
 import * as THREE from 'three';
+import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 
 export { THREE };
 
@@ -140,6 +141,26 @@ const partage = (g) => { g.userData.partage = true; return g; };
 export const S = (r, n = 24) => geos['s' + r + n] || (geos['s' + r + n] = partage(new THREE.SphereGeometry(r, n, Math.max(8, Math.round(n * 0.7)))));
 export const CAP = (r, l) => geos['c' + r + l] || (geos['c' + r + l] = partage(new THREE.CapsuleGeometry(r, l, 6, 12)));
 export { partage };
+
+// Fusionne les pièces d'un objet (même matériau) en un seul maillage, dans son repère local.
+export function fusionLocale(groupe) {
+  groupe.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(groupe.matrixWorld).invert(), paquets = new Map();
+  groupe.traverse((o) => {
+    if (!o.isMesh) return;
+    let g = o.geometry.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (g.index) g = g.toNonIndexed();
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+    g.clearGroups();
+    if (!paquets.has(o.material)) paquets.set(o.material, []);
+    paquets.get(o.material).push(g);
+  });
+  const out = new THREE.Group();
+  for (const [mat, geos] of paquets) out.add(new THREE.Mesh(mergeGeometries(geos, false), mat));
+  out.position.copy(groupe.position); out.rotation.copy(groupe.rotation); out.scale.copy(groupe.scale);
+  return out;
+}
 
 // ---------- ciel, lumière, reflets ----------
 export function texCiel(haut, horizon, bas) {

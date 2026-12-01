@@ -173,6 +173,11 @@ export class Son {
       case 'supernova': this.bip(70, 30, 0.8, 'sine', 0.7); this.souffle(0.9, 900, 0.6); this.souffle(0.6, 5000, 0.25, 'highpass', 0.05); this.arpege([72, 76, 79, 84, 88, 91, 96, 100], 0.045, 'triangle', 0.16); break;
       case 'aile': this.souffle(0.22, 1400, 0.3, 'bandpass'); this.bip(600, 1300, 0.18, 'sine', 0.12); this.bip(1600, 2400, 0.12, 'sine', 0.05, 0.05); break;
       case 'legendaire': this.arpege([60, 67, 72, 76, 79, 84, 88, 91, 96], 0.07, 'triangle', 0.2); this.arpege([48, 55, 60, 64], 0.14, 'sine', 0.25); break;
+      case 'souffle': this.souffle(0.9, 900, 0.45, 'bandpass'); this.souffle(0.8, 2600, 0.2, 'bandpass', 0.05); this.bip(160, 70, 0.6, 'sawtooth', 0.1); break;
+      case 'tonnerre': this.souffle(0.12, 6000, 0.5, 'highpass'); this.bip(90, 35, 1.1, 'sawtooth', 0.25); this.souffle(1.2, 300, 0.6, 'lowpass', 0.05); break;
+      case 'vortex': this.bip(900, 80, 1.0, 'sine', 0.3); this.bip(600, 60, 1.2, 'triangle', 0.15, 0.1); this.souffle(1.0, 500, 0.25, 'bandpass'); break;
+      case 'implosion': this.bip(60, 1200, 0.25, 'sine', 0.4); this.souffle(0.5, 2000, 0.35); this.arpege([96, 91, 84, 79], 0.04, 'triangle', 0.12); break;
+      case 'evenement': this.arpege([67, 71, 74, 79, 83, 86], 0.07, 'square', 0.13); this.bip(98, 49, 0.5, 'triangle', 0.25); break;
       case 'aimant': this.bip(180, 520, 0.4, 'sine', 0.25); this.bip(260, 780, 0.4, 'sine', 0.12, 0.05); break;
       case 'plongeon': this.bip(600, 200, 0.12, 'square', 0.1); break;
       case 'impact': this.bip(90, 40, 0.25, 'sine', 0.5); this.souffle(0.2, 400, 0.35); break;

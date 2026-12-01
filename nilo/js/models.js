@@ -1,5 +1,5 @@
 // Tous les modèles 3D du jeu, construits en géométrie (aucun fichier externe).
-import { THREE, M, MS, mesh, S, CAP, rbox, bosse, TEX, texMat, R, partage } from './gfx.js';
+import { THREE, M, MS, mesh, S, CAP, rbox, bosse, TEX, texMat, R, partage, fusionLocale } from './gfx.js';
 import { creerAilesComete, animerAiles, creerObjetComete } from './comete.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -495,6 +495,21 @@ export function creerObjet(type) {
       g.add(mesh(S(0.34), M('#f0e0ff', { roughness: 0, transmission: 0.85, thickness: 0.1, iridescence: 1, clearcoat: 1, transparent: true, opacity: 0.8 }), 0, 0.4, 0));
       g.add(mesh(S(0.07), new THREE.MeshBasicMaterial({ color: '#ffffff' }), -0.12, 0.54, 0.26)); break;
     }
+    case 'dragon': {
+      const oeuf = mesh(S(0.3, 24), M('#fff2dc', { roughness: 0.35, clearcoat: 0.6 }), 0, 0.4, 0, 0.85, 1.1, 0.85); g.add(oeuf);
+      for (const [x, y, z] of [[0.15, 0.5, 0.18], [-0.12, 0.35, 0.2], [0.05, 0.25, -0.22], [-0.18, 0.55, -0.1]]) g.add(mesh(S(0.06, 10), M('#e0502a'), x, y, z, 1, 1, 0.4));
+      const f = mesh(new THREE.TorusGeometry(0.2, 0.025, 6, 12, Math.PI), MS('#ffb040', { emissive: '#ff7a20', emissiveIntensity: 2 }), 0, 0.5, 0.22); g.add(f); break;
+    }
+    case 'foudre': {
+      g.add(mesh(new THREE.OctahedronGeometry(0.3, 0), M('#9fc8ff', { roughness: 0.05, transmission: 0.3, emissive: '#4a8aff', emissiveIntensity: 1.2, clearcoat: 1 }), 0, 0.42, 0, 0.9, 1.2, 0.9));
+      const z = new THREE.Shape(); z.moveTo(0.05, 0.25); z.lineTo(-0.1, 0); z.lineTo(0.02, 0); z.lineTo(-0.05, -0.25); z.lineTo(0.12, 0.05); z.lineTo(0, 0.05); z.closePath();
+      g.add(mesh(new THREE.ExtrudeGeometry(z, { depth: 0.04, bevelEnabled: false }), MS('#ffffff', { emissive: '#ffffff', emissiveIntensity: 1.5 }), 0, 0.42, 0.3)); break;
+    }
+    case 'vortex': {
+      g.add(mesh(S(0.22, 20), MS('#0a0612'), 0, 0.42, 0));
+      const r = mesh(new THREE.TorusGeometry(0.36, 0.05, 8, 32), MS('#b06aff', { emissive: '#8a3aff', emissiveIntensity: 2 }), 0, 0.42, 0); r.rotation.x = 1.2; g.add(r);
+      const r2 = mesh(new THREE.TorusGeometry(0.46, 0.02, 6, 32), MS('#2fc4ff', { emissive: '#2fc4ff', emissiveIntensity: 2 }), 0, 0.42, 0); r2.rotation.x = 1.0; g.add(r2); break;
+    }
     case 'aimant': {
       g.add(mesh(S(0.28), M('#a0703e', { roughness: 0.3, clearcoat: 0.8 }), 0, 0.34, 0, 1, 1.1, 1));
       const u = mesh(new THREE.TorusGeometry(0.2, 0.07, 8, 16, Math.PI), M('#c93f3f', { metalness: 0.6, roughness: 0.3 }), 0, 0.72, 0); u.rotation.z = Math.PI; g.add(u); break;
@@ -527,7 +542,7 @@ const mat = (k, f) => cacheMat[k] || (cacheMat[k] = f());
 export function arbre(h, c) {
   const g = new THREE.Group();
   g.add(mesh(new THREE.CylinderGeometry(0.18, 0.3, h, 8), mat('ecorce', () => texMat(TEX.ecorce(), 1, { roughness: 0.9 })), 0, h / 2, 0));
-  const fm = mat('feuille' + c, () => M(c, { roughness: 0.8, sheen: 0.6, sheenColor: new THREE.Color('#d7f7b0') }));
+  const fm = mat('feuille' + c, () => { const m = M(c, { roughness: 0.8, sheen: 0.6, sheenColor: new THREE.Color('#d7f7b0') }); m.userData.feuille = true; return m; });
   for (let i = 0; i < 3; i++) g.add(mesh(bosse(new THREE.SphereGeometry(R(0.8, 1.2), 16, 10), 0.12, 2), fm, R(-0.6, 0.6), h + R(-0.2, 0.9), R(-0.5, 0.5)));
   return g;
 }
@@ -582,7 +597,7 @@ export function engrenage(r) {
   const g = new THREE.Group(), m = mat('rouille', () => M('#b06a3a', { metalness: 0.6, roughness: 0.5 }));
   g.add(mesh(new THREE.TorusGeometry(r, r * 0.25, 6, 20), m));
   for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; g.add(mesh(new THREE.BoxGeometry(r * 0.3, r * 0.35, r * 0.4), m, Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25, 0).rotateZ(a)); }
-  return g;
+  return fusionLocale(g);
 }
 export function colonne(h) {
   const g = new THREE.Group(), m = mat('col', () => texMat(TEX.pierre('#8f8a96'), 1));
@@ -593,7 +608,7 @@ export function colonne(h) {
 export function nuage() {
   const g = new THREE.Group(), m = mat('nuage', () => M('#ffffff', { roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.25 }));
   for (let i = 0; i < 5; i++) g.add(mesh(S(R(0.8, 1.5), 14), m, i * 0.9 - 2, R(-0.2, 0.5), R(-0.4, 0.4)));
-  return g;
+  return fusionLocale(g);
 }
 export function colline(r, c) {
   return mesh(bosse(new THREE.SphereGeometry(r, 32, 16), 0.05, 0.4), mat('col' + c, () => M(c, { roughness: 0.9 })));

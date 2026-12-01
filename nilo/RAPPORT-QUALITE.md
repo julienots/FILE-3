@@ -1,4 +1,4 @@
-# Rapport qualité — Nilo et les Sept Gouttes 1.3.0
+# Rapport qualité — Nilo et les Sept Gouttes 1.4.0
 
 Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 images/s). Aucun téléphone n'était disponible : **les performances réelles restent à mesurer sur un appareil d'entrée de gamme**.
 
@@ -36,3 +36,8 @@ Tests faits dans Chromium sans carte graphique (rendu logiciel, environ 2,5 imag
 - Musique calculée une fois puis jouée en boucle (plus de calcul en direct, donc plus de craquements). Corrigés pendant les tests : rendu 40 fois trop lent (notes créées au fil du rendu), musique muette en niveau quand un autre morceau se calculait (file de rendu avec priorités et annulation).
 - Vérifié dans le jeu : bon morceau au titre, sur la carte, en niveau ; accélération quand le temps presse ; Pollen Étoile.
 - À vérifier sur téléphone : délai avant le début de la musique (une à deux secondes attendues) et fluidité pendant les calculs en arrière-plan.
+
+## Version 1.4.0
+- Fluidité : appels de dessin par image presque divisés par deux, mesurés sur le même niveau avant et après (502 → 258 en Prairie, 501 → 257 en Forêt, 609 → 351 à l'Usine). Moyens : décor fusionné par tronçons, particules instanciées, engrenages et nuages fusionnés, ombres réservées aux grandes pièces et zone d'ombre resserrée sur l'écran. La qualité automatique baisse d'abord la résolution d'un quart avant de couper les ombres. Les images par seconde ne sont pas mesurables ici (rendu logiciel) : à vérifier sur téléphone.
+- Graphismes : heure du jour par niveau, nuit (lune, étoiles, aurore, lanterne), vent dans l'herbe et les feuillages, particules d'ambiance par monde, premier plan.
+- 8 événements de monde et 3 nouveaux pouvoirs déclenchés et vérifiés dans le navigateur, sans erreur ; tests des mécaniques de base relancés : tous passent.

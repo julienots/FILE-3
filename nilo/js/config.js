@@ -8,7 +8,7 @@ export const PALETTE = {
   encre: 0x3A2E45,
 };
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 // Passer à true dès que assets/super-essence-mot.png et assets/super-essence-point.png
 // (pack officiel Super Essence Studio) sont copiés dans le dossier assets/.
@@ -57,8 +57,11 @@ export const POUVOIRS = {
   boomerang: { nom: 'Feuille-Boomerang', veste: 0x3f8a3a, niveau: 2, desc: 'Pouvoir : lance une feuille qui revient et ramasse les graines au passage.' },
   bulle: { nom: 'Bulle-Savon', veste: 0xb07ad8, niveau: 2, desc: 'Pouvoir : enferme les ennemis dans une bulle. Saute sur une bulle pour rebondir.' },
   comete: { nom: 'Aile-Comète', veste: 0x3a2e7a, niveau: 2, legendaire: true, desc: 'Légendaire ! Triple saut sur des ailes de lumière. Pouvoir (avec une direction) : Nilo fonce en comète et explose en supernova.' },
+  dragon: { nom: 'Œuf-Dragon', veste: 0xb83a20, niveau: 2, desc: 'Un bébé dragon vole avec toi et crache du feu tout seul. Pouvoir : grand souffle de flammes.' },
+  foudre: { nom: 'Cœur-Tonnerre', veste: 0x3a5ab8, niveau: 2, desc: 'Pouvoir : la foudre tombe du ciel sur jusqu’à 5 ennemis à l’écran.' },
+  vortex: { nom: 'Graine du Vide', veste: 0x4a2a7a, niveau: 2, desc: 'Pouvoir : lance un trou noir qui aspire ennemis et graines, puis implose.' },
   aimant: { nom: 'Noisette-Aimant', veste: 0x7a7f96, niveau: 2, desc: 'Les graines proches volent vers toi. Pouvoir : grande attraction.' },
 };
 
-export const POUVOIRS_SPECIAUX = ['feu', 'glace', 'plume', 'coque', 'ressort', 'eclair', 'helice', 'boomerang', 'bulle', 'aimant'];
+export const POUVOIRS_SPECIAUX = ['feu', 'glace', 'plume', 'coque', 'ressort', 'eclair', 'helice', 'boomerang', 'bulle', 'aimant', 'dragon', 'foudre', 'vortex'];
 export const OBJETS_POUVOIR = ['grand', ...POUVOIRS_SPECIAUX, 'etoile'];

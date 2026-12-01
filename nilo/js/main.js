@@ -11,6 +11,7 @@ import { Joueur } from './joueur.js';
 import { creerEntite, Objet } from './entites.js';
 import { Carte, NOEUDS } from './carte.js';
 import { MUSIQUE_MONDE } from './musique.js';
+import { Evenements } from './evenements.js';
 
 const $ = (id) => document.getElementById(id);
 const tactileDispo = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -50,7 +51,7 @@ function sauver() { if (save) sauverPartie(save); }
 
 // Icône SVG d'un objet (réserve, cadeaux).
 function iconeObjet(t) {
-  const c = { grand: '#d8362e', feu: '#e0301e', glace: '#bfeaff', plume: '#fffbea', coque: '#8a4a23', ressort: '#9a6a3e', etoile: '#ffe46a', vie: '#7fd14a', eclair: '#ffd23a', comete: '#3a2e7a', helice: '#e8d0b0', boomerang: '#4fa84a', bulle: '#f0e0ff', aimant: '#a0703e' }[t] || '#ccc';
+  const c = { grand: '#d8362e', feu: '#e0301e', glace: '#bfeaff', plume: '#fffbea', coque: '#8a4a23', ressort: '#9a6a3e', etoile: '#ffe46a', vie: '#7fd14a', eclair: '#ffd23a', comete: '#3a2e7a', dragon: '#fff2dc', foudre: '#9fc8ff', vortex: '#0a0612', helice: '#e8d0b0', boomerang: '#4fa84a', bulle: '#f0e0ff', aimant: '#a0703e' }[t] || '#ccc';
   const extra = {
     feu: '<path d="M-2 -12 q8 4 2 10" stroke="#3f8a3a" stroke-width="3" fill="none"/>',
     glace: '<path d="M0 -10 L0 10 M-9 -5 L9 5 M-9 5 L9 -5" stroke="#5fb8e8" stroke-width="2.5"/>',
@@ -60,6 +61,9 @@ function iconeObjet(t) {
     etoile: '<circle cx="-3" cy="-1" r="1.6" fill="#3A2E45"/><circle cx="3" cy="-1" r="1.6" fill="#3A2E45"/>',
     grand: '<circle cx="3" cy="-4" r="2.5" fill="#fff"/><ellipse cx="4" cy="-12" rx="4" ry="2" fill="#5DBB63"/>',
     comete: '<circle r="5" fill="#fff2c0"/><path d="M-9 2 Q-4 -10 -2 -2 M9 2 Q4 -10 2 -2" stroke="#ff8a3a" stroke-width="3" fill="none"/><circle r="8" fill="none" stroke="#5ad8ff" stroke-width="1.5"/>',
+    dragon: '<circle cx="4" cy="-3" r="2.2" fill="#e0502a"/><circle cx="-4" cy="3" r="2" fill="#e0502a"/><path d="M-6 -1 q6 4 12 0" stroke="#ff7a20" stroke-width="2" fill="none"/>',
+    foudre: '<path d="M2 -9 L-5 1 L0 1 L-3 9 L5 -2 L0 -2Z" fill="#ffffff" stroke="#3A2E45" stroke-width="1.5"/>',
+    vortex: '<ellipse rx="9" ry="3.5" fill="none" stroke="#b06aff" stroke-width="2.5"/><circle r="3.5" fill="#000"/>',
     eclair: '<path d="M2 -8 L-4 1 L0 1 L-2 8 L5 -2 L1 -2Z" fill="#fff6c0" stroke="#3A2E45" stroke-width="1.5"/>',
     helice: '<ellipse cx="-5" cy="-2" rx="5" ry="2" fill="#c9503a"/><ellipse cx="5" cy="-2" rx="5" ry="2" fill="#c9503a"/><circle r="2" fill="#8a5a33"/>',
     boomerang: '<path d="M-6 4 Q0 -10 6 4 Q0 -3 -6 4Z" fill="#3f8a3a"/>',
@@ -303,6 +307,7 @@ async function lancerNiveau(m, n, depuisCp) {
   jeu = { id: data.id, m, n, niv, j, temps: TEMPS_NIVEAU, cp, gouttes: gouttesGardees, grainesNiveau: 0, fin: null, mortT: -1, boss: false, vent: 0, ventT: 0, alerte: false, acc: 0 };
   // Les gouttes déjà prises avant le drapeau restent prises.
   niv.gouttes.forEach((g) => { if (jeu.gouttes[g.i]) { g.prise = true; g.mesh.visible = false; } });
+  jeu.evenements = new Evenements(niv, j);
   if (cp) { j.placer(cp.x, cp.y); niv.entites.forEach((e) => { if (e.x < cp.x + 1 && e.pris === false && e.contact) { e.pris = true; } }); }
   else j.placer(2.5, 2);
   niv.majCamera(0, j, true);
@@ -334,7 +339,7 @@ function majHud() {
   $('hud-reserve').innerHTML = save.reserve ? iconeObjet(save.reserve) : '';
   $('hud-reserve').classList.toggle('plein', !!save.reserve);
   const p = jeu.j.pouvoir;
-  $('btn-action').textContent = { feu: 'FEU', glace: 'GLACE', coque: 'ROULER', ressort: 'CHARGE', plume: 'COURIR', grand: 'COURIR', petit: 'COURIR', eclair: 'ÉCLAIR', comete: 'COMÈTE', helice: 'HÉLICE', boomerang: 'FEUILLE', bulle: 'BULLE', aimant: 'AIMANT' }[p] || 'COURIR';
+  $('btn-action').textContent = { feu: 'FEU', glace: 'GLACE', coque: 'ROULER', ressort: 'CHARGE', plume: 'COURIR', grand: 'COURIR', petit: 'COURIR', eclair: 'ÉCLAIR', comete: 'COMÈTE', dragon: 'SOUFFLE', foudre: 'FOUDRE', vortex: 'VIDE', helice: 'HÉLICE', boomerang: 'FEUILLE', bulle: 'BULLE', aimant: 'AIMANT' }[p] || 'COURIR';
 }
 
 function utiliserReserve() {
@@ -382,6 +387,8 @@ function traiterEvenements() {
       case 'boss': $('boss-pv').style.width = Math.max(0, ev[1] * 100) + '%'; break;
       case 'bossVaincu': son.arreterMusique(); son.jouer('fin'); montrer('boss-barre', false); n.secousse = 0.6; break;
       case 'goutteRoyale': son.jouer('goutte'); finirNiveau(true); break;
+      case 'evenement': son.jouer('evenement'); toast(`<b>ÉVÉNEMENT</b><br>${ev[2]}`, 3200); n.secousse = 0.15; break;
+      case 'evenementFin': toast('Événement terminé'); break;
     }
   }
   n.evts.length = 0;
@@ -418,15 +425,16 @@ function majNiveau(dt) {
   if (n.data.vent) {
     jeu.ventT += dt; const cycle = jeu.ventT % 8;
     const dirV = Math.floor(jeu.ventT / 8) % 2 ? -1 : 1;
-    n.ventForce = cycle > 5 ? dirV * 9 : 0;
+    n.ventForce = (cycle > 5 ? dirV * 9 : 0) + (n.ventEvenement || 0);
     if (n.ventForce && Math.random() < dt * 30) n.particule(n.camPos.x - dirV * 14, n.camPos.y + R(-5, 6), R(-2, 2), dirV * R(12, 18), R(-1, 1), R(0, 1) < 0.5 ? '#f2c14e' : '#fffbea', 1.6, 0.5, 0);
-  } else n.ventForce = 0;
+  } else n.ventForce = n.ventEvenement || 0;
 
   // Physique à pas fixe
   jeu.acc += dt;
   let pas = 0;
   while (jeu.acc >= PHY.pas && pas < 8) { pasPhysique(PHY.pas); jeu.acc -= PHY.pas; pas++; }
   if (pas === 8) jeu.acc = 0;
+  if (jeu.evenements) jeu.evenements.update(dt);
   traiterEvenements();
   if (!jeu) return;
 
@@ -552,7 +560,7 @@ $('btn-options-pause').onclick = () => { son.jouer('clic'); montrer('p-pause', f
 // ---------------------------------------------------------------------
 // Boucle principale
 // ---------------------------------------------------------------------
-let dernier = performance.now(), fpsT = 0, fpsN = 0, fpsBas = 0;
+let dernier = performance.now(), fpsT = 0, fpsN = 0, fpsBas = 0, resReduite = false;
 function boucle(maintenant) {
   requestAnimationFrame(boucle);
   let dt = (maintenant - dernier) / 1000; dernier = maintenant;
@@ -560,7 +568,7 @@ function boucle(maintenant) {
   entrees.maj(dt);
   // Qualité automatique : si l'appareil peine, on baisse.
   fpsT += dt; fpsN++;
-  if (fpsT > 2) { const fps = fpsN / fpsT; fpsT = 0; fpsN = 0; if (options.qualite === 'auto' && (etat === 'niveau' || etat === 'carte') && !pause) { if (fps < 40) fpsBas++; else fpsBas = 0; if (fpsBas >= 2 && qualite !== 'basse') { appliquerQualite(qualite === 'haute' ? 'moyenne' : 'basse'); fpsBas = 0; } } }
+  if (fpsT > 2) { const fps = fpsN / fpsT; fpsT = 0; fpsN = 0; if (options.qualite === 'auto' && (etat === 'niveau' || etat === 'carte') && !pause) { if (fps < 40) fpsBas++; else fpsBas = 0; if (fpsBas >= 2 && qualite !== 'basse') { if (!resReduite) { resReduite = true; rd.setPixelRatio(rd.getPixelRatio() * 0.75); } else appliquerQualite(qualite === 'haute' ? 'moyenne' : 'basse'); fpsBas = 0; } } }
   try {
     if (etat === 'titre') { carte.update(dt, true); rd.render(carte.scene, carte.cam); if (entrees.appuye('valider') || entrees.appuye('saut')) $(save ? 'btn-continuer' : 'btn-nouvelle').click(); }
     else if (etat === 'carte') {

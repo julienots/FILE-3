@@ -3,8 +3,9 @@ import { THREE, R } from './gfx.js';
 import { PHY, POUVOIRS } from './config.js';
 import { creerNilo, habillerNilo, animerNilo } from './models.js';
 import { C } from './niveau.js';
-import { Projectile } from './entites.js';
+import { Projectile, ombresUtiles } from './entites.js';
 import { CometeFX } from './comete.js';
+import { Dragon, Foudre, Vortex } from './pouvoirs2.js';
 
 const ARC = ['#ff5a5a', '#ffb14a', '#ffe14a', '#5DBB63', '#4ab8ff', '#b07aff'];
 
@@ -15,7 +16,7 @@ export class Joueur {
     this.face = 1; this.sol = false; this.coyote = 0; this.tampon = 0; this.sautTenu = false;
     this.invul = 0; this.etoile = 0; this.roulade = 0; this.plonge = null; this.charge = 0; this.sautAir = false;
     this.dash = 0; this.verrou = 0; this.mort = false; this.auto = null; this.accroupi = false; this.lancer = 0; this.ressorts = 0;
-    this.mesh = creerNilo(); this.mesh.rotation.order = 'ZYX'; niv.scene.add(this.mesh);
+    this.mesh = creerNilo(); this.mesh.rotation.order = 'ZYX'; ombresUtiles(this.mesh, 0.15); niv.scene.add(this.mesh);
     this.cometeEtat = null; this.cometeT = 0; this.cometeCd = 0; this.sautsComete = 2; this.cometeDir = [1, 0];
     this.definirPouvoir(pouvoir || 'petit', true);
   }
@@ -29,6 +30,9 @@ export class Joueur {
     this.echelle = this.grand ? 0.68 : 0.46;
     habillerNilo(this.mesh, p, POUVOIRS[p].veste);
     if (p === 'comete' && !this.fx) this.fx = new CometeFX(this.niv);
+    if (p === 'dragon' && !this.dragon) this.dragon = new Dragon(this.niv, this);
+    if (this.dragon) this.dragon.visible(p === 'dragon');
+    if (p === 'foudre' && !this.foudre) this.foudre = new Foudre(this.niv);
     if (p !== 'comete') this.cometeEtat = null;
     if (!silencieux) { this.flash = 0.6; for (let i = 0; i < 12; i++) this.niv.particule(this.x, this.y + this.h / 2, 0.5, R(-4, 4), R(-1, 6), '#ffe46a', 0.6, 0.8, 4, 2); }
   }
@@ -230,6 +234,9 @@ export class Joueur {
       if (this.impulsion > 0) { this.impulsion -= dt; rayon = 9; }
       this.attirer(rayon);
     }
+    if (p === 'dragon' && E.appuye('action') && this.dragon) this.dragon.souffler();
+    if (p === 'foudre' && E.appuye('action') && this.foudre) { if (this.foudre.frapper(this)) this.lancer = 0.35; }
+    if (p === 'vortex' && E.appuye('action') && !n.entites.some((q) => q.vortex && !q.mort)) { n.entites.push(new Vortex(n, this)); this.lancer = 0.3; }
     if (p === 'coque' && E.appuye('action') && this.roulade <= 0) {
       this.roulade = this.sol ? 0.9 : 0.5; this.vx = this.face * 13; n.evts.push(['son', 'roule']);
     }
@@ -404,6 +411,8 @@ export class Joueur {
     animerNilo(m, { mode, vx: this.vx, helice: this.pouvoir === 'helice' && !this.sol, comete: modeComete }, dt);
     const inclin = modeComete === 'comete' ? Math.atan2(-this.cometeDir[0], this.cometeDir[1]) * 0.9 : 0;
     m.rotation.z += (inclin - m.rotation.z) * (1 - Math.exp(-dt * 18));
+    if (this.dragon) this.dragon.update(dt);
+    if (this.foudre) this.foudre.update(dt, this, this.pouvoir === 'foudre' && !this.mort);
     if (this.fx) { this.fx.actif = this.pouvoir === 'comete' && !this.mort; this.fx.update(dt, this, modeComete, this.cometeDir[0], this.cometeDir[1]); }
     if (this.lancer > 0) m.userData.rig.brasD.rotation.x = -2.2;
     const cible = mode === 'mort' ? 0 : mode === 'victoire' ? 0.3 : this.face > 0 ? 1.15 : -1.15;
