@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0F2622">
+<title>Fil Vif</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Intro Super Essence Studio (logo officiel, jamais redessiné) -->
+<div id="intro" class="ecran cache">
+  <div class="intro-logo">
+    <img id="intro-mot" alt="SuperEssence" draggable="false">
+    <img id="intro-point" alt="" draggable="false">
+    <div id="intro-anneau"></div>
+    <div id="intro-reflet"></div>
+  </div>
+  <div id="intro-studio">STUDIO</div>
+</div>
+
+<!-- Chargement du projet -->
+<div id="chargement" class="ecran">
+  <div class="chargement-centre">
+    <svg class="embleme" viewBox="0 0 120 120" aria-hidden="true"><use href="#ic-prise"/></svg>
+    <h1 class="titre">FIL<span>VIF</span></h1>
+    <div class="barre" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="barre-remplissage"></div></div>
+    <p id="lore"></p>
+    <button id="btn-commencer" class="bouton b-cuivre cache">Toucher pour commencer</button>
+  </div>
+</div>
+
+<!-- Application -->
+<div id="app" class="cache">
+  <header class="entete">
+    <svg viewBox="0 0 120 120" width="34" height="34" aria-hidden="true"><use href="#ic-prise"/></svg>
+    <h1 class="titre petit">FIL<span>VIF</span></h1>
+    <button class="bouton-rond" id="btn-son" aria-label="Couper le son"><svg viewBox="0 0 24 24" width="22" height="22"><use id="ic-son-use" href="#ic-son"/></svg></button>
+  </header>
+  <p id="demo" class="bandeau cache">Mode démo : les valeurs sont simulées. Installe l'APK sur ton téléphone pour les vraies mesures.</p>
+
+  <main>
+    <!-- Onglet : Maintenant -->
+    <section id="onglet-maintenant" class="onglet">
+      <div class="carte jauge-carte">
+        <div class="jauge-wrap">
+        <svg class="jauge" viewBox="0 0 220 146" aria-hidden="true">
+          <path d="M20 120 A90 90 0 0 1 200 120" class="jauge-fond"/>
+          <path d="M20 120 A90 90 0 0 1 200 120" class="jauge-val" id="jauge-arc" pathLength="100"/>
+          <g class="graduations">
+            <text x="20" y="144">0</text><text x="110" y="12">12</text><text x="196" y="144">25 W</text>
+          </g>
+        </svg>
+        <div class="jauge-texte"><b id="puissance">–</b></div>
+        </div>
+        <p class="jauge-detail" id="puissance-detail">&nbsp;</p>
+        <div class="verdict" id="verdict-direct"><span class="pastille-etat"></span><b>Lecture en cours…</b></div>
+        <div class="chips">
+          <div class="chip"><small>Batterie</small><b id="v-niveau">–</b></div>
+          <div class="chip"><small>Source</small><b id="v-source">–</b></div>
+          <div class="chip"><small>Chaleur</small><b id="v-temp">–</b></div>
+        </div>
+        <p class="note" id="v-annonce"></p>
+      </div>
+
+      <h2 class="titre-section">Ce qui ralentit la charge</h2>
+      <ul id="causes" class="liste-causes"></ul>
+    </section>
+
+    <!-- Onglet : Tester un câble -->
+    <section id="onglet-cable" class="onglet cache">
+      <div class="carte">
+        <h2>Tester un câble</h2>
+        <ol class="etapes">
+          <li>Branche le câble sur un <b>chargeur secteur</b> (pas un ordinateur).</li>
+          <li>Batterie de préférence <b>sous 80 %</b>, téléphone pas chaud.</li>
+          <li>Ne touche plus à rien pendant 20 secondes.</li>
+        </ol>
+        <div class="test-zone">
+          <svg class="anneau-test" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" class="anneau-fond"/>
+            <circle cx="60" cy="60" r="50" class="anneau-val" id="anneau-test" pathLength="100"/>
+          </svg>
+          <div class="test-centre"><b id="test-chiffre">20 s</b><small id="test-sous">prêt</small></div>
+        </div>
+        <button class="bouton b-cuivre" id="btn-test">Lancer le test</button>
+        <div id="resultat" class="resultat cache"></div>
+      </div>
+
+      <h2 class="titre-section">Mes câbles testés</h2>
+      <ul id="historique" class="liste-hist"></ul>
+    </section>
+
+    <!-- Onglet : Batterie -->
+    <section id="onglet-batterie" class="onglet cache">
+      <div class="carte">
+        <h2>État de la batterie</h2>
+        <div class="verdict" id="verdict-batterie"><span class="pastille-etat"></span><b>–</b></div>
+        <dl class="infos" id="infos-batterie"></dl>
+        <p class="note">La capacité estimée se base sur le compteur de charge d'Android : elle est plus fiable quand la batterie est presque pleine. Tous les téléphones ne donnent pas toutes les informations.</p>
+      </div>
+      <div class="carte">
+        <h2>Pour la garder en forme</h2>
+        <ul class="conseils">
+          <li>Évite de charger quand le téléphone est chaud (soleil, jeu, coque épaisse, sous l'oreiller).</li>
+          <li>Rester entre 20 % et 80 % l'use moins vite qu'aller de 0 à 100 %.</li>
+          <li>Active la « charge optimisée » ou la limite à 80-85 % si ton téléphone la propose.</li>
+          <li>Un câble abîmé chauffe et charge mal : remplace-le s'il a un faux contact.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="onglets" role="tablist">
+    <button class="onglet-btn actif" data-onglet="maintenant" role="tab"><svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-eclair"/></svg><span>Maintenant</span></button>
+    <button class="onglet-btn" data-onglet="cable" role="tab"><svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-cable"/></svg><span>Câble</span></button>
+    <button class="onglet-btn" data-onglet="batterie" role="tab"><svg viewBox="0 0 24 24" width="24" height="24"><use href="#ic-batterie"/></svg><span>Batterie</span></button>
+  </nav>
+</div>
+
+<!-- Fenêtre : nommer un câble -->
+<div id="fenetre" class="voile cache">
+  <div class="carte fenetre">
+    <h2>Nommer ce câble</h2>
+    <input id="nom-cable" maxlength="28" placeholder="Ex. : câble blanc de la cuisine" autocomplete="off">
+    <div class="rangee">
+      <button class="bouton b-creme" id="fenetre-annuler">Annuler</button>
+      <button class="bouton b-cuivre" id="fenetre-ok">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Icônes dessinées pour l'app -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ic-prise" viewBox="0 0 120 120">
+    <path d="M60 92 C60 108 40 110 30 104" fill="none" stroke="#E8894A" stroke-width="9" stroke-linecap="round"/>
+    <rect x="44" y="10" width="9" height="22" rx="4" fill="#F7EFE2" stroke="#0A1A17" stroke-width="4"/>
+    <rect x="67" y="10" width="9" height="22" rx="4" fill="#F7EFE2" stroke="#0A1A17" stroke-width="4"/>
+    <path d="M30 32h60v22c0 18-12 30-30 30S30 72 30 54z" fill="#8BE3B9" stroke="#0A1A17" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M64 42 52 60h12l-6 14 14-20H60z" fill="#E8894A" stroke="#0A1A17" stroke-width="3.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="ic-eclair" viewBox="0 0 24 24"><path d="M14 2 5 14h6l-2 8 10-13h-6z" fill="currentColor" stroke="#0A1A17" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="ic-cable" viewBox="0 0 24 24"><path d="M12 15v3c0 3-3 4-6 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M7 5h10v5a5 5 0 0 1-10 0z" fill="currentColor" stroke="#0A1A17" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 1.5v3.5M14.5 1.5v3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="ic-batterie" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="9" y="1.5" width="6" height="3" rx="1" fill="currentColor"/><rect x="8.5" y="11" width="7" height="8.5" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="ic-son" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#F7EFE2" stroke="#0A1A17" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#F7EFE2" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-muet" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#F7EFE2" stroke="#0A1A17" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="#EF5B5B" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="ic-poubelle" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
