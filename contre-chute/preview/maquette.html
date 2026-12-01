@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contre-Chute — maquette</title>
+<style>
+@font-face{font-family:Baloo;src:url(../../jeu/fonts/baloo2-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Nunito;src:url(../../jeu/fonts/nunito.woff2) format("woff2")}
+:root{--deep:#0E2A2F;--moss:#4F8A5B;--ember:#E8823A;--bone:#EFE4CC;--danger:#C23B2A;--ink:#061416}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1a1a1a;font-family:Nunito,system-ui,sans-serif;color:var(--bone);display:flex;gap:28px;padding:28px;flex-wrap:wrap;justify-content:center}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:var(--deep);
+  box-shadow:0 0 0 10px #000,0 20px 50px rgba(0,0,0,.6)}
+.cap{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:13px;color:#999}
+.wrap{position:relative}
+.safe{position:absolute;inset:47px 0 34px 0}
+h1,.big{font-family:Baloo,sans-serif;font-weight:800}
+.btn{font-family:Baloo,sans-serif;font-size:22px;color:var(--ink);background:var(--ember);border-radius:18px;height:60px;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #9c4f1c,0 9px 0 rgba(0,0,0,.35)}
+.btn.alt{background:var(--bone);box-shadow:0 5px 0 #a99d82,0 9px 0 rgba(0,0,0,.35)}
+.rings{position:absolute;inset:0;background:
+  repeating-radial-gradient(circle at 50% 120%,transparent 0 38px,rgba(239,228,204,.05) 38px 41px)}
+.fog{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(194,59,42,.55))}
+/* écran titre */
+.t-title{position:absolute;top:120px;left:0;right:0;text-align:center}
+.t-title h1{font-size:64px;line-height:.9;color:var(--bone);text-shadow:0 4px 0 var(--ink),0 8px 0 rgba(0,0,0,.3)}
+.t-title p{margin-top:14px;font-size:14px;letter-spacing:.3em;color:var(--moss);font-weight:800}
+.t-drop{position:absolute;top:330px;left:50%;transform:translateX(-50%)}
+.t-menu{position:absolute;left:32px;right:32px;bottom:60px;display:flex;flex-direction:column;gap:18px}
+.t-stats{display:flex;justify-content:space-between;font-size:13px;color:#b9b19f}
+/* écran jeu */
+.hud{position:absolute;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.pill{background:rgba(6,20,22,.75);border:2px solid #2b4a4f;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:800}
+.pill b{font-family:Baloo,sans-serif;color:var(--ember);font-size:18px}
+.pause{width:48px;height:48px;border-radius:14px;background:rgba(6,20,22,.75);border:2px solid #2b4a4f;display:flex;gap:6px;align-items:center;justify-content:center}
+.pause i{width:6px;height:18px;background:var(--bone);border-radius:3px}
+.alt-bar{position:absolute;right:10px;top:90px;bottom:120px;width:8px;border-radius:4px;background:#173a40}
+.alt-bar i{position:absolute;left:-4px;width:16px;height:16px;border-radius:50%;background:var(--ember);bottom:38%;box-shadow:0 0 10px var(--ember)}
+.alt-bar s{position:absolute;left:-3px;width:14px;height:4px;background:var(--moss);bottom:31%}
+.hint{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:13px;color:#b9b19f}
+/* menu anneaux */
+.m-head{position:absolute;top:16px;left:20px;right:20px;display:flex;align-items:center;gap:14px}
+.back{width:48px;height:48px;border-radius:14px;background:#173a40;display:flex;align-items:center;justify-content:center;font-size:24px}
+.m-head h1{font-size:30px}
+.list{position:absolute;top:84px;left:20px;right:20px;display:flex;flex-direction:column;gap:8px}
+.ring{display:flex;align-items:center;gap:14px;background:#123338;border:2px solid #1f454b;border-radius:18px;padding:9px 14px;box-shadow:0 4px 0 var(--ink)}
+.ring .n{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:Baloo;font-size:20px;background:var(--moss);color:var(--ink)}
+.ring.lock{opacity:.45}.ring.lock .n{background:#2b4a4f;color:var(--bone)}
+.ring.cur{border-color:var(--ember)}.ring.cur .n{background:var(--ember)}
+.ring h3{font-family:Baloo;font-size:18px;line-height:1}
+.ring p{font-size:12px;color:#b9b19f;margin-top:3px}
+.ring .r{margin-left:auto;text-align:right;font-size:12px;color:#b9b19f}
+.ring .r b{display:block;color:var(--bone);font-size:15px}
+.modes{position:absolute;left:20px;right:20px;bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modes .btn{font-size:17px;height:56px}
+.danger{background:var(--danger)!important;color:var(--bone)!important;box-shadow:0 5px 0 #7a2219,0 9px 0 rgba(0,0,0,.35)!important}
+</style>
+</head>
+<body>
+
+<!-- Écran 1 : titre -->
+<div class="wrap"><div class="phone">
+  <div class="rings"></div>
+  <div class="safe">
+    <div class="t-title"><h1>Contre<br>-Chute</h1><p>600 MÈTRES · AUCUNE PITIÉ</p></div>
+    <svg class="t-drop" width="150" height="190" viewBox="0 0 150 190">
+      <ellipse cx="75" cy="180" rx="44" ry="8" fill="#061416" opacity=".6"/>
+      <circle cx="75" cy="110" r="70" fill="#E8823A" opacity=".12"/>
+      <path d="M75 20 C95 60 120 85 120 118 a45 45 0 0 1-90 0 C30 85 55 60 75 20Z" fill="#E8823A" stroke="#7a3a12" stroke-width="7"/>
+      <path d="M75 70 C85 90 95 100 95 118 a20 20 0 0 1-40 0 C55 100 65 90 75 70Z" fill="#FFC27A"/>
+      <circle cx="61" cy="118" r="7" fill="#061416"/><circle cx="89" cy="118" r="7" fill="#061416"/>
+      <circle cx="63" cy="115" r="2.5" fill="#EFE4CC"/><circle cx="91" cy="115" r="2.5" fill="#EFE4CC"/>
+    </svg>
+    <div class="t-menu">
+      <div class="btn">Remonter</div>
+      <div class="btn alt">Chute du jour</div>
+      <div class="t-stats"><span>Record : 214 m</span><span>Chutes : 1 287</span><span>Réglages</span></div>
+    </div>
+  </div>
+</div><div class="cap">1. Écran titre</div></div>
+
+<!-- Écran 2 : jeu -->
+<div class="wrap"><div class="phone">
+  <svg width="390" height="844" style="position:absolute;inset:0">
+    <defs><radialGradient id="glow"><stop offset="0" stop-color="#E8823A" stop-opacity=".45"/><stop offset="1" stop-color="#E8823A" stop-opacity="0"/></radialGradient></defs>
+    <!-- plan du fond : parois -->
+    <rect width="390" height="844" fill="#0E2A2F"/>
+    <g fill="#0a2125"><path d="M0 0h70v844H0z"/><path d="M320 0h70v844h-70z"/>
+      <circle cx="60" cy="200" r="40"/><circle cx="335" cy="420" r="50"/><circle cx="55" cy="640" r="45"/></g>
+    <g fill="none" stroke="#EFE4CC" stroke-opacity=".06" stroke-width="3"><circle cx="195" cy="300" r="60"/><circle cx="195" cy="300" r="95"/><circle cx="195" cy="300" r="130"/></g>
+    <!-- plan de jeu : parois latérales -->
+    <path d="M0 0h40v844H0z" fill="#1c3f44"/><path d="M350 0h40v844h-40z" fill="#1c3f44"/>
+    <path d="M40 0v844" stroke="#061416" stroke-width="6"/><path d="M350 0v844" stroke="#061416" stroke-width="6"/>
+    <!-- plateformes -->
+    <g stroke="#061416" stroke-width="5">
+      <rect x="40" y="690" width="140" height="26" rx="10" fill="#4F8A5B"/>
+      <rect x="230" y="560" width="80" height="22" rx="9" fill="#4F8A5B"/>
+      <rect x="90" y="420" width="64" height="20" rx="8" fill="#8a7b5e" stroke-dasharray="10 6"/>
+      <rect x="250" y="270" width="100" height="22" rx="9" fill="#4F8A5B"/>
+      <rect x="40" y="150" width="70" height="22" rx="9" fill="#4F8A5B"/>
+    </g>
+    <path d="M240 582l10 14 10-14 10 14 10-14 10 14 10-14" fill="#C23B2A" stroke="#061416" stroke-width="3"/>
+    <!-- braise / foyer -->
+    <g transform="translate(290 238)"><path d="M0 22l-12 10h24z" fill="#3a2a20"/><path d="M0-4c8 10 10 16 6 24h-12c-4-8-2-14 6-24z" fill="#E8823A"/></g>
+    <!-- goutte + visée -->
+    <circle cx="110" cy="660" r="90" fill="url(#glow)"/>
+    <path d="M110 640 Q150 560 190 520" fill="none" stroke="#EFE4CC" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+    <path d="M110 632c10 14 18 22 18 32a18 18 0 0 1-36 0c0-10 8-18 18-32z" fill="#E8823A" stroke="#7a3a12" stroke-width="4"/>
+    <circle cx="104" cy="666" r="3" fill="#061416"/><circle cx="116" cy="666" r="3" fill="#061416"/>
+    <!-- doigt : lance-pierre -->
+    <circle cx="200" cy="790" r="34" fill="none" stroke="#EFE4CC" stroke-opacity=".35" stroke-width="3"/>
+    <line x1="200" y1="790" x2="150" y2="840" stroke="#EFE4CC" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="150" cy="840" r="14" fill="#EFE4CC" fill-opacity=".5"/>
+    <!-- premier plan : racines -->
+    <path d="M390 90c-40 30-60 20-80 60s-10 60-30 80" fill="none" stroke="#06181a" stroke-width="14" stroke-linecap="round"/>
+  </svg>
+  <div class="fog"></div>
+  <div class="safe">
+    <div class="hud"><div class="pill">Anneau 3 · <b>212 m</b></div><div class="pill">Chutes <b>48</b></div><div class="pause"><i></i><i></i></div></div>
+    <div class="alt-bar"><s></s><i></i></div>
+    <div class="hint">Glisse vers l'arrière, lâche pour bondir</div>
+  </div>
+</div><div class="cap">2. En jeu (anneau du vent)</div></div>
+
+<!-- Écran 3 : anneaux et modes -->
+<div class="wrap"><div class="phone">
+  <div class="rings" style="opacity:.6"></div>
+  <div class="safe">
+    <div class="m-head"><div class="back">‹</div><h1>Le Puits</h1></div>
+    <div class="list">
+      <div class="ring"><div class="n">1</div><div><h3>La Margelle</h3><p>Viser, bondir, s'accrocher</p></div><div class="r"><b>0:41</b>3 chutes</div></div>
+      <div class="ring"><div class="n">2</div><div><h3>Pierres molles</h3><p>Les parois s'effritent</p></div><div class="r"><b>4:12</b>61 chutes</div></div>
+      <div class="ring cur"><div class="n">3</div><div><h3>Le Souffle</h3><p>Vent latéral par rafales</p></div><div class="r"><b>en cours</b>48 chutes</div></div>
+      <div class="ring lock"><div class="n">4</div><div><h3>Givre</h3><p>On glisse, on ne s'arrête plus</p></div></div>
+      <div class="ring lock"><div class="n">5</div><div><h3>Contre-courant</h3><p>Les bonds s'inversent</p></div></div>
+      <div class="ring lock"><div class="n">6</div><div><h3>Le Métronome</h3><p>Plateformes au rythme</p></div></div>
+      <div class="ring lock"><div class="n">7</div><div><h3>L'Oubli monte</h3><p>La brume te pourchasse</p></div></div>
+      <div class="ring lock"><div class="n">8</div><div><h3>La Mèche</h3><p>Tout à la fois</p></div></div>
+    </div>
+    <div class="modes"><div class="btn alt">Fantôme</div><div class="btn danger">Sans Braise</div></div>
+  </div>
+</div><div class="cap">3. Anneaux et modes</div></div>
+
+</body>
+</html>
