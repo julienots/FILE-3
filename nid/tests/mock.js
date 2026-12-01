@@ -68,4 +68,45 @@
       repondre(id, 'erreur', { message: 'inconnu' });
     }
   };
+
+  // ---------- Écran d'accueil ----------
+  var noms = [['WhatsApp','com.whatsapp','messages'],['Messages','com.google.android.apps.messaging','messages'],['Telegram','org.telegram.messenger','messages'],
+    ['Instagram','com.instagram.android','reseaux'],['Snapchat','com.snapchat.android','reseaux'],['TikTok','com.zhiliaoapp.musically','reseaux'],
+    ['Appareil photo','com.android.camera','photos'],['Photos','com.google.android.apps.photos','photos'],['CapCut','com.lemon.lvoverseas','photos'],
+    ['YouTube','com.google.android.youtube','videos'],['Netflix','com.netflix.mediaclient','videos'],['Twitch','tv.twitch.android.app','videos'],
+    ['Spotify','com.spotify.music','musique'],['Deezer','deezer.android.app','musique'],['Shazam','com.shazam.android','musique'],
+    ['Brawl Stars','com.supercell.brawlstars','jeux'],['Clash Royale','com.supercell.clashroyale','jeux'],['Roblox','com.roblox.client','jeux'],['Échecs','com.chess','jeux'],
+    ['Vinted','fr.vinted','achats'],['Uber Eats','com.ubercab.eats','achats'],['Amazon','com.amazon.mshop.android.shopping','achats'],
+    ['Lydia','com.lydia','argent'],['Ma Banque','fr.creditagricole.androidapp','argent'],['PayPal','com.paypal.android.p2pmobile','argent'],
+    ['Maps','com.google.android.apps.maps','deplacements'],['SNCF Connect','com.vsct.vsc.mobileticket','deplacements'],['Uber','com.ubercab','deplacements'],
+    ['Météo','com.meteo','infos'],['Le Monde','com.lemonde.androidapp','infos'],
+    ['Gmail','com.google.android.gm','travail'],['Pronote','com.index.pronote','travail'],['Drive','com.google.android.apps.docs','travail'],
+    ['Paramètres','com.android.settings','outils'],['Horloge','com.google.android.deskclock','outils'],['Calculatrice','com.google.android.calculator','outils'],
+    ['Téléphone','com.google.android.dialer','outils'],['Chrome','com.android.chrome','outils'],['Play Store','com.android.vending','outils'],['Nid','studio.superessence.nid','outils'],
+    ['Appli de fitness au nom vraiment très long','com.fit.super','divers'],['Truc','com.truc','divers']];
+  var couleurs = ['#5E8FA8','#D8643A','#7BAE5E','#E3B24A','#2F6B5A','#9C6B3E','#A9461F'];
+  function ico(n, i) {
+    return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="' + couleurs[i % 7] + '"/><text x="24" y="32" font-size="22" font-family="sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">' + n.charAt(0) + '</text></svg>');
+  }
+  function listeAccueil() {
+    return { usage: etat.perms.usage, defaut: ['com.google.android.dialer', 'com.google.android.apps.messaging', 'com.android.camera', 'com.android.chrome'], date: now,
+      applis: noms.map(function (x, i) {
+        return { cle: x[1] + '/.Main', paquet: x[1], nom: x[0], cat: x[2], installee: now - (100 + i) * J, systeme: x[2] === 'outils',
+          derniere: etat.perms.usage ? (i % 9 === 4 ? now - 80 * J : now - (i % 5) * J) : -1, temps: etat.perms.usage ? (50 - i) * 60000 : 0, icone: i === 41 ? '' : ico(x[0], i) };
+      }) };
+  }
+  var choixAccueil = '{}';
+  Object.assign(window.NidNatif, {
+    accueilCache: function () { return '{}'; },
+    accueilChoix: function () { return choixAccueil; },
+    enregistrerAccueilChoix: function (j) { choixAccueil = j; },
+    ouvrirAppli: function () { return true; }, estAccueil: function () { return false; },
+    choisirAccueil: function () {}, ouvrirNid: function () {}, clavier: function () {}
+  });
+  var lancerBase = window.NidNatif.lancer;
+  window.NidNatif.lancer = function (id, tache, p) {
+    if (tache === 'accueil') { setTimeout(function () { window.nidRetour(id, 'fin', JSON.stringify(listeAccueil())); }, 120); return; }
+    lancerBase(id, tache, p);
+  };
+  window.__nidMock = etat;
 })();

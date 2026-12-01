@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="studio.superessence.nid"
-    android:versionCode="1"
-    android:versionName="1.0.0"
+    android:versionCode="2"
+    android:versionName="1.1.0"
     android:installLocation="internalOnly">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
@@ -35,6 +35,27 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Écran d'accueil rangé : à choisir dans Réglages > Applis par défaut > Appli d'écran d'accueil. -->
+        <activity
+            android:name=".Accueil"
+            android:label="Nid Accueil"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="studio.superessence.nid.accueil"
+            android:stateNotNeeded="true"
+            android:clearTaskOnLaunch="true"
+            android:excludeFromRecents="true"
+            android:resumeWhilePausing="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateHidden"
+            android:theme="@style/Theme.Nid.Accueil"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|screenLayout|smallestScreenSize|uiMode|navigation|density|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
         <service

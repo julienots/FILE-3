@@ -150,7 +150,7 @@
     if (!etat.perms.fichiers && etat.onglet !== 'acces') { afficherRacine('acces'); return; }
     var nom = courante();
     if (nom === 'applis' && (etat.applis || avant.usage !== etat.perms.usage)) chargerApplis();
-    else if (nom === 'reglages' || nom === 'corbeille') rafraichir();
+    else if (nom === 'reglages' || nom === 'corbeille' || nom === 'lanceur' || nom === 'accueil') rafraichir();
   };
 
   function entete(titre, sous, avecRetour) {
@@ -292,6 +292,7 @@
     var nTel = a.telechargements.length;
     var tailleInut = a.tailleInutiles;
     html += '<h2 class="section-titre">À ranger</h2><div class="outils">';
+    html += outil('lanceur', 'i-maison', '#7BAE5E', 'Écran d\'accueil rangé', window.NidNatif && NidNatif.estAccueil && NidNatif.estAccueil() ? 'Actif : tes applis sont en dossiers' : 'Tes applis classées en dossiers', null, 'chaud');
     html += outil('telechargements', 'i-telechargement', '#E3B24A', 'Téléchargements', nTel ? 'En vrac dans Download · ' + Nid.pluriel(nTel, 'fichier', 'fichiers') : 'Tout est classé par type', nTel, nTel > 10 ? 'chaud' : '');
     html += outil('captures', 'i-capture', '#5E8FA8', 'Captures d\'écran', a.captures ? 'À classer par mois' : 'Classées par mois', a.captures, '');
     html += outil('photos', 'i-photo', '#7BAE5E', 'Photos de l\'appareil', a.photosAppareil ? Nid.pluriel(a.photosAppareil, 'photo ou vidéo', 'photos et vidéos') + ' en vrac' : 'Classées par mois', etat.reglages.inclurePhotos ? a.photosAppareil : null, 'calme');
@@ -847,6 +848,48 @@
     $$('[data-tri]', v).forEach(function (p) { p.onclick = function () { etat.applisTri = p.dataset.tri; rafraichir(); }; });
     $$('[data-desinstaller]', v).forEach(function (d) { d.onclick = function () { Nid.appel('desinstaller', d.dataset.desinstaller); }; });
     $$('[data-infos]', v).forEach(function (d) { d.onclick = function () { Nid.appel('infosAppli', d.dataset.infos); }; });
+  };
+
+  // ---------- Écran d'accueil rangé ----------
+  function chargerLanceur() {
+    etat.lanceurChargement = true;
+    if (courante() === 'lanceur') rafraichir();
+    enchainer('accueil', {}).then(function (r) { etat.lanceur = r; }, function () { etat.lanceur = { applis: [] }; })
+      .then(function () { etat.lanceurChargement = false; if (courante() === 'lanceur') rafraichir(); });
+  }
+  VUES.lanceur = function () {
+    var actif = window.NidNatif && NidNatif.estAccueil ? NidNatif.estAccueil() : false;
+    var html = entete('Écran d\'accueil rangé', 'Fini les icônes en vrac', true);
+    html += '<div class="resume"><svg class="pie-mini" viewBox="0 0 120 100"><use href="#pie"/></svg><p><b>' +
+      (actif ? 'Nid est ton écran d\'accueil' : 'La pie range tes applis') + '</b>' +
+      (actif ? 'Appuie sur le bouton Accueil pour voir tes dossiers. Appui long sur une appli pour la déplacer.'
+        : 'Nid remplace ton écran d\'accueil par le sien : chaque appli rangée dans un dossier, ton fond d\'écran gardé.') + '</p></div>';
+    var r = etat.lanceur;
+    if (!r) {
+      if (!etat.lanceurChargement) setTimeout(chargerLanceur, 0);
+      html += '<div class="chargement-l"><span class="point-anim"></span>La pie trie tes applis…</div>';
+    } else {
+      var choix = {};
+      try { choix = JSON.parse(NidNatif.accueilChoix()); } catch (e) { /* rien */ }
+      var dos = choix.dossiers || {};
+      var groupes = {};
+      r.applis.forEach(function (a) { var d = dos[a.cle] || a.cat; (groupes[d] = groupes[d] || []).push(a); });
+      html += '<h2 class="section-titre">Aperçu de tes dossiers</h2><div class="liste">';
+      Nid.DOSSIERS.forEach(function (d) {
+        var g = groupes[d.id];
+        if (!g) return;
+        html += '<div class="elem"><span class="ico" style="background:' + d.couleur + '">' + I(d.ico) + '</span><span class="info"><b>' + d.nom + '</b><span>' +
+          E(g.slice(0, 4).map(function (a) { return a.nom; }).join(', ')) + (g.length > 4 ? '…' : '') + '</span></span><span class="badge neutre">' + g.length + '</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="barre-action"><button id="b-accueil" class="btn ' + (actif ? 'btn-clair' : 'btn-terre') + '" type="button">' + I('i-maison') +
+      (actif ? 'Changer d\'écran d\'accueil' : 'Faire de Nid mon écran d\'accueil') + '</button>' +
+      '<p class="astuce">' + (actif ? 'Tu peux revenir à ton ancien écran d\'accueil à tout moment.' : 'Dans la liste, choisis « Nid Accueil ». Tu pourras revenir à l\'ancien à tout moment.') + '</p></div>';
+    return html;
+  };
+  LIENS.lanceur = function (v) {
+    $('#b-accueil', v).onclick = function () { Nid.appel('choisirAccueil'); };
   };
 
   // ---------- Corbeille ----------

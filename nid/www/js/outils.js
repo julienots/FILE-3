@@ -112,6 +112,28 @@
     }
   };
 
+  // Dossiers de l'écran d'accueil, dans l'ordre d'affichage.
+  Nid.DOSSIERS = [
+    { id: 'messages', nom: 'Messages', ico: 'i-bulle', couleur: '#5E8FA8' },
+    { id: 'reseaux', nom: 'Réseaux', ico: 'i-coeur', couleur: '#D8643A' },
+    { id: 'photos', nom: 'Photos', ico: 'i-photo', couleur: '#7BAE5E' },
+    { id: 'videos', nom: 'Vidéos', ico: 'i-video', couleur: '#A9461F' },
+    { id: 'musique', nom: 'Musique', ico: 'i-son', couleur: '#E3B24A' },
+    { id: 'jeux', nom: 'Jeux', ico: 'i-manette', couleur: '#2F6B5A' },
+    { id: 'achats', nom: 'Achats', ico: 'i-sac', couleur: '#C98A5A' },
+    { id: 'argent', nom: 'Argent', ico: 'i-piece', couleur: '#9C6B3E' },
+    { id: 'deplacements', nom: 'Déplacements', ico: 'i-boussole', couleur: '#6F9C8C' },
+    { id: 'infos', nom: 'Infos et météo', ico: 'i-journal', couleur: '#8C8572' },
+    { id: 'travail', nom: 'Travail et école', ico: 'i-mallette', couleur: '#4A6B8A' },
+    { id: 'outils', nom: 'Outils', ico: 'i-cle', couleur: '#B9AE97' },
+    { id: 'divers', nom: 'Divers', ico: 'i-autre', couleur: '#D9C9A6' },
+    { id: 'endormies', nom: 'Endormies', ico: 'i-lune', couleur: '#4A564E' }
+  ];
+  Nid.dossier = function (id) {
+    for (var i = 0; i < Nid.DOSSIERS.length; i++) if (Nid.DOSSIERS[i].id === id) return Nid.DOSSIERS[i];
+    return Nid.DOSSIERS[12];
+  };
+
   // Son + rebond + vibration à chaque appui sur un bouton.
   document.addEventListener('pointerdown', function (e) {
     var b = e.target.closest && e.target.closest('button, .outil');

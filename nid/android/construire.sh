@@ -21,7 +21,7 @@ echo "1/7 Plateforme Android 14 (ressources du système)"
 PLATEFORME="$SORTIE/plateforme/framework-res.zip"
 
 echo "2/7 Copie de l'interface dans l'APK"
-for f in index.html confidentialite.html css js fonts assets; do
+for f in index.html accueil.html confidentialite.html css js fonts assets; do
   [ -e "$WWW/$f" ] && cp -r "$WWW/$f" "$SORTIE/assets/www/"
 done
 

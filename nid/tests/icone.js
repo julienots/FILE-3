@@ -1,8 +1,8 @@
 // Génère l'icône de lancement de Nid (le nid et la pie sur fond forêt) à toutes les tailles Android.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '../www/index.html'), 'utf8');
-const defs = html.match(/<svg width="0"[\s\S]*?<\/svg>\n/)[0];
+const dessins = fs.readFileSync(path.join(__dirname, '../www/js/dessins.js'), 'utf8');
+const defs = dessins.match(/<svg width="0"[\s\S]*?<\/svg>/)[0];
 (async () => {
   const b = await chromium.launch();
   const pg = await b.newPage({ viewport: { width: 512, height: 512 } });

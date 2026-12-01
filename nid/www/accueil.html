@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Nid Accueil</title>
+<link rel="stylesheet" href="css/nid.css">
+<link rel="stylesheet" href="css/accueil.css">
+</head>
+<body class="ecran-accueil">
+<main id="maison">
+  <header class="m-haut">
+    <button id="b-nid" class="rond" type="button" aria-label="Ouvrir Nid pour ranger les fichiers"><svg><use href="#i-balai"/></svg></button>
+    <div class="m-heure"><div id="heure">--:--</div><div id="date">&nbsp;</div></div>
+    <button id="b-reglages" class="rond" type="button" aria-label="Réglages de l'accueil"><svg><use href="#i-reglages"/></svg></button>
+  </header>
+  <button id="b-chercher" class="m-recherche" type="button"><svg><use href="#i-loupe"/></svg><span>Chercher une appli</span></button>
+  <section id="frequentes" class="m-bloc cache"></section>
+  <section id="dossiers" class="m-dossiers"></section>
+  <button id="b-toutes" class="m-toutes" type="button"><svg><use href="#i-grille"/></svg><span>Toutes les applis</span></button>
+  <div class="m-espace"></div>
+</main>
+<nav id="dock" class="m-dock"></nav>
+
+<div id="feuille-fond" class="cache"></div>
+<div id="feuille" class="cache" role="dialog" aria-modal="true"></div>
+<section id="vue-recherche" class="cache">
+  <div class="r-barre">
+    <svg><use href="#i-loupe"/></svg>
+    <input id="r-champ" type="search" placeholder="Nom de l'appli" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <button id="r-fermer" class="rond clair" type="button" aria-label="Fermer la recherche"><svg><use href="#i-retour"/></svg></button>
+  </div>
+  <div id="r-resultats" class="grille-applis"></div>
+</section>
+<div id="toast" class="cache" role="alert"></div>
+
+<script src="js/dessins.js"></script>
+<script src="js/outils.js"></script>
+<script src="js/accueil.js"></script>
+</body>
+</html>

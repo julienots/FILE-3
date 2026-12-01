@@ -204,6 +204,75 @@ final class Pont {
         annule = true;
     }
 
+    // ---------- Écran d'accueil ----------
+
+    /** Dernière liste d'applis rangées, pour un affichage immédiat (peut être vide). */
+    @JavascriptInterface
+    public String accueilCache() {
+        JSONObject o = Memoire.lire(activite, "accueil-cache.json").optJSONObject("liste");
+        return o == null ? "{}" : o.toString();
+    }
+
+    /** Choix de l'utilisateur : dossiers changés à la main, dock, applis masquées, options. */
+    @JavascriptInterface
+    public String accueilChoix() {
+        return Memoire.lire(activite, "accueil.json").toString();
+    }
+
+    @JavascriptInterface
+    public void enregistrerAccueilChoix(String json) {
+        try { Memoire.ecrire(activite, "accueil.json", new JSONObject(json)); } catch (Exception ignore) { }
+    }
+
+    @JavascriptInterface
+    public boolean ouvrirAppli(String cle) {
+        return Lanceur.ouvrir(activite, cle);
+    }
+
+    @JavascriptInterface
+    public boolean estAccueil() {
+        return Lanceur.estAccueilParDefaut(activite);
+    }
+
+    /** Ouvre la page Android où l'on choisit son écran d'accueil. */
+    @JavascriptInterface
+    public void choisirAccueil() {
+        principal.post(new Runnable() {
+            public void run() {
+                try {
+                    activite.startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+                } catch (Exception e) {
+                    ouvrirSansPlanter(new Intent(Settings.ACTION_SETTINGS));
+                }
+            }
+        });
+    }
+
+    /** Depuis l'écran d'accueil : ouvre l'appli de rangement Nid. */
+    @JavascriptInterface
+    public void ouvrirNid() {
+        principal.post(new Runnable() {
+            public void run() {
+                Intent i = new Intent(activite, MainActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ouvrirSansPlanter(i);
+            }
+        });
+    }
+
+    /** Fait apparaître le clavier quand la recherche de l'accueil est touchée. */
+    @JavascriptInterface
+    public void clavier() {
+        principal.post(new Runnable() {
+            public void run() {
+                vue.requestFocus();
+                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                        activite.getSystemService(Activity.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(vue, 0);
+            }
+        });
+    }
+
     // ---------- Travaux ----------
 
     /** Lance un travail ; le résultat revient par nidRetour(id, "fin" | "erreur" | "progres", json). */
@@ -223,7 +292,7 @@ final class Pont {
                     public boolean annule() { return annule || detruit; }
                 };
                 try {
-                    if (!accesFichiers(activite) && !tache.equals("applis")) {
+                    if (!accesFichiers(activite) && !tache.equals("applis") && !tache.equals("accueil")) {
                         envoyer(id, "erreur", "{\"message\":\"Nid n'a pas encore l'accès aux fichiers.\",\"code\":\"acces\"}");
                         return;
                     }
@@ -246,6 +315,7 @@ final class Pont {
         if (tache.equals("analyse")) return Rangeur.analyser(activite, suivi);
         if (tache.equals("doublons")) return Rangeur.doublons(activite, suivi);
         if (tache.equals("applis")) return Applis.lister(activite, suivi);
+        if (tache.equals("accueil")) return Lanceur.lister(activite, suivi);
 
         if (tache.equals("ranger")) {
             // p : { telechargements, captures, photos, inutiles:[...], vides:[...], titre }
