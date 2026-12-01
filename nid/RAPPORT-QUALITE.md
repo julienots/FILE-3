@@ -1,4 +1,6 @@
-# Nid 1.0.0 — rapport qualité
+# Nid 1.1.0 — rapport qualité
+
+**1.1.0 (écran d'accueil)** : 6 parcours automatiques (3 tailles × avec/sans accès à l'utilisation) : bienvenue, dossiers, appui long, changement de dossier enregistré, masquer, recherche avec et sans accents, réglages, retour. 0 erreur console, aucun débordement, toutes les cibles ≥ 44 px. Moteur de fichiers : 27/27. Pas testé sur un vrai téléphone : choix de Nid comme écran d'accueil, fond d'écran, bouton Accueil, installation d'une appli pendant que l'accueil est ouvert.
 
 | Grille | État | Ce qui a été fait / ce qui reste |
 |---|---|---|
@@ -22,4 +24,5 @@ Pas testé ici (pas de téléphone) : le vrai stockage Android, la galerie aprè
 4. Doublons : lancer la recherche, retirer des copies, puis les remettre depuis la corbeille.
 5. Applis dormantes : autoriser l'accès à l'utilisation, retirer une appli, revenir.
 6. Réglages : activer le rangement de nuit, brancher le téléphone, vérifier le lendemain l'historique.
-7. Pendant un rangement : recevoir un appel, verrouiller l'écran, appuyer sur retour, tourner le téléphone.
+7. Écran d'accueil : dans Nid, « Écran d'accueil rangé » > « Faire de Nid mon écran d'accueil » > choisir « Nid Accueil ». Appuyer sur Accueil, ouvrir un dossier, appui long sur une appli > changer de dossier, chercher une appli, installer puis désinstaller une appli.
+8. Pendant un rangement : recevoir un appel, verrouiller l'écran, appuyer sur retour, tourner le téléphone.

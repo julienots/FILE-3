@@ -2,7 +2,20 @@
 
 Appli Android qui range le téléphone à ta place. La mascotte est une pie qui ne perd jamais rien.
 
-**APK prêt à installer : [`apk/Nid-1.0.0.apk`](apk/Nid-1.0.0.apk)** (Android 7 à 15, 168 Ko, aucun accès internet).
+**APK prêt à installer : [`apk/Nid-1.1.0.apk`](apk/Nid-1.1.0.apk)** (Android 7 à 15, 184 Ko, aucun accès internet).
+
+## Nouveau en 1.1.0 : l'écran d'accueil rangé
+Android n'autorise pas une appli à déplacer les icônes de l'écran d'accueil d'un autre fabricant. Nid propose donc **son propre écran d'accueil**, « Nid Accueil » (Réglages Android > Applis par défaut > Appli d'écran d'accueil, ou bouton dans Nid) :
+
+- chaque appli est rangée automatiquement dans un dossier : Messages, Réseaux, Photos, Vidéos, Musique, Jeux, Achats, Argent, Déplacements, Infos et météo, Travail et école, Outils, Divers ;
+- classement d'après la catégorie déclarée par l'appli et environ 250 mots-clés (WhatsApp, Vinted, Lydia, Pronote, Brawl Stars…) ;
+- dossier « Endormies » pour les applis pas ouvertes depuis 30 jours, ligne « Les plus utilisées » (avec l'accès à l'utilisation) ;
+- dock de 5 applis (téléphone, messages, appareil photo, navigateur par défaut) ;
+- recherche instantanée (sans accents), tiroir « Toutes les applis » de A à Z ;
+- appui long, ou bouton d'options dans « Toutes les applis » : changer de dossier, ajouter au dock, masquer, infos, désinstaller ;
+- fond d'écran gardé, mise à jour automatique à chaque installation ou désinstallation.
+
+L'intro du studio se joue dans l'appli Nid, pas sur l'écran d'accueil (qui doit apparaître tout de suite).
 
 ## Ce que fait Nid
 | Outil | Effet |
@@ -25,7 +38,7 @@ Sécurité : le dossier `Android/` n'est jamais touché, un fichier modifié il 
 ## Organisation
 - `android/` : moteur Java (`Rangeur`, `Memoire`, `Applis`, `Pont`, `TacheNuit`), manifeste, ressources, `construire.sh`.
 - `www/` : interface (HTML/CSS/JS) affichée dans une WebView, intro Super Essence Studio puis chargement propre à Nid.
-- `tests/` : `parcours.js` (interface complète sur 3 écrans avec un faux moteur), `moteur/lancer.sh` (27 tests du vrai moteur sur un faux stockage), `icone.js`.
+- `tests/` : `accueil.js` (écran d'accueil sur 3 tailles, avec et sans accès à l'utilisation), `parcours.js` (interface complète sur 3 écrans avec un faux moteur), `moteur/lancer.sh` (27 tests du vrai moteur sur un faux stockage), `icone.js`.
 - `publication/` : icône 512, fiche Play.
 
 ## Construire
