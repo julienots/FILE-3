@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forge Essence — maquette</title>
+<style>
+  @font-face { font-family: Baloo; src: url(../jeu/fonts/baloo2-800.woff2) format("woff2"); font-weight: 800; }
+  @font-face { font-family: Nunito; src: url(../jeu/fonts/nunito.woff2) format("woff2"); }
+  :root { --nuit:#14110F; --charbon:#231E1A; --parchemin:#F2E8D5; --braise:#E8743B; --sarcelle:#2BA59A; --or:#F6C445; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #0b0908; font-family: Nunito, system-ui, sans-serif; color: var(--parchemin); padding: 24px 16px; }
+  h1.titre-page { font: 800 22px Baloo, sans-serif; text-align: center; margin-bottom: 18px; color: var(--or); }
+  .rang { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+  .ecran { width: 390px; max-width: 100%; height: 844px; background: var(--nuit); border-radius: 36px; position: relative;
+    overflow: hidden; border: 2px solid #3a312a; display: flex; flex-direction: column; padding: 54px 18px 34px; }
+  .etiquette { text-align: center; font-size: 13px; opacity: .6; margin-top: 8px; }
+  .baloo { font-family: Baloo, sans-serif; font-weight: 800; }
+  /* Écran titre */
+  .enclume { width: 150px; height: 150px; margin: 110px auto 26px; position: relative; }
+  .enclume .corps { position: absolute; left: 20px; right: 20px; top: 70px; height: 34px; background: var(--charbon); border: 3px solid var(--braise); border-radius: 8px 8px 20px 20px; }
+  .enclume .pied { position: absolute; left: 50px; right: 50px; top: 102px; height: 34px; background: var(--charbon); border: 3px solid var(--braise); border-top: 0; border-radius: 0 0 6px 6px; }
+  .etincelle { position: absolute; left: 63px; top: 18px; width: 24px; height: 24px; background: var(--or); transform: rotate(45deg); border-radius: 4px; box-shadow: 0 0 30px var(--or); }
+  .etincelle.p { width: 10px; height: 10px; left: 30px; top: 40px; box-shadow: 0 0 14px var(--or); }
+  .etincelle.q { width: 8px; height: 8px; left: 112px; top: 30px; background: var(--braise); box-shadow: 0 0 14px var(--braise); }
+  .nom { font: 800 44px Baloo, sans-serif; text-align: center; line-height: 1; }
+  .nom span { color: var(--braise); }
+  .devise { text-align: center; opacity: .75; margin: 12px 0 auto; }
+  .btn { display: block; text-align: center; padding: 16px; border-radius: 18px; font: 800 19px Baloo, sans-serif; border: 0; width: 100%; }
+  .btn.braise { background: var(--braise); color: var(--nuit); }
+  .btn.creux { background: transparent; color: var(--parchemin); border: 2px solid #4a3f36; margin-top: 12px; }
+  .studio { text-align: center; font-size: 12px; opacity: .45; margin-top: 18px; letter-spacing: .08em; }
+  /* Écran principal */
+  .barre { display: flex; align-items: center; gap: 10px; }
+  .barre .retour { width: 38px; height: 38px; border-radius: 12px; background: var(--charbon); display: grid; place-items: center; }
+  .barre .t { flex: 1; font: 800 20px Baloo, sans-serif; }
+  .onglets { display: flex; background: var(--charbon); border-radius: 14px; padding: 4px; margin: 14px 0; }
+  .onglets div { flex: 1; text-align: center; padding: 9px; border-radius: 10px; font-weight: 700; font-size: 15px; opacity: .6; }
+  .onglets .actif { background: var(--sarcelle); color: var(--nuit); opacity: 1; }
+  .apercu { flex: 1; border-radius: 22px; background: #0f2a2b; border: 2px solid var(--sarcelle); position: relative; overflow: hidden; }
+  .apercu .ciel { position: absolute; inset: 0; background: linear-gradient(#123b3b, #0f2a2b); }
+  .apercu .sol { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: #1e5b4f; }
+  .apercu .perso { position: absolute; left: 70px; bottom: 90px; width: 34px; height: 34px; background: var(--or); border-radius: 8px; }
+  .apercu .bloc { position: absolute; bottom: 90px; width: 30px; height: 60px; background: var(--braise); border-radius: 6px; }
+  .apercu .score { position: absolute; top: 12px; left: 14px; font: 800 18px Baloo, sans-serif; }
+  .bulle { background: var(--charbon); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
+  .bulle b { color: var(--or); }
+  .saisie { display: flex; gap: 8px; margin-top: 12px; }
+  .saisie div { flex: 1; background: var(--charbon); border-radius: 16px; padding: 14px; font-size: 15px; opacity: .7; }
+  .saisie .go { flex: 0 0 52px; background: var(--braise); opacity: 1; display: grid; place-items: center; color: var(--nuit); font: 800 22px Baloo; }
+  /* Écran projets */
+  .carte { background: var(--charbon); border-radius: 18px; padding: 14px; display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+  .vignette { width: 56px; height: 56px; border-radius: 14px; flex: 0 0 56px; }
+  .carte .t { font: 800 17px Baloo, sans-serif; }
+  .carte .s { font-size: 13px; opacity: .6; }
+  .section { font: 800 15px Baloo, sans-serif; color: var(--or); margin-top: 22px; letter-spacing: .04em; }
+  .champ { background: var(--charbon); border-radius: 14px; padding: 13px 14px; margin-top: 10px; font-size: 14px; display: flex; justify-content: space-between; }
+  .champ span { opacity: .6; }
+  .pastille { background: var(--sarcelle); color: var(--nuit); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1 class="titre-page">Forge Essence — maquette (3 écrans)</h1>
+<div class="rang">
+
+  <div>
+    <div class="ecran">
+      <div class="enclume"><div class="etincelle"></div><div class="etincelle p"></div><div class="etincelle q"></div><div class="corps"></div><div class="pied"></div></div>
+      <div class="nom">Forge <span>Essence</span></div>
+      <p class="devise">Décris une idée. L'Étincelle la forge en app.</p>
+      <button class="btn braise">Nouvelle création</button>
+      <button class="btn creux">Mes créations (4)</button>
+      <p class="studio">SUPER ESSENCE STUDIO</p>
+    </div>
+    <p class="etiquette">1. Écran titre</p>
+  </div>
+
+  <div>
+    <div class="ecran">
+      <div class="barre"><div class="retour">‹</div><div class="t">Saut de braise</div><span class="pastille">v3</span></div>
+      <div class="onglets"><div class="actif">▶ Tester</div><div>Discussion</div><div>Code</div></div>
+      <div class="apercu">
+        <div class="ciel"></div><div class="sol"></div>
+        <div class="perso"></div>
+        <div class="bloc" style="left:200px"></div><div class="bloc" style="left:300px;height:40px"></div>
+        <div class="score">Score 12</div>
+      </div>
+      <div class="bulle"><b>Étincelle :</b> J'ai ajouté le double saut et un score. Touche l'écran pour sauter.</div>
+      <div class="saisie"><div>Rends les obstacles plus rapides…</div><div class="go">↑</div></div>
+    </div>
+    <p class="etiquette">2. Création : tester, discuter, modifier</p>
+  </div>
+
+  <div>
+    <div class="ecran">
+      <div class="barre"><div class="retour">‹</div><div class="t">Mes créations</div></div>
+      <div class="carte"><div class="vignette" style="background:var(--braise)"></div><div><div class="t">Saut de braise</div><div class="s">Jeu · v3 · aujourd'hui</div></div></div>
+      <div class="carte"><div class="vignette" style="background:var(--sarcelle)"></div><div><div class="t">Liste de courses</div><div class="s">Appli · v5 · hier</div></div></div>
+      <div class="carte"><div class="vignette" style="background:var(--or)"></div><div><div class="t">Quiz capitales</div><div class="s">Jeu · v2 · 28 nov.</div></div></div>
+      <div class="section">RÉGLAGES</div>
+      <div class="champ">Clé API Claude <span>••••••a9F2</span></div>
+      <div class="champ">Modèle <span>Rapide / Puissant</span></div>
+      <div class="champ">Exporter une création <span>.html</span></div>
+    </div>
+    <p class="etiquette">3. Créations et réglages</p>
+  </div>
+
+</div>
+</body>
+</html>
