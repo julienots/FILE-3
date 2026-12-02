@@ -3,3 +3,5 @@ node_modules/
 *.log
 android/build/
 android/cle/
+hors-champ/android/build/
+hors-champ/android/cle/

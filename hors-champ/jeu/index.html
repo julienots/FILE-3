@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2B2233">
+<meta name="description" content="Hors Champ — un jeu d'horreur en 3D : la caméra qui te suit est une vraie caméra, et ta ville est un plateau de télévision.">
+<title>Hors Champ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png">
+<link rel="apple-touch-icon" href="icons/icone-192.png">
+<link rel="preload" href="fonts/baloo2-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<canvas id="vue" aria-label="Vue du jeu"></canvas>
+<div id="zone-tactile"></div>
+<div id="joystick" aria-hidden="true"><div id="joy-bouton"></div></div>
+
+<!-- Interface en jeu : le cadre de visée de l'Œil -->
+<div id="hud" class="cache">
+  <div class="vise" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="rec"><b></b><span id="rec-texte">REC 07:42</span></div>
+  <div id="audimat" aria-label="Audimat"><small>AUDIMAT <span id="audimat-val">60</span> %</small><div class="jauge"><i id="audimat-barre"></i></div></div>
+  <div id="script"><span id="script-titre"></span><small id="script-sous"></small></div>
+  <div id="bandes-compteur"><svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="2"/><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/></svg><span id="bandes-val">0/30</span></div>
+  <button id="btn-pause" class="rond-ui" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <button id="btn-oeil" class="bouton-jeu" aria-label="Regarder la caméra"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="7" class="lentille"/></svg><span>ŒIL</span></button>
+  <button id="btn-action" class="bouton-jeu cache"><span id="btn-action-texte">Parler</span><i id="btn-action-jauge"></i></button>
+  <div id="coupe-minuteur" class="cache">HORS ANTENNE — <span id="coupe-val">40</span></div>
+  <div id="recharge" class="cache">ŒIL EN REDÉMARRAGE</div>
+  <div id="astuce" class="cache"></div>
+  <div id="toast" class="cache"></div>
+  <div id="alerte" class="cache"></div>
+</div>
+
+<div id="dialogue" class="cache" role="dialog" aria-live="polite">
+  <div class="dlg-boite"><div id="dlg-qui"></div><div id="dlg-texte"></div><div class="dlg-suite" aria-hidden="true">▼</div></div>
+</div>
+
+<div id="carte" class="ecran cache">
+  <div class="clap" aria-hidden="true"><i></i></div>
+  <div class="carte-ep" id="carte-ep">ÉPISODE 1</div>
+  <h2 id="carte-nom">Le Quartier</h2>
+  <div class="carte-heure" id="carte-heure">07:42</div>
+</div>
+
+<div id="mire" class="ecran cache"><div class="barres"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mire-texte">INCIDENT TECHNIQUE<small>Veuillez nous excuser pour cette interruption</small></div></div>
+
+<div id="prise" class="ecran cache"><div class="prise-coupez">COUPEZ !</div><div class="prise-num" id="prise-num">PRISE 2</div><div class="prise-raison" id="prise-raison"></div></div>
+
+<div id="voile" class="cache"></div>
+
+<!-- Intro Super Essence Studio -->
+<div id="intro" class="ecran cache">
+  <div class="intro-logo">
+    <img id="intro-mot" alt="SuperEssence" draggable="false">
+    <img id="intro-point" alt="" draggable="false">
+    <div id="intro-anneau"></div>
+    <div id="intro-reflet"></div>
+  </div>
+  <div id="intro-studio">STUDIO</div>
+</div>
+
+<!-- Chargement propre au jeu -->
+<div id="chargement" class="ecran">
+  <svg class="embleme" viewBox="0 0 120 120" aria-hidden="true">
+    <g class="flotte">
+      <rect x="10" y="38" width="30" height="6" rx="3" fill="#2B2233"/><rect x="80" y="38" width="30" height="6" rx="3" fill="#2B2233"/>
+      <ellipse cx="25" cy="34" rx="16" ry="3" fill="#F6F1E7" opacity=".5"/><ellipse cx="95" cy="34" rx="16" ry="3" fill="#F6F1E7" opacity=".5"/>
+      <circle cx="60" cy="62" r="34" fill="#3a3340" stroke="#18131c" stroke-width="5"/>
+      <circle cx="60" cy="64" r="17" fill="#18131c"/>
+      <circle cx="60" cy="64" r="10" fill="#E8402F" class="voyant"/>
+      <circle cx="56" cy="60" r="3" fill="#F6F1E7" opacity=".8"/>
+    </g>
+  </svg>
+  <h1 class="titre-jeu">Hors Champ<span>.</span></h1>
+  <div class="sous-titre">CLAIRVAL · LA VIE DE NOÉ</div>
+  <div class="barre"><div id="barre-rempli"></div></div>
+  <div id="pct">0 %</div>
+  <button id="btn-jouer" class="btn cache">Toucher pour entrer en scène</button>
+  <div id="lore"></div>
+</div>
+
+<!-- Menu principal -->
+<div id="titre" class="ecran cache">
+  <div class="vise" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="titre-rec"><b></b>REC</div>
+  <h1 class="titre-jeu">Hors Champ<span>.</span></h1>
+  <div class="sous-titre" id="titre-sous">CLAIRVAL · LA VIE DE NOÉ</div>
+  <div class="menu">
+    <button class="btn" id="btn-continuer">Entrer en scène</button>
+    <button class="btn sec" id="btn-episodes">Épisodes</button>
+    <button class="btn sec" id="btn-bandes">Bandes <span id="titre-bandes">0/30</span></button>
+    <button class="btn sec" id="btn-reglages">Réglages</button>
+  </div>
+  <div class="pied">Super Essence Studio · <span id="version"></span> · <a href="confidentialite.html">Confidentialité</a></div>
+</div>
+
+<div id="pause" class="ecran panneau cache">
+  <h2>Pause</h2>
+  <div class="menu vertical">
+    <button class="btn" id="btn-reprendre">Reprendre</button>
+    <button class="btn sec" id="btn-p-reglages">Réglages</button>
+    <button class="btn sec" id="btn-p-bandes">Bandes</button>
+    <button class="btn sec" id="btn-quitter">Menu principal</button>
+  </div>
+</div>
+
+<div id="reglages" class="ecran panneau cache">
+  <h2>Réglages</h2>
+  <div class="grille-reglages">
+    <label>Musique <input type="range" id="r-musique" min="0" max="1" step="0.05"></label>
+    <label>Effets <input type="range" id="r-effets" min="0" max="1" step="0.05"></label>
+    <label>Sensibilité <input type="range" id="r-sensi" min="0.3" max="2.5" step="0.1"></label>
+    <label class="bascule">Couper le son <input type="checkbox" id="r-muet"></label>
+    <label class="bascule">Inverser la vue verticale <input type="checkbox" id="r-inverser"></label>
+    <label class="bascule">Secousses et flashs <input type="checkbox" id="r-secousses"></label>
+    <label class="bascule">Vibrations <input type="checkbox" id="r-vibration"></label>
+    <label class="bascule">Grand texte <input type="checkbox" id="r-texte"></label>
+    <label>Qualité
+      <select id="r-qualite"><option value="auto">Automatique</option><option value="basse">Basse</option><option value="moyenne">Moyenne</option><option value="haute">Haute</option></select>
+    </label>
+  </div>
+  <div class="menu"><button class="btn" id="btn-reglages-ok">Retour</button><button class="btn sec danger" id="btn-effacer">Effacer la partie</button></div>
+</div>
+
+<div id="bandes" class="ecran panneau cache">
+  <h2>Bandes de tournage <span id="bandes-titre-val"></span></h2>
+  <div id="liste-bandes"></div>
+  <div class="menu"><button class="btn" id="btn-bandes-ok">Retour</button></div>
+</div>
+
+<div id="lecture" class="ecran cache" role="dialog">
+  <div class="cassette"><div class="cassette-titre" id="lecture-titre"></div><p id="lecture-texte"></p><button class="btn" id="btn-lecture-ok">Fermer</button></div>
+</div>
+
+<div id="episodes" class="ecran panneau cache">
+  <h2>Épisodes</h2>
+  <div id="liste-episodes"></div>
+  <div class="menu"><button class="btn" id="btn-episodes-ok">Retour</button></div>
+</div>
+
+<div id="fin" class="ecran cache">
+  <div class="fin-type" id="fin-type">FIN</div>
+  <h2 id="fin-titre"></h2>
+  <p id="fin-texte"></p>
+  <div class="fin-stats" id="fin-stats"></div>
+  <div class="fin-credits">Un jeu Super Essence Studio · Merci d'avoir regardé.</div>
+  <div class="menu"><button class="btn" id="btn-fin-ok">Menu principal</button></div>
+</div>
+
+<div id="rotation" class="ecran"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="18" y="8" width="28" height="48" rx="5"/><path d="M50 40 a18 18 0 0 1 -18 18" fill="none"/></svg><p>Tourne ton téléphone<br>en mode paysage</p></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
