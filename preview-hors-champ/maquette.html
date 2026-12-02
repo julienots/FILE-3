@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hors Champ — maquette</title>
+<style>
+@font-face{font-family:Baloo;src:url(../jeu/fonts/baloo2-800.woff2)}
+@font-face{font-family:Nunito;src:url(../jeu/fonts/nunito.woff2)}
+:root{--creme:#F2D9A0;--sauge:#7FB8A4;--prune:#2B2233;--rec:#E8402F;--blanc:#F6F1E7}
+*{box-sizing:border-box;margin:0}
+body{background:#14101a;color:var(--blanc);font-family:Nunito,sans-serif;padding:24px 16px;display:grid;gap:28px;justify-content:center}
+h2{font:800 15px Baloo;color:var(--creme);letter-spacing:.06em;margin-bottom:6px}
+.ecran{width:844px;max-width:100%;aspect-ratio:844/390;position:relative;overflow:hidden;border-radius:22px;border:3px solid #000}
+/* cadre de visée */
+.vise i{position:absolute;width:34px;height:34px;border:3px solid rgba(246,241,231,.85)}
+.vise i:nth-child(1){top:18px;left:22px;border-right:0;border-bottom:0}
+.vise i:nth-child(2){top:18px;right:22px;border-left:0;border-bottom:0}
+.vise i:nth-child(3){bottom:18px;left:22px;border-right:0;border-top:0}
+.vise i:nth-child(4){bottom:18px;right:22px;border-left:0;border-top:0}
+.rec{position:absolute;top:32px;right:90px;font:800 15px Baloo;display:flex;gap:8px;align-items:center}
+.rec b{width:13px;height:13px;border-radius:50%;background:var(--rec);box-shadow:0 0 10px var(--rec);animation:cl 1s steps(2) infinite}
+@keyframes cl{50%{opacity:.15}}
+.btn{font:800 20px Baloo;color:var(--prune);background:var(--creme);border:0;border-radius:16px;padding:12px 26px;min-height:52px;box-shadow:0 5px 0 #b8954f,0 9px 0 rgba(0,0,0,.35)}
+.btn.sec{background:var(--sauge);box-shadow:0 5px 0 #4f8571,0 9px 0 rgba(0,0,0,.35)}
+/* ===== Titre ===== */
+#titre{background:linear-gradient(#f7e3b3 0 55%,#8cc6ad 55%)}
+#titre .maison{position:absolute;bottom:120px;width:120px;height:90px;background:var(--sauge);border:4px solid #3c6b5a;border-radius:6px}
+#titre .maison::before{content:"";position:absolute;left:-14px;right:-14px;top:-52px;height:52px;background:#c96a4a;clip-path:polygon(50% 0,100% 100%,0 100%);}
+#titre .maison::after{content:"";position:absolute;left:44px;top:26px;width:26px;height:26px;background:#fff3c8;border:3px solid #3c6b5a}
+.logo{position:absolute;left:50%;top:44px;transform:translateX(-50%);text-align:center}
+.logo h1{font:800 64px/1 Baloo;color:var(--blanc);text-shadow:4px 5px 0 var(--prune);letter-spacing:.01em}
+.logo h1 span{color:var(--rec)}
+.logo p{font:700 14px Nunito;color:var(--prune);margin-top:6px;letter-spacing:.2em}
+.projo{position:absolute;top:-40px;width:230px;height:420px;background:linear-gradient(rgba(255,250,220,.55),transparent 80%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen}
+.oeil{position:absolute;width:64px;height:64px;border-radius:50%;background:#3a3340;border:4px solid #18131c;box-shadow:inset -6px -6px 0 #241f29}
+.oeil::after{content:"";position:absolute;inset:18px;border-radius:50%;background:radial-gradient(#ff8a7a,var(--rec) 55%,#6a120b);box-shadow:0 0 14px var(--rec)}
+#titre .menu{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+/* ===== En jeu (filmé) ===== */
+#jeu{background:linear-gradient(#f9e6b8 0 46%,#93cbb2 46%)}
+.sol{position:absolute;left:0;right:0;bottom:0;height:54%;background:repeating-linear-gradient(90deg,#86c2a8 0 60px,#7cb89e 60px 120px)}
+.trottoir{position:absolute;left:30%;right:30%;bottom:0;height:54%;background:#e9dcc0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%)}
+.perso{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:44px;height:96px}
+.perso .t{width:34px;height:34px;margin:auto;border-radius:50%;background:#5b3b2b;border:3px solid #2a1b14}
+.perso .c{width:44px;height:56px;margin-top:-2px;border-radius:14px 14px 8px 8px;background:#d9644a;border:3px solid #7a2e1f}
+.fig{position:absolute;bottom:142px;width:26px;height:58px}
+.fig .t{width:22px;height:22px;margin:auto;border-radius:50%;background:#f0c9a5;border:2px solid #8a5c3c;position:relative}
+.fig .t::after{content:"";position:absolute;left:4px;right:4px;top:12px;height:5px;border:2px solid #4a2a1c;border-top:0;border-radius:0 0 8px 8px}
+.fig .c{width:26px;height:36px;border-radius:9px;background:var(--sauge);border:2px solid #3c6b5a}
+.bulle{position:absolute;bottom:208px;left:192px;background:var(--blanc);color:var(--prune);font:700 13px Nunito;padding:7px 11px;border-radius:12px;border:3px solid var(--prune);max-width:200px}
+.audimat{position:absolute;top:24px;left:72px;width:190px}
+.audimat small{font:800 12px Baloo;letter-spacing:.12em;color:var(--prune)}
+.audimat div{height:12px;border-radius:8px;background:rgba(43,34,51,.25);border:2px solid var(--prune);overflow:hidden}
+.audimat div i{display:block;width:72%;height:100%;background:var(--rec)}
+.script{position:absolute;top:58px;left:72px;font:700 13px Nunito;color:var(--prune);background:rgba(246,241,231,.85);padding:6px 10px;border-radius:10px;border-left:5px solid var(--rec)}
+.joy{position:absolute;left:52px;bottom:34px;width:104px;height:104px;border-radius:50%;border:3px solid rgba(43,34,51,.45);background:rgba(246,241,231,.25)}
+.joy::after{content:"";position:absolute;inset:30px;border-radius:50%;background:rgba(246,241,231,.85);border:3px solid var(--prune)}
+.act{position:absolute;right:52px;bottom:34px;display:flex;gap:14px;align-items:flex-end}
+.rond{width:58px;height:58px;border-radius:50%;background:var(--creme);border:3px solid var(--prune);box-shadow:0 5px 0 #b8954f;display:grid;place-items:center;font:800 10px Baloo;color:var(--prune);text-align:center;line-height:1}
+.rond.g{width:76px;height:76px;background:var(--rec);color:var(--blanc);box-shadow:0 5px 0 #8f2419}
+.ombre-oeil{position:absolute;left:47%;bottom:22px;width:60px;height:18px;border-radius:50%;background:rgba(43,34,51,.35)}
+.pause{position:absolute;top:22px;right:24px;width:48px;height:48px;border-radius:14px;background:rgba(246,241,231,.85);border:3px solid var(--prune);display:grid;place-items:center;font:800 16px Baloo;color:var(--prune)}
+/* ===== Coupé (1re personne) ===== */
+#coupe{background:radial-gradient(circle at 50% 60%,#4a3f4f 0,#2B2233 30%,#0d0a10 70%)}
+#coupe .lampe{position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,rgba(242,217,160,.32) 0,transparent 28%)}
+#coupe .fig{bottom:120px;transform:scale(1.6);filter:brightness(.55)}
+#coupe .fig .t::after{top:13px;height:2px;border:0;background:#2a1712;border-radius:0}
+#coupe .fig .t::before{content:"";position:absolute;left:5px;top:7px;width:3px;height:3px;background:#000;box-shadow:7px 0 #000}
+.signal{position:absolute;top:24px;left:50%;transform:translateX(-50%);font:800 14px Baloo;letter-spacing:.3em;color:var(--rec);opacity:.85}
+.compte{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:800 13px Baloo;color:rgba(246,241,231,.55);letter-spacing:.2em}
+.grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.mains{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:120px;height:90px;border-radius:40px 40px 0 0;background:#3a2a2a}
+.note{max-width:844px;font-size:14px;line-height:1.5;color:#cfc6d6}
+</style>
+</head>
+<body>
+
+<div>
+<h2>1. ÉCRAN TITRE</h2>
+<div class="ecran" id="titre">
+  <div class="projo" style="left:90px"></div><div class="projo" style="right:90px"></div>
+  <div class="maison" style="left:70px"></div><div class="maison" style="right:70px"></div>
+  <div class="logo"><h1>Hors Champ<span>.</span></h1><p>CLAIRVAL · LA VIE DE NOÉ · ÉPISODE 1</p></div>
+  <div class="oeil" style="right:240px;top:150px"></div>
+  <div class="menu"><button class="btn">Entrer en scène</button><button class="btn sec">Bandes (3/30)</button><button class="btn sec">Réglages</button></div>
+  <div class="vise"><i></i><i></i><i></i><i></i></div>
+  <div class="rec" style="color:var(--prune)"><b></b>REC</div>
+</div>
+</div>
+
+<div>
+<h2>2. EN JEU, FILMÉ (3ᵉ PERSONNE = LA CAMÉRA DE L'ÉMISSION)</h2>
+<div class="ecran" id="jeu">
+  <div class="sol"></div><div class="trottoir"></div>
+  <div class="maison" style="position:absolute;left:90px;bottom:180px;width:110px;height:70px;background:var(--sauge);border:4px solid #3c6b5a"></div>
+  <div class="fig" style="left:250px"><div class="t"></div><div class="c"></div></div>
+  <div class="fig" style="left:560px"><div class="t"></div><div class="c" style="background:#e9b94f;border-color:#8a6a22"></div></div>
+  <div class="bulle">« Bonjour Noé ! Belle journée, comme d'habitude ! »</div>
+  <div class="perso"><div class="t"></div><div class="c"></div></div>
+  <div class="ombre-oeil"></div>
+  <div class="audimat"><small>AUDIMAT 72 %</small><div><i></i></div></div>
+  <div class="script">Script : saluer Mme Ribot · aller au café</div>
+  <div class="vise"><i></i><i></i><i></i><i></i></div>
+  <div class="rec" style="color:var(--prune)"><b></b>REC 07:42</div>
+  <div class="pause">II</div>
+  <div class="joy"></div>
+  <div class="act"><div class="rond">REGARD<br>CAMÉRA</div><div class="rond">PARLER</div><div class="rond g">FOUILLER</div></div>
+</div>
+</div>
+
+<div>
+<h2>3. CAMÉRA COUPÉE (BASCULE EN 1ʳᵉ PERSONNE)</h2>
+<div class="ecran" id="coupe">
+  <div class="lampe"></div>
+  <div class="fig" style="left:330px"><div class="t"></div><div class="c"></div></div>
+  <div class="fig" style="left:520px;bottom:150px;transform:scale(1.1)"><div class="t"></div><div class="c"></div></div>
+  <div class="mains"></div>
+  <div class="grain"></div>
+  <div class="signal">— HORS ANTENNE —</div>
+  <div class="compte">L'ŒIL REVIENT DANS 00:31</div>
+</div>
+</div>
+
+<p class="note">Pendant la diffusion, les figurants sourient, répètent leurs répliques et suivent le script. Quand la caméra est coupée, il n'y a plus de musique ni d'interface : ils ne bougent que quand tu ne les regardes pas. L'ombre ronde sous le joueur (écran 2) est celle de l'Œil, le premier indice.</p>
+</body>
+</html>
