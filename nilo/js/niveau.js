@@ -2,6 +2,7 @@
 import { THREE, M, MS, mesh, S, TEX, texMat, rbox, ambiance, R, semer } from './gfx.js';
 import * as MOD from './models.js';
 import { HAUTEUR, FORTERESSE } from './levels.js';
+import { RIM, regleRim, eauVivante, laveVivante, OmbresContact } from './shaders.js';
 import { TEMPS, onduler, fusionner, Particules, heureDuNiveau, appliquerHeure, Ambiance, premierPlan } from './rendu.js';
 
 export const C = { VIDE: 0, SOL: 1, DUR: 2, BRIQUE: 3, BLOC: 4, VIDEBLOC: 5, FISSURE: 6, TUYAU: 7, SEMI: 8, PICS: 9, RONCES: 10, CACHE: 11, GLACE: 12, CANON: 13 };
@@ -43,6 +44,17 @@ export class Niveau {
     this.creerParticules();
     this.premierPlan = premierPlan(this, this.th);
     this.ambiance = new Ambiance(this, this.th.theme, this.nuit);
+    this.ombresContact = new OmbresContact(this.scene);
+    // Lumière de contour accordée au ciel du niveau.
+    if (this.nuit) regleRim('#9fb8ff', 0.75); else if (this.heure === 'couchant') regleRim('#ffb070', 0.7);
+    else if (data.eau) regleRim('#9fe8ff', 0.6); else if (data.fort) regleRim('#ff9a5a', 0.6); else regleRim('#fff2d8', 0.45);
+  }
+
+  // Hauteur du sol sous un point (pour les ombres de contact).
+  solSous(x, y) {
+    const tx = Math.floor(x);
+    for (let ty = Math.floor(y + 0.2); ty >= Math.max(0, Math.floor(y) - 9); ty--) { const v = this.get(tx, ty); if (SOLIDES.has(v) || v === C.SEMI) return ty + 1; }
+    return null;
   }
 
   // ------------------------------------------------------------------
@@ -183,15 +195,15 @@ export class Niveau {
 
     // Eau, lave ou vide sous le niveau.
     if (th.theme === 'forteresse' || th.theme === 'usine') {
-      const lave = mesh(new THREE.PlaneGeometry(this.W + 40, 4), MS('#ff6a1a', { emissive: '#ff4a00', emissiveIntensity: 1.6, roughness: 0.4 }), this.W / 2, 0.55, 0);
+      const lave = mesh(new THREE.PlaneGeometry(this.W + 40, 4, 1, 1), laveVivante(MS('#ff6a1a', { emissive: '#ff4a00', emissiveIntensity: 1.6, roughness: 0.55 })), this.W / 2, 0.55, 0);
       lave.rotation.x = -Math.PI / 2; lave.scale.y = 1; sc.add(lave); this.lave = lave;
       const lum = new THREE.PointLight('#ff7a2a', 0, 12); sc.add(lum); this.lumLave = lum;
     } else if (th.theme === 'lagon' || th.theme === 'ciel') {
-      const eau = mesh(new THREE.PlaneGeometry(this.W + 200, 160), M(th.theme === 'ciel' ? '#ffe8d0' : '#2e9fd0', { roughness: 0.1, metalness: 0.1, clearcoat: 1, transparent: th.theme === 'ciel', opacity: 0.8 }), this.W / 2, th.theme === 'ciel' ? -3 : 0.4, -60);
+      const eau = mesh(new THREE.PlaneGeometry(this.W + 200, 160, Math.ceil((this.W + 200) / 2), 60), eauVivante(M(th.theme === 'ciel' ? '#ffe8d0' : '#2e9fd0', { roughness: 0.06, metalness: 0.1, clearcoat: 1, transparent: th.theme === 'ciel', opacity: 0.8 }), th.theme === 'ciel' ? 0.3 : 0.12), this.W / 2, th.theme === 'ciel' ? -3 : 0.4, -60);
       eau.rotation.x = -Math.PI / 2; sc.add(eau);
     }
     if (this.data.eau) {
-      const surf = mesh(new THREE.PlaneGeometry(this.W + 200, 120), M('#8fe0ff', { roughness: 0.05, transparent: true, opacity: 0.35, side: THREE.DoubleSide }), this.W / 2, this.H + 1.5, -40);
+      const surf = mesh(new THREE.PlaneGeometry(this.W + 200, 120, Math.ceil((this.W + 200) / 2), 40), eauVivante(M('#8fe0ff', { roughness: 0.05, transparent: true, opacity: 0.35, side: THREE.DoubleSide }), 0.25), this.W / 2, this.H + 1.5, -40);
       surf.rotation.x = Math.PI / 2; sc.add(surf);
     }
   }
@@ -420,6 +432,9 @@ export class Niveau {
     }
     this.anims = this.anims.filter((a) => !a.fini);
     this.parts.update(dt);
+    const lst = [{ x: cible.x, y: cible.y, w: cible.w || 0.7 }];
+    for (const e of this.entites) if (!e.mort && e.mesh && e.mesh.visible && (e.ennemi || e.objet) && !e.morte && Math.abs(e.x - this.camPos.x) < 16) lst.push({ x: e.x, y: e.y, w: e.boss ? 2.2 : e.w || 0.8 });
+    this.ombresContact.maj(lst, (x, y) => this.solSous(x, y));
     TEMPS.value = t;
     this.ambiance.update(dt, this.camPos, cible);
     // Décor vivant

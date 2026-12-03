@@ -408,14 +408,24 @@ export class Joueur {
     const modeComete = this.cometeEtat === 'fonce' ? 'comete' : this.cometeEtat === 'charge' ? 'charge' : null;
     if (modeComete === 'comete') mode = 'plane';
     if (modeComete === 'charge') mode = 'victoire';
-    animerNilo(m, { mode, vx: this.vx, helice: this.pouvoir === 'helice' && !this.sol, comete: modeComete }, dt);
+    // Expression et regard : Nilo regarde l'ennemi le plus proche et réagit.
+    let proche = null, dmin = 7;
+    for (const q of this.niv.entites) { if (!q.ennemi || q.mort || q.morte) continue; const d = Math.hypot(q.x - this.x, q.y - this.y); if (d < dmin) { dmin = d; proche = q; } }
+    let expr = 'normal';
+    if (this.mort || this.invul > 1.2) expr = 'aie';
+    else if (mode === 'victoire') expr = 'joie';
+    else if (this.charge > 0.2 || this.cometeEtat === 'charge') expr = 'effort';
+    else if (!this.sol && this.vy > 3) expr = 'saut';
+    else if (proche && dmin < 2.2) expr = 'peur';
+    const regard = proche ? [THREE.MathUtils.clamp((proche.x - this.x) * this.face * 0.15, -0.6, 0.6), THREE.MathUtils.clamp((proche.y - this.y) / 3, -1, 1)] : [Math.sin(this.niv.temps * 0.5) * 0.3, 0];
+    animerNilo(m, { mode, vx: this.vx, helice: this.pouvoir === 'helice' && !this.sol, comete: modeComete, expr, regard }, dt);
     const inclin = modeComete === 'comete' ? Math.atan2(-this.cometeDir[0], this.cometeDir[1]) * 0.9 : 0;
     m.rotation.z += (inclin - m.rotation.z) * (1 - Math.exp(-dt * 18));
     if (this.dragon) this.dragon.update(dt);
     if (this.foudre) this.foudre.update(dt, this, this.pouvoir === 'foudre' && !this.mort);
     if (this.fx) { this.fx.actif = this.pouvoir === 'comete' && !this.mort; this.fx.update(dt, this, modeComete, this.cometeDir[0], this.cometeDir[1]); }
     if (this.lancer > 0) m.userData.rig.brasD.rotation.x = -2.2;
-    const cible = mode === 'mort' ? 0 : mode === 'victoire' ? 0.3 : this.face > 0 ? 1.15 : -1.15;
+    const cible = mode === 'mort' ? 0 : mode === 'victoire' ? 0.3 : this.face > 0 ? 0.78 : -0.78;
     m.rotation.y = THREE.MathUtils.lerp(m.rotation.y, cible, 1 - Math.exp(-dt * 16));
     let s = this.echelle;
     if (this.flash > 0) s *= 1 + Math.sin(this.flash * 40) * 0.12;

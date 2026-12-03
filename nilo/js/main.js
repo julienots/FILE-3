@@ -12,6 +12,7 @@ import { creerEntite, Objet } from './entites.js';
 import { Carte, NOEUDS } from './carte.js';
 import { MUSIQUE_MONDE } from './musique.js';
 import { Evenements } from './evenements.js';
+import { PostFX } from './postfx.js';
 
 const $ = (id) => document.getElementById(id);
 const tactileDispo = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -35,6 +36,9 @@ try { rd = creerMoteur(canvas, qualite); } catch (e) {
   throw e;
 }
 const carte = new Carte(rd, qualite);
+const postfx = new PostFX(rd);
+postfx.configurer(qualite);
+const rendre = (scene, cam) => postfx.rendre(scene, cam);
 let save = chargerPartie();
 let etat = 'chargement';        // chargement | titre | carte | niveau
 let pause = false;
@@ -78,6 +82,7 @@ function iconeObjet(t) {
 // ---------------------------------------------------------------------
 function redim() {
   reglerTaille(rd, camActive, qualite);
+  postfx.redim();
   carte.cam.aspect = innerWidth / innerHeight; carte.cam.updateProjectionMatrix();
   if (jeu) { jeu.niv.cam.aspect = innerWidth / innerHeight; jeu.niv.cam.updateProjectionMatrix(); }
   const portrait = tactileDispo && innerHeight > innerWidth * 1.05;
@@ -183,7 +188,7 @@ function confirmer(titre, texte, oui) {
 }
 
 function appliquerQualite(q) {
-  qualite = q; carte.qualite = q;
+  qualite = q; carte.qualite = q; postfx.configurer(q);
   if (jeu) jeu.niv.amb.soleil.castShadow = q !== 'basse';
   if (carte.amb) carte.amb.soleil.castShadow = q !== 'basse';
   redim();
@@ -568,9 +573,9 @@ function boucle(maintenant) {
   entrees.maj(dt);
   // Qualité automatique : si l'appareil peine, on baisse.
   fpsT += dt; fpsN++;
-  if (fpsT > 2) { const fps = fpsN / fpsT; fpsT = 0; fpsN = 0; if (options.qualite === 'auto' && (etat === 'niveau' || etat === 'carte') && !pause) { if (fps < 40) fpsBas++; else fpsBas = 0; if (fpsBas >= 2 && qualite !== 'basse') { if (!resReduite) { resReduite = true; rd.setPixelRatio(rd.getPixelRatio() * 0.75); } else appliquerQualite(qualite === 'haute' ? 'moyenne' : 'basse'); fpsBas = 0; } } }
+  if (fpsT > 2) { const fps = fpsN / fpsT; fpsT = 0; fpsN = 0; if (options.qualite === 'auto' && (etat === 'niveau' || etat === 'carte') && !pause) { if (fps < 40) fpsBas++; else fpsBas = 0; if (fpsBas >= 2 && qualite !== 'basse') { if (!resReduite) { resReduite = true; rd.setPixelRatio(rd.getPixelRatio() * 0.75); postfx.redim(); } else appliquerQualite(qualite === 'haute' ? 'moyenne' : 'basse'); fpsBas = 0; } } }
   try {
-    if (etat === 'titre') { carte.update(dt, true); rd.render(carte.scene, carte.cam); if (entrees.appuye('valider') || entrees.appuye('saut')) $(save ? 'btn-continuer' : 'btn-nouvelle').click(); }
+    if (etat === 'titre') { carte.update(dt, true); rendre(carte.scene, carte.cam); if (entrees.appuye('valider') || entrees.appuye('saut')) $(save ? 'btn-continuer' : 'btn-nouvelle').click(); }
     else if (etat === 'carte') {
       const maisonOuverte = !$('p-maison').classList.contains('cache');
       if (!pause && !maisonOuverte) {
@@ -581,13 +586,13 @@ function boucle(maintenant) {
       } else if (pause && entrees.appuye('pause')) fermerPause();
       carte.update(dt, false);
       if (carte.arrive) { carte.arrive = false; save.noeud = carte.idx; majHudCarte(); }
-      rd.render(carte.scene, carte.cam);
+      rendre(carte.scene, carte.cam);
     } else if (etat === 'niveau' && jeu) {
       if (!pause) majNiveau(dt);
       else if (entrees.appuye('pause')) fermerPause();
-      if (jeu) rd.render(jeu.niv.scene, jeu.niv.cam);
-    } else if ((etat === 'resultat' || etat === 'gameover') && jeu) rd.render(jeu.niv.scene, jeu.niv.cam);
-    else if (etat === 'resultat' || etat === 'gameover' || etat === 'fin') { carte.scene && rd.render(carte.scene, carte.cam); }
+      if (jeu) rendre(jeu.niv.scene, jeu.niv.cam);
+    } else if ((etat === 'resultat' || etat === 'gameover') && jeu) rendre(jeu.niv.scene, jeu.niv.cam);
+    else if (etat === 'resultat' || etat === 'gameover' || etat === 'fin') { carte.scene && rendre(carte.scene, carte.cam); }
   } catch (err) {
     console.error(err);
   }

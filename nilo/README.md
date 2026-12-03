@@ -38,6 +38,8 @@ Les modules JavaScript ne se chargent pas en ouvrant `index.html` directement de
 - **7 mondes, 35 niveaux** : Prairie Pépinière, Dunes Caramel, Lagon Bulle (2 niveaux sous l'eau, on nage), Forêt Champignon (champis-ressorts), Pics Givrés (sol glissant), Ciel des Ruches (bourrasques de vent, plates-formes nuages), Usine du Roi Rouille (canons, lave). Chaque monde : 4 niveaux et une forteresse avec boss.
 - **Carte du monde en 3D** : une île-diorama par monde, chemin de pierres, Nilo qui marche de niveau en niveau, Maison-Champi (cadeau pour la réserve), forteresse, sélection des mondes.
 - **Mécaniques du genre** : course avec élan, saut variable, temps de grâce et tampon de saut, saut mural, plongeon, glissade accroupie, blocs-gouttes et briques à cogner par-dessous, blocs cachés, racines vers des salles bonus, drapeau de mi-parcours, mât-fleur de fin (plus haut = plus de graines, sommet = vie), chrono, 100 graines = 1 vie, 3 gouttes cachées par niveau (105 au total), records de temps.
+- **Rendu « cinéma »** (`js/postfx.js`, `js/shaders.js`) : rendu HDR avec halo lumineux autour des lumières vives, étalonnage des couleurs (ombres froides, lumières chaudes, contraste doux), vignette et anticrénelage ; lumière de contour sur les personnages accordée au ciel ; eau à vagues avec reflets mouvants ; lave en fusion animée ; ombres de contact douces sous chaque créature. Désactivé en qualité basse.
+- **Personnages vivants** : Nilo a des yeux qui clignent et regardent l'ennemi le plus proche, des expressions (surprise, douleur, joie, effort), des sourcils, des mèches, une veste détaillée (fermeture éclair, poches, ourlet), des gants, des bottes à semelles et une écharpe en 8 morceaux qui flotte selon sa vitesse ; au repos il respire, regarde autour de lui et ajuste ses lunettes. Les ennemis ont aussi des yeux vivants, des pattes articulées qui marchent en trépied, des antennes, mandibules, élytres, museau qui frémit, ailes nervurées ; le Rouillot vise et lance avec son bras ; le boss a une visière lumineuse, une cheminée qui fume et s'illumine quand il est touché.
 - **Heure du jour et ambiance** : chaque niveau a son moment (jour, coucher de soleil, nuit étoilée avec lune, aurore boréale aux Pics Givrés et lanterne qui suit Nilo). Herbe et feuillages qui ondulent au vent, particules propres à chaque monde (pollen, sable, spores lumineuses, neige, braises…), végétation de premier plan pour la profondeur.
 - **Événements de monde** : au tiers de chaque niveau, un événement se déclenche : pluie de graines, tempête de sable, bulles géantes sur lesquelles rebondir, nuit des lucioles, blizzard, pont arc-en-ciel, pluie de météores, invasion de Rouillots en trois vagues (récompense : une vie).
 - **3 pouvoirs spectaculaires** : Œuf-Dragon (un bébé dragon vole avec Nilo, tire seul et souffle un cône de flammes), Cœur-Tonnerre (la foudre tombe sur jusqu'à 5 ennemis à l'écran), Graine du Vide (un trou noir aspire ennemis et graines puis implose).
@@ -63,6 +65,8 @@ nilo/
 │   ├── comete.js     Pouvoir légendaire Aile-Comète : ailes, traînée, supernova
 │   ├── pouvoirs2.js  Œuf-Dragon, Cœur-Tonnerre, Graine du Vide
 │   ├── evenements.js Événements des mondes
+│   ├── postfx.js     Post-traitement : HDR, halo, étalonnage, vignette, anticrénelage
+│   ├── shaders.js    Lumière de contour, eau, lave, ombres de contact
 │   ├── rendu.js      Fusion du décor, vent, particules, heure du jour, ambiance, premier plan
 │   ├── entites.js    Ennemis, objets, plates-formes, pièges, boss
 │   ├── carte.js      Carte du monde 3D

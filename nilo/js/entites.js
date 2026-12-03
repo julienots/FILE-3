@@ -67,8 +67,8 @@ class Ennemi extends Ent {
       if (this.mur) this.dir *= -1;
       if (this.y < -4) this.retirer();
     }
-    this.mesh.userData.anim && this.mesh.userData.anim(this.t, this.vx);
-    this.mesh.rotation.y = THREE.MathUtils.lerp(this.mesh.rotation.y, this.dir > 0 ? 0.9 : -0.9, 0.15);
+    this.mesh.userData.anim && this.mesh.userData.anim(this.t, this.vx, j ? { dx: j.x - this.x, dy: j.y - this.y, lance: this.sorte === 'r' && this.tir < 0.6 } : null);
+    this.mesh.rotation.y = THREE.MathUtils.lerp(this.mesh.rotation.y, this.dir > 0 ? 0.62 : -0.62, 0.15);
     this.sync();
   }
   contact(j) {
@@ -432,6 +432,8 @@ class Boss extends Ent {
     this.vy -= G * dt;
     n.deplacer(this, dt);
     this.mesh.userData.anim(this.t, this.vx, this.mode === 'lance' ? 'lance' : this.mode);
+    this.fumee = (this.fumee || 0) - dt;
+    if (this.fumee <= 0 && this.mesh.userData.cheminee) { this.fumee = 0.12; const p = this.mesh.userData.cheminee(); n.particule(p.x, p.y + 0.4, p.z, R(-0.4, 0.4), R(1.5, 2.5), Math.random() < 0.5 ? '#5a5060' : '#7a7080', 1.4, R(1, 1.8), -0.6); }
     this.mesh.rotation.y = THREE.MathUtils.lerp(this.mesh.rotation.y, this.dir > 0 ? 0.6 : -0.6, 0.1);
     this.mesh.visible = this.invul > 0 ? Math.floor(this.t * 16) % 2 === 0 : true;
     this.sync();
@@ -447,6 +449,8 @@ class Boss extends Ent {
   blesse(d) {
     if (this.invul > 0 && d >= 1) return;
     this.pv -= d; this.niv.evts.push(['son', 'boss'], ['boss', this.pv / this.pvMax]);
+    if (this.mesh.userData.toucher) this.mesh.userData.toucher();
+    this.niv.eclats(this.x, this.y + 2.5, '#ffd24a', 12, 8);
     if (d >= 1) { this.invul = 1.3; this.mode = 'marche'; this.chrono = 1.5; }
     if (this.pv <= 0) { this.vaincu = true; this.chrono = 1.6; this.vy = 8; this.niv.evts.push(['bossVaincu']); }
   }

@@ -3,6 +3,8 @@ import { THREE, M, MS, mesh, S, TEX, texMat, ambiance, R, semer } from './gfx.js
 import * as MOD from './models.js';
 import { MONDES, indexGlobal, idNiveau } from './levels.js';
 import { POUVOIRS } from './config.js';
+import { eauVivante, laveVivante, regleRim } from './shaders.js';
+import { TEMPS } from './rendu.js';
 
 const GRIS = MS('#6a6070', { roughness: 0.6, transparent: true, opacity: 0.6 });
 const T_NOEUDS = [0.04, 0.21, 0.37, 0.53, 0.7, 0.93];
@@ -32,7 +34,8 @@ export class Carte {
 
     // Mer, nuages, lave selon le monde
     const merCoul = { prairie: '#2e9fd0', dunes: '#3aa9c9', lagon: '#22b2d8', foret: '#2f8fa0', neige: '#9fd0e8', ciel: '#ffe6cc', usine: '#ff6a1a' }[th.theme];
-    const mer = mesh(new THREE.PlaneGeometry(300, 300), th.theme === 'usine' ? MS(merCoul, { emissive: '#ff4a00', emissiveIntensity: 1.2 }) : M(merCoul, { roughness: 0.08, metalness: 0.1, clearcoat: 1 }), 0, th.theme === 'ciel' ? -6 : -1.4, 0);
+    regleRim('#fff2d8', 0.45);
+    const mer = mesh(new THREE.PlaneGeometry(300, 300, 150, 150), th.theme === 'usine' ? laveVivante(MS(merCoul, { emissive: '#ff4a00', emissiveIntensity: 1.2 })) : eauVivante(M(merCoul, { roughness: 0.06, metalness: 0.1, clearcoat: 1 }), 0.14), 0, th.theme === 'ciel' ? -6 : -1.4, 0);
     mer.rotation.x = -Math.PI / 2; sc.add(mer); this.mer = mer;
     if (th.theme === 'ciel') for (let i = 0; i < 14; i++) { const n = MOD.nuage(); n.position.set(R(-30, 30), R(-4, -1), R(-25, 15)); n.scale.setScalar(R(1.5, 3)); sc.add(n); }
 
@@ -182,6 +185,7 @@ export class Carte {
       o.pad.position.y = 0.14 + (i === this.idx && !this.marche ? Math.sin(this.t * 4) * 0.03 : 0);
       if (o.g.children[0].userData.drapeau) o.g.children[0].userData.drapeau.rotation.y = Math.sin(this.t * 3) * 0.3;
     });
+    TEMPS.value = this.t;
     if (this.mer.material.emissive && this.mer.material.emissiveIntensity) this.mer.material.emissiveIntensity = 1.1 + Math.sin(this.t) * 0.2;
     this.majCam(dt, false, titre);
   }
